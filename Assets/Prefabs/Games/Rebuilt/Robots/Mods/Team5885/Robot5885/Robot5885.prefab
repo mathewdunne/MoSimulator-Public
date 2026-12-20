@@ -1550,10 +1550,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rollers:
-  - IntRoller: {fileID: 4851367673672491306}
+  - IntRoller: {fileID: 0}
     GenRoller: {fileID: 0}
     PvffController: {fileID: 0}
-    Flywheel: {fileID: 0}
+    Flywheel: {fileID: 5072197549374156699}
     Multiplier: 1
     flipped: 0
 --- !u!1 &1989641559151356356
@@ -8003,23 +8003,24 @@ MonoBehaviour:
   kickerRollers: {fileID: 7259504307561117712}
   flywheel: {fileID: 5848144713847816453}
   hoodRollers: {fileID: 8854551147057924084}
+  flywheelRoller: {fileID: 4851367673672491306}
   intakePid:
-    kP: 10
+    kP: 3
     kI: 0
-    kD: 0.05
-    Max: 800
+    kD: 0.5
+    Max: 6
     Isaturation: 1
   turretPid:
-    kP: 25
+    kP: 0.6
     kI: 0
-    kD: 0.2
-    Max: 600
+    kD: 2
+    Max: 12
     Isaturation: 1
   hoodPid:
-    kP: 20
+    kP: 4
     kI: 0
-    kD: 0.05
-    Max: 600
+    kD: 0.75
+    Max: 5
     Isaturation: 1
   intakeStowAngle: 116
   intakeDeployAngle: 7

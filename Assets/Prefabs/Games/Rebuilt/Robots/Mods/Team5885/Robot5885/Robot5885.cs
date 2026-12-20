@@ -32,11 +32,14 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private RollerGroup kickerRollers;
     [SerializeField] private RollerGroup flywheel;
     [SerializeField] private RollerGroup hoodRollers;
+    [Tooltip("Shooter InteractionRoller, read for the at-speed check.")]
+    [SerializeField] private InteractionRoller flywheelRoller;
 
     [Header("PIDs")]
-    [SerializeField] private PidConstants intakePid = new PidConstants(10f, 0f, 0.05f, 800f, 1f);
-    [SerializeField] private PidConstants turretPid = new PidConstants(25f, 0f, 0.2f, 600f, 1f);
-    [SerializeField] private PidConstants hoodPid = new PidConstants(20f, 0f, 0.05f, 600f, 1f);
+    // Output (Max) is the joint's target angular velocity in rad/s; other Rebuilt robots stay in the 2-15 range.
+    [SerializeField] private PidConstants intakePid = new PidConstants(3f, 0f, 0.5f, 6f, 1f);
+    [SerializeField] private PidConstants turretPid = new PidConstants(0.6f, 0f, 2f, 12f, 1f);
+    [SerializeField] private PidConstants hoodPid = new PidConstants(4f, 0f, 0.75f, 5f, 1f);
 
     [Header("Intake (code angles, deg; 90 = arm perpendicular, larger = more stowed)")]
     [SerializeField] private float intakeStowAngle = 116f;
@@ -374,7 +377,9 @@ public class Robot5885 : RebuiltTurretRobot
 
         if (!_flywheelLatched && _flywheelTarget > 1f)
         {
-            float current = flywheel.GetAverageCurrentRpm();
+            // RollerGroup.GetAverageCurrentRpm() returns the roller multiplier (framework bug), so
+            // read the shooter roller's simulated speed directly.
+            float current = flywheelRoller != null ? flywheelRoller.realRpm : 0f;
             _flywheelLatched = Mathf.Abs(current - _flywheelTarget) <= _flywheelTarget * flywheelTolerance;
         }
 

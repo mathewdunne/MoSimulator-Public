@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1409438a6844eea96767966da7413b, type: 3}
+  m_Name: Robot5885
+  m_EditorClassIdentifier: 
+  teamNumber: 5885
+  teamName: 5885
+  robotImage: {fileID: 0}
+  mainRobot:
+    displayName: 5885
+    robotPrefab: {fileID: 8656640716574895402, guid: fb4f30afcac1e904992b187df864751b,
+      type: 3}
+    mainMenuPrefab: {fileID: 1920828947870230277, guid: ecff8a250c3e7ca4e93d4080d4e84d3f,
+      type: 3}
+    spawnSelectionPrefab: {fileID: 1018895209730630379, guid: 444aaf74d6cc21f4d8b2426c905f5d2c,
+      type: 3}
+    preloadGamePiece: {fileID: 0}
+    tutorialCards:
+    - {fileID: 3683898732952442830, guid: ac14c6cef160dae4cb8846cb7f5ae6d2, type: 3}
+    - {fileID: 5209352794667585515, guid: f8303d8f0105cf7418390e31f89e7051, type: 3}
+    - {fileID: 8913919554053436039, guid: ab0fe32ced90bd945aedb6ec1265d51a, type: 3}
+  alternateRobots: []

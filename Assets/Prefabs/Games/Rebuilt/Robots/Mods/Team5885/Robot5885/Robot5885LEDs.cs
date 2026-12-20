@@ -38,17 +38,24 @@ public class Robot5885LEDs : MonoBehaviour
                         BaseGameManager.Instance.RobotState == RobotState.Disabled;
         float t = Time.time;
 
+        // The turret ring is several short straight strips; index the LEDs as one continuous strip
+        // so the patterns run all the way round.
+        int n = 0;
+        for (int s = 0; s < _leds.strips.Count; s++)
+            if (_leds.strips[s].leds != null) n += _leds.strips[s].leds.Length;
+
+        int offset = 0;
         for (int s = 0; s < _leds.strips.Count; s++)
         {
             var strip = _leds.strips[s];
             if (strip.leds == null) continue;
-            int n = strip.leds.Length;
             strip.lastColor = Color.clear; // per-LED writes bypass SetAll's solid-colour cache
 
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < strip.leds.Length; i++)
             {
-                _leds.SetLED(strip, i, Pick(disabled, t, i, n));
+                _leds.SetLED(strip, i, Pick(disabled, t, offset + i, n));
             }
+            offset += strip.leds.Length;
         }
     }
 

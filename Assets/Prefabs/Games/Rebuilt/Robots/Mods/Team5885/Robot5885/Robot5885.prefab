@@ -8439,15 +8439,17 @@ MonoBehaviour:
     position: {x: 0, y: 0}
     rotation: 0
   bumpers:
-    bumperMeshes: []
+    bumperMeshes:
+    - {fileID: 3943737817345022773}
     materialIndex: 0
-    blueBumperMaterial: {fileID: 0}
-    redBumperMaterial: {fileID: 0}
+    blueBumperMaterial: {fileID: 2100000, guid: 339858c0f551322428e19e88715e1fb1,
+      type: 2}
+    redBumperMaterial: {fileID: 2100000, guid: 8891c8be8334c264dbe596d910db7283, type: 2}
     Vanity:
-      AllowVanity: 0
-      VanityType: 0
+      AllowVanity: 1
+      VanityType: 1
       VanityColor: {r: 0, g: 0, b: 0, a: 0}
-      VanityMaterial: {fileID: 0}
+      VanityMaterial: {fileID: 2100000, guid: 3856117be8f9d1544bc7dd5bc957d4d6, type: 2}
       DisableOnVanity: []
       EnableOnVanity: []
   RSLSettings:
@@ -8695,7 +8697,183 @@ MonoBehaviour:
   ledPrefab: {fileID: 1042586551803868543, guid: edda1087158694efa9352c2c68aaa766,
     type: 3}
   emissionIntensity: 5
-  strips: []
+  strips:
+  - stripName: TurretRing00
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: 0.038477596, y: 0.515, z: -0.15234633}
+    localRotation: {x: 270, y: 258.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing01
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: 0.020440456, y: 0.515, z: -0.07697484}
+    localRotation: {x: 270, y: 236.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing02
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.025067102, y: 0.515, z: -0.01424318}
+    localRotation: {x: 270, y: 213.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing03
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.09111699, y: 0.515, z: 0.026298318}
+    localRotation: {x: 270, y: 191.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing04
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.16765368, y: 0.515, z: 0.038477596}
+    localRotation: {x: 270, y: 168.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing05
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.24302515, y: 0.515, z: 0.020440461}
+    localRotation: {x: 270, y: 146.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing06
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.3057568, y: 0.515, z: -0.02506712}
+    localRotation: {x: 270, y: 123.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing07
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.34629834, y: 0.515, z: -0.091117}
+    localRotation: {x: 270, y: 101.249985, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing08
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.3584776, y: 0.515, z: -0.16765368}
+    localRotation: {x: 270, y: 78.75001, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing09
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.34044045, y: 0.515, z: -0.24302515}
+    localRotation: {x: 270, y: 56.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing10
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.29493287, y: 0.515, z: -0.30575687}
+    localRotation: {x: 270.01978, y: 33.74999, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing11
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.22888298, y: 0.515, z: -0.3462983}
+    localRotation: {x: 270, y: 11.249991, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing12
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.15234631, y: 0.515, z: -0.35847762}
+    localRotation: {x: 270, y: 348.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing13
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.076974794, y: 0.515, z: -0.34044042}
+    localRotation: {x: 270, y: 326.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing14
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: -0.014243154, y: 0.515, z: -0.29493284}
+    localRotation: {x: 270, y: 303.75, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
+  - stripName: TurretRing15
+    ledCount: 5
+    ledSpacing: 0.006002779
+    localPosition: {x: 0.026298333, y: 0.515, z: -0.228883}
+    localRotation: {x: 270, y: 281.25, z: 0}
+    localScale: {x: 2.6, y: 1, z: 2}
+    defaultColor: {r: 0, g: 0, b: 0, a: 1}
+    leds: []
+    renderers: []
+    container: {fileID: 0}
+    lastColor: {r: 0, g: 0, b: 0, a: 0}
   currentLEDState: 0
   currentTimer: 0
   currentGameState: 0

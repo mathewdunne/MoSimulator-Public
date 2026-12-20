@@ -4,9 +4,10 @@
 - [x] Docs read (summary below), behaviour spec extracted (`robot-behaviour-spec.md`)
 - [x] Modpack scaffolded via `Tools/Modding/Create Modpack Folder` logic: mod `Team5885`, robot `5885` (id `Robot5885`), turret template
 - [x] `Robot5885.cs` written (compiles)
-- [ ] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
-- [ ] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads
-- [ ] Tuning: drive, intake, feed path, shot tables
+- [x] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
+- [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain
+- [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shot calibration")
+- [ ] Long passes (> ~7 m) fall short: sim flywheel grip saturates at low hood angles
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
 - [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
 - [ ] Steam Workshop upload (team)
@@ -54,7 +55,7 @@
     - Fuel's own material has friction 0.1. Against a plain bumper the ball just spins in place under the rollers.
   - Intake rollers: radius 2.4 in, squish 2.2 in, stiffness 500, at **+2400 rpm**. Positive rpm = pull in.
     - Behaviour is bimodal: a ball either pins or gets launched up at ~5.7 m/s. At 1200–1700 rpm some balls pin; at 2400 all get through.
-  - **Hopper lid** (`Physics/LidFront`, `LidRight`, y 0.535). It catches the launched balls. The turret quadrant (x<0.03, z<0) is left open so shots aren't blocked.
+  - Launched balls are caught by the intake curtain (below). An earlier invisible hopper lid was removed in its favour.
   - Tried and dropped: a hidden ramp in front of the bumper, a belt-mode lift roller, and reversing the roller direction (reversed kicks balls out at first contact).
 - Fuel collider facts:
   - `Sphere`: GamePiece1, r = 0.075, excludes GamePiece1 (no ball-ball contact on this layer).
@@ -88,3 +89,36 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
 - **Metadata**: `Robot5885Image.png` (512² transparent render, also the modpack thumbnail). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
   - Stock robots use a team logo as `robotImage`, so swap in the 5885 logo if the team prefers.
 - **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into the `.meta` of every dependency, stock assets included. Revert those `.meta` changes after building (`git checkout -- '*.meta'`) and don't commit them.
+
+## Intake curtain (added 2026-12-20)
+- The real robot has a fabric curtain on a spring roller. It runs from a roller on the hopper to the intake's upper roller. Fully retracted when stowed (the two rollers end up side by side), fully extended over the front of the hopper when deployed.
+- Sim version: `IntakeCurtain`, a unit cube (MeshRenderer + BoxCollider) under the root.
+  - `Robot5885.UpdateCurtain()` stretches it every tick between `curtainHopperAnchor` (root-local (0, 0.524, 0.14)) and `curtainIntakeAnchor` (IntakeCoupler-local (0, 0.168, 0.1207), the top of the upper intake roller).
+  - Length is ~0.06 m stowed (collider off below `curtainMinLength` 0.08) and 0.54 m deployed. It is called at the end of `UpdateFourBar()`.
+  - Rigid, not soft (MoSim has no soft bodies). Pickup still works with it: balls launched off the rollers hit it and drop into the hopper.
+
+## Shot calibration (2026-12-20)
+The robot code's shot tables assume the real hood and ball drag. Copied as-is, every shot overshot the hub by ~1–3 m. The hood tables are kept as in the robot code; the **rpm and time-of-flight tables are re-solved for the sim**.
+- Measured with a temporary probe (since deleted) that logged launch speed, elevation and the crossing point at hub height:
+  - Sim launch elevation vs hood code angle: 62 → 49°, 70 → 62.8°, 78 → 74.7°, 80 → 76° (lower at high rpm).
+  - Exit speed ≈ 2.37 + 0.00271·rpm m/s for hood ≥ 62. At low hood it's ~15% lower (hood 54: 7.4 m/s at 2304 rpm; hood 51: 8.4 m/s at 3659).
+  - Sim fuel has no drag, so the table rpm comes from plain ballistics to the hub target (3.66, 1.94) from a 0.57 m launch height.
+  - Shot rpm (distance 1.142 → 6.317 m): 1286, 1500, 1565, 1680, 1700, 1841, 1890, 1967, 2044, 2125, 2221, 2294, 2346. Real-robot values were 1763 → 2663.
+- **Shooter `scrubForces` 1 → 100** on `Shooter`, `HoodWheel1` and `HoodWheel2` (CC uses 100).
+  - Fuel rises vertically through the turret pinched between the flywheel and hood wheels. With low scrub it kept its sideways velocity from the spindexer, which became up to 45° of aim error on steep shots.
+  - With 100, aim error is within a few degrees.
+- Hit rate by robot-reported shot distance (8 balls each, counted by hub entry):
+
+  | Distance | Hits |
+  |---|---|
+  | 1.2 m | 4/7 |
+  | 1.8 m | 7/8 |
+  | 3.3 m | 7/8 |
+  | 4.7 m | 6/7 |
+
+  Close shots scatter most, because the steep lob (~76°) makes small elevation changes matter.
+- The alliance zone tops out at ~5.5 m from the hub (wall at x ≈ 8.3), so the table past that is only reachable from odd angles.
+- **Passing**: the pass rpm table was re-solved the same way (to the floor), but it's only partly validated.
+  - The sim flywheel tops out at ~8.5 m/s at low hood, so passes beyond ~7 m fall short.
+  - Fixing that means retuning the shooter contact (stiffness/friction), then redoing the hub table.
+- Kicker stays at 3000 rpm. 1000 rpm (closer to the real 6 V on 3:1) made shots less consistent.

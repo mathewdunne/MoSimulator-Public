@@ -363,8 +363,10 @@ public class Robot5885 : RebuiltTurretRobot
 
     private void StopFeed()
     {
-        spindexerRollers.Stop();
-        kickerRollers.Stop();
+        // Not Stop(): that sets a one-frame override which would beat the Feed() call the base
+        // ShooterHandler makes later in the same tick.
+        spindexerRollers.SetRpm(0f);
+        kickerRollers.SetRpm(0f);
     }
 
     protected override bool Aligned()

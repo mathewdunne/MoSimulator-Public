@@ -45,7 +45,25 @@
   - Open branch: C = B + a·u + h·n.
 - Verified in play mode at code 7: coupler 53.97° (analytic 53.91°), follower 122.15° (analytic 122.07°). Pin C agrees from both links to within 0.1 mm, and the rollers are at (0.157, 0.595) and (0.223, 0.574).
 - The side-plate boxes are trimmed so they clear the floor by 2.3 cm when fully deployed.
-- **Open issue:** pickup. A ball goes under the rollers and stalls against the bumper face because there is almost no squish (roller radius 1.25 in, squish 0.4). Next step: give the intake rollers a bigger squish zone, like the stock robots use (CC: radius 1.5 / squish 1.5 / stiffness 100–10000), and retest.
+- Pickup works (2026-12-20). What it took:
+  - **Grip bumper on the intake side**, copied from CC.
+    - `Bumper3` (front) uses NoFricBounce and excludes GamePiece1 (mask 4096).
+    - A duplicate, `Bumper3Grip`, uses the Grip material, excludeLayers 28671 and includeLayers 4096, so it collides only with fuel.
+    - Fuel's own material has friction 0.1. Against a plain bumper the ball just spins in place under the rollers.
+  - Intake rollers: radius 2.4 in, squish 2.2 in, stiffness 500, at **+2400 rpm**. Positive rpm = pull in.
+    - Behaviour is bimodal: a ball either pins or gets launched up at ~5.7 m/s. At 1200–1700 rpm some balls pin; at 2400 all get through.
+  - **Hopper lid** (`Physics/LidFront`, `LidRight`, y 0.535). It catches the launched balls. The turret quadrant (x<0.03, z<0) is left open so shots aren't blocked.
+  - Tried and dropped: a hidden ramp in front of the bumper, a belt-mode lift roller, and reversing the roller direction (reversed kicks balls out at first contact).
+- Fuel collider facts:
+  - `Sphere`: GamePiece1, r = 0.075, excludes GamePiece1 (no ball-ball contact on this layer).
+  - `Fuel Sphere`: GamePieceAlt, r = 0.070, handles ball-ball contact.
+
+## Hopper dead-zone fill (from the director)
+The real robot has foam and tape filling dead zones, which the CAD doesn't show. Balls may only be in the round spindexer drum or above it.
+- Drum: centre (x 0.045, z 0.115) in the robot frame, radius ~0.175.
+- `Physics/FillFrontLeft`, `FillFrontRight` and `FillBackRight` are sloped wedges over the swerve corners. Each runs from 0.33 m high at the outer edge down to 0.15 m, 0.19 m from the drum centre, so balls roll into the drum.
+- The wedges overhang the frame by up to ~10 cm, but only at 0.26 m and above (above the bumpers).
+- The preloads were moved to positions where balls settle in this layout.
 
 ## Feed path learnings
 - `RollerGroup.Stop()` is a one-frame override, so calling it in Shooting() blocked the base class's Feed() in the same tick. StopFeed now uses SetRpm(0).

@@ -31,3 +31,26 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - Unity MCP: Unity is 2023.2.22f1; the MCP-for-Unity bridge sometimes needs "Start Session" pressed in
   Window > MCP for Unity. `execute_code` uses CodeDom (C# 6: no switch expressions, no `?.` on Unity objects).
 - Commit often on `mod/5885`; never commit the user's unrelated local changes (.vscode, Packages, ProjectSettings).
+
+## Framework gotchas (learned the hard way)
+- `GenericJoint` / turret PID output (Max) is a target angular velocity in **rad/s**: keep it at 2–15.
+  Larger values make the robot explode.
+- `RollerGroup.Stop()` is a one-frame override. Calling it in a tick where the base class later calls
+  `Feed()` blocks the feed. Use `SetRpm(0)` instead.
+- `RollerGroup.GetAverage*Rpm()` returns the multiplier (framework bug), so read `InteractionRoller.realRpm`.
+- A FlywheelBehaviour roller-group entry must reference the Flywheel with IntRoller left null.
+- Fuel has friction 0.1. Getting it over a bumper needs a game-piece-only **Grip** bumper collider,
+  the way the stock CC robot does it (see NOTES.md "Four-bar intake").
+- The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
+  poses `IntakeCoupler` and `IntakeFollower` from it.
+
+## Testing in play mode (via Unity MCP `execute_code`)
+1. Open `Assets/Scenes/Rebuilt/Rebuilt.unity`, then set `EditorApplication.isPlaying = true`. Wait ~25 s;
+   the bridge reconnects by itself, or use `refresh_unity`.
+2. Spawn the robot: reflect `RobotSpawnController.EditorTrySwitchRobot(Robot5885.asset, 0, out err)`.
+3. Drive the controls with a virtual pad: `InputSystem.AddDevice<Gamepad>("TestPad5885")`. Replace the robot's
+   `MoSimInput` properties through their private setters with actions bound to `/TestPad5885/<control>`
+   (IntakeAction = leftTrigger, OuttakeAction = rightTrigger, …). Press controls with `QueueStateEvent`.
+4. Inspect fuel in the robot frame (`InverseTransformPoint`). Use `Time.timeScale` for slow motion.
+   For pictures, render a temporary Camera into a RenderTexture.
+5. Exit with `EditorApplication.isPlaying = false` (`ExitPlaymode` is blocked).

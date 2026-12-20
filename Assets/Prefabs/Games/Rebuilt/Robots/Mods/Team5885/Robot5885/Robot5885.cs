@@ -68,6 +68,18 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("Driven-link angle (from robot +X toward up) minus the code angle, deg.")]
     [SerializeField] private float fourBarAngleOffset = 7.426f;
 
+    [Header("Intake curtain (mesh sheet between a hopper roller and the intake's top roller)")]
+    [Tooltip("Child of the robot root with a unit cube mesh + BoxCollider; stretched every tick.")]
+    [SerializeField] private Transform curtain;
+    [Tooltip("Hopper-side roller, robot-root local. Sits beside the intake roller when stowed.")]
+    [SerializeField] private Vector3 curtainHopperAnchor = new Vector3(0f, 0.524f, 0.14f);
+    [Tooltip("Intake-side edge, IntakeCoupler local (top of the upper intake roller).")]
+    [SerializeField] private Vector3 curtainIntakeAnchor = new Vector3(0f, 0.168f, 0.1207f);
+    [SerializeField] private float curtainWidth = 0.66f;
+    [SerializeField] private float curtainThickness = 0.006f;
+    [Tooltip("Below this length (m) the curtain is rolled up and has no collider.")]
+    [SerializeField] private float curtainMinLength = 0.08f;
+
     [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
     [SerializeField] private float intakeRpm = 2400f;
     [SerializeField] private float agitateRpm = 1800f;
@@ -128,6 +140,7 @@ public class Robot5885 : RebuiltTurretRobot
 
     private float _couplerRestAngle;
     private float _followerRestAngle;
+    private Collider _curtainCollider;
 
     private float _hoodTarget;
     private float _flywheelTarget;
@@ -460,6 +473,26 @@ public class Robot5885 : RebuiltTurretRobot
         intakeCoupler.localRotation = Quaternion.Euler(_couplerRestAngle - coupler - armAngle, 0f, 0f);
         if (intakeFollower != null)
             intakeFollower.localRotation = Quaternion.Euler(_followerRestAngle - follower, 0f, 0f);
+
+        UpdateCurtain();
+    }
+
+    // The real curtain is fabric on a spring roller; here it is a rigid sheet stretched between its two rollers.
+    private void UpdateCurtain()
+    {
+        if (curtain == null) return;
+
+        Vector3 hopper = curtainHopperAnchor;
+        Vector3 intake = transform.InverseTransformPoint(intakeCoupler.TransformPoint(curtainIntakeAnchor));
+        Vector3 span = intake - hopper;
+        float length = span.magnitude;
+
+        curtain.localPosition = (hopper + intake) * 0.5f;
+        if (length > 0.0001f) curtain.localRotation = Quaternion.LookRotation(span / length, Vector3.up);
+        curtain.localScale = new Vector3(curtainWidth, curtainThickness, Mathf.Max(length, 0.001f));
+
+        if (_curtainCollider == null) _curtainCollider = curtain.GetComponent<Collider>();
+        if (_curtainCollider != null) _curtainCollider.enabled = length > curtainMinLength;
     }
 
     private void UpdateDriveSpeed()

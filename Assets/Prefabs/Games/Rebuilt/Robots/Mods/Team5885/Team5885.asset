@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   modpackName: Team5885
   modpackVersion: 1.0.0
-  authorName: FRC 5885
-  description: 'FRC 5885''s 2026 Rebuilt robot: over-the-bumper four-bar intake,
-    spindexer and a hooded-flywheel turret that shoots while moving. Behaviour ported
-    from the team''s robot code.'
-  thumbnail: {fileID: 21300000, guid: 94066aa5470e2f3439a0c840a4014c3a, type: 3}
+  authorName: FRC 5885 Wiredcats
+  description: 'Pharaoh, FRC 5885 Wiredcats'' 2026 Rebuilt robot: over-the-bumper
+    four-bar intake with a roll-up curtain, spindexer and a hooded-flywheel turret
+    that shoots while moving. Behaviour ported from the team''s robot code.'
+  thumbnail: {fileID: 21300000, guid: 27a009c10c965bf46afd7e95f5901f9c, type: 3}
   robots:
   - {fileID: 11400000, guid: ab7bb7bc08412f0409cef542a4541ea0, type: 2}

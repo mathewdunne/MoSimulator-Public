@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Robot5885
   m_EditorClassIdentifier: 
   teamNumber: 5885
-  teamName: 5885
-  robotImage: {fileID: 21300000, guid: 94066aa5470e2f3439a0c840a4014c3a, type: 3}
+  teamName: Wiredcats
+  robotImage: {fileID: 21300000, guid: 27a009c10c965bf46afd7e95f5901f9c, type: 3}
   mainRobot:
-    displayName: 5885
+    displayName: Pharaoh
     robotPrefab: {fileID: 8656640716574895402, guid: fb4f30afcac1e904992b187df864751b,
       type: 3}
     mainMenuPrefab: {fileID: 1920828947870230277, guid: ecff8a250c3e7ca4e93d4080d4e84d3f,

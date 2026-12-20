@@ -13,7 +13,7 @@
 - [ ] Steam Workshop upload (team)
 
 ## Decisions
-- **Names**: modpack `Team5885`, author `FRC 5885`, robot display name `5885`. (Team name/robot name unknown; easy to change in `Team5885.asset` / `Robot5885.asset`.)
+- **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
 - **Model source**: AdvantageScope GLBs, not CAD (Inventor licence gone). Fasteners/bearings stripped, decimated.
 - **Rest pose** of the prefab: intake stowed (116°), hood 80°, turret 0°. Joint targets are offsets from that.
 - **Controls mapping** (real driver → MoSim Rebuilt input):
@@ -86,8 +86,8 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - Each child was put through `Editor.ComponentStrip.Strip` (menu: plain, spawn: keep colliders). The root is not stripped, so the menu keeps its Animator and the spawn keeps its Rigidbody (98 / 4 / 5, COM 0) and `SpawnpointSelectionSettings`.
   - Bumper colliders keep the `Bumpers` tag. The robot root's BoxCollider is a trigger and was not copied.
   - If the robot changes, rebuild these the same way.
-- **Metadata**: `Robot5885Image.png` (512² transparent render, also the modpack thumbnail). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
-  - Stock robots use a team logo as `robotImage`, so swap in the 5885 logo if the team prefers.
+- **Metadata**: `robotImage` and modpack `thumbnail` = `WiredcatsLogo.png` (team's vector logo rendered with headless Chrome, trimmed onto a transparent 512² canvas). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
+  - The earlier robot render was moved to `docs/5885-mod/renders/robot_render_512.png`.
 - **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into the `.meta` of every dependency, stock assets included. Revert those `.meta` changes after building (`git checkout -- '*.meta'`) and don't commit them.
 
 ## Intake curtain (added 2026-12-20)

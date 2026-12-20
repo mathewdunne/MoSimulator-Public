@@ -36,3 +36,19 @@
 - Menu prefab: Animator root, unpack game prefab, **Strip Components**. Spawn prefab: Rigidbody mass 98 / drag 4 / angular drag 5 / COM 0, **Strip Components (Keep Colliders)**, bumper meshes, bumper tag on bumper colliders.
 - Local test: `Tools/Modding/Robot Variant Switcher`; build: select modpack asset → `Tools/Modding/Build Selected Modpack (Assets + Code)` → `BuiltMods/`.
 - Upload: `Tools/Modding/Steam Workshop Uploader` (needs Steam) — **left for the team to do**.
+
+## Four-bar intake (added 2026-12-20)
+- The FBX splits the intake into `IntakeArm` (pin A, the driven link), `IntakeCoupler` (pin B, which carries the rollers) and `IntakeFollower` (pin D).
+- In the prefab, `Intake` is the arm joint at A. `Intake/IntakeCoupler` holds the side-plate colliders and the roller group. `IntakeFollower` sits at the root and is visual only.
+- `Robot5885.UpdateFourBar()` solves the linkage from the arm's simulated angle and sets the coupler and follower rotations. It runs in FixedUpdate and again in LateUpdate.
+  - Driven-link angle = code + 7.426°. Link lengths: AB 0.20319 m, BC 0.12508 m, CD 0.20320 m.
+  - Open branch: C = B + a·u + h·n.
+- Verified in play mode at code 7: coupler 53.97° (analytic 53.91°), follower 122.15° (analytic 122.07°). Pin C agrees from both links to within 0.1 mm, and the rollers are at (0.157, 0.595) and (0.223, 0.574).
+- The side-plate boxes are trimmed so they clear the floor by 2.3 cm when fully deployed.
+- **Open issue:** pickup. A ball goes under the rollers and stalls against the bumper face because there is almost no squish (roller radius 1.25 in, squish 0.4). Next step: give the intake rollers a bigger squish zone, like the stock robots use (CC: radius 1.5 / squish 1.5 / stiffness 100–10000), and retest.
+
+## Feed path learnings
+- `RollerGroup.Stop()` is a one-frame override, so calling it in Shooting() blocked the base class's Feed() in the same tick. StopFeed now uses SetRpm(0).
+- The 5885 robot scores its preloads from the spawn position: 5 of 8 in about 6 s, with blue auto fuel score at +16.
+- `RollerGroup.GetAverage*Rpm` returns the multiplier (a framework bug), so the at-speed check reads `InteractionRoller.realRpm` instead.
+- PID Max on a GenericJoint is in rad/s; keep it at 2–15.

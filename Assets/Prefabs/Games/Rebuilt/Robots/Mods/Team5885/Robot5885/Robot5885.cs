@@ -9,7 +9,8 @@ using UnityEngine;
 /// <summary>
 /// FRC 5885 — 2026 Rebuilt robot.
 /// Behaviour is ported from frc5885/2026-RobotCode (see docs/5885-mod/robot-behaviour-spec.md):
-///  - Over-the-bumper pivot intake with a small state machine (intake / deployed / agitate / auto-stow).
+///  - Over-the-bumper four-bar intake with a small state machine (intake / deployed / agitate / auto-stow).
+///    The robot code models it as a pivot; here the driven link is the joint and the rest is solved.
 ///  - Spindexer + kicker feed a single turret (-228..+195 deg, no continuous wrap) with a hooded flywheel.
 ///  - Turret always tracks the hub (alliance side) or the nearest pass point (neutral side / AutoPass).
 ///  - Feeding is gated on turret, flywheel, hood and a valid shot distance, like ShootIfReadyCommand.
@@ -53,6 +54,19 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("+1 / -1: maps (code angle - model angle) onto the intake joint axis.")]
     [SerializeField] private float intakeJointSign = 1f;
     [SerializeField] private JointAxis intakeAxis = JointAxis.X;
+
+    [Header("Intake four-bar (robot-root frame, metres: x = Unity z, y = Unity y)")]
+    [Tooltip("Coupler (rollers + plates). Child of the intake arm, origin at pin B.")]
+    [SerializeField] private Transform intakeCoupler;
+    [Tooltip("Front (follower) link. Child of the robot root, origin at pin D. Visual only.")]
+    [SerializeField] private Transform intakeFollower;
+    [SerializeField] private Vector2 fourBarPivotA = new Vector2(0.19050f, 0.18637f);
+    [SerializeField] private Vector2 fourBarPivotD = new Vector2(0.27623f, 0.18637f);
+    [SerializeField] private float fourBarArmLength = 0.20319f;
+    [SerializeField] private float fourBarCouplerLength = 0.12508f;
+    [SerializeField] private float fourBarFollowerLength = 0.20320f;
+    [Tooltip("Driven-link angle (from robot +X toward up) minus the code angle, deg.")]
+    [SerializeField] private float fourBarAngleOffset = 7.426f;
 
     [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
     [SerializeField] private float intakeRpm = 2400f;
@@ -112,6 +126,9 @@ public class Robot5885 : RebuiltTurretRobot
     private float _waitTimer;
     private bool _agitateHigh;
 
+    private float _couplerRestAngle;
+    private float _followerRestAngle;
+
     private float _hoodTarget;
     private float _flywheelTarget;
     private bool _flywheelLatched;
@@ -141,9 +158,12 @@ public class Robot5885 : RebuiltTurretRobot
         foreach (var table in new[] { shotRpm, shotHood, shotTof, passRpm, passHood, passTof })
             table.Initialize(this);
 
+        SolveFourBar(intakeModelAngle, out _couplerRestAngle, out _followerRestAngle);
+
         Scheduler.AddSubsystems(IntakeLogic);
-        Scheduler.AddProtectedSystem(UpdateJoints, UpdateDriveSpeed);
-        Scheduler.AddLateRecursive(UpdatePids);
+        Scheduler.AddProtectedSystem(UpdateJoints, UpdateDriveSpeed, UpdateFourBar);
+        // Again after interpolation so the coupler and follower track the rendered arm.
+        Scheduler.AddLateRecursive(UpdatePids, UpdateFourBar);
     }
 
     private void UpdatePids()
@@ -403,6 +423,43 @@ public class Robot5885 : RebuiltTurretRobot
         // Feed-forward counters the chassis yaw rate (deg/s) so the turret holds its aim while turning.
         float yawRate = rb != null ? rb.angularVelocity.y * Mathf.Rad2Deg : 0f;
         turret.Align(yawRate * turretSteerFeedForward);
+    }
+
+    // ---------------------------------------------------------------- intake four-bar
+    // The driven link (intake arm) is the physics joint; the coupler and follower are posed from it.
+
+    /// <summary>Coupler and follower link angles (deg, from robot +X toward up) for a code angle.</summary>
+    private void SolveFourBar(float codeAngle, out float couplerAngle, out float followerAngle)
+    {
+        float alpha = (codeAngle + fourBarAngleOffset) * Mathf.Deg2Rad;
+        Vector2 b = fourBarPivotA + fourBarArmLength * new Vector2(Mathf.Cos(alpha), Mathf.Sin(alpha));
+
+        Vector2 bd = fourBarPivotD - b;
+        float d = bd.magnitude;
+        Vector2 u = bd / d;
+        float a = (d * d + fourBarCouplerLength * fourBarCouplerLength - fourBarFollowerLength * fourBarFollowerLength) / (2f * d);
+        float h = Mathf.Sqrt(Mathf.Max(0f, fourBarCouplerLength * fourBarCouplerLength - a * a));
+        // Open branch: C lies left of B->D (with +x forward, +y up).
+        Vector2 c = b + a * u + h * new Vector2(-u.y, u.x);
+
+        couplerAngle = Mathf.Atan2(c.y - b.y, c.x - b.x) * Mathf.Rad2Deg;
+        followerAngle = Mathf.Atan2(c.y - fourBarPivotD.y, c.x - fourBarPivotD.x) * Mathf.Rad2Deg;
+    }
+
+    private void UpdateFourBar()
+    {
+        if (intakeCoupler == null) return;
+
+        // Arm rotation about local X (positive = toward deployed), from the simulated joint pose.
+        Vector3 fwd = intakeJoint.transform.localRotation * Vector3.forward;
+        float armAngle = Mathf.Atan2(-fwd.y, fwd.z) * Mathf.Rad2Deg;
+        float code = intakeModelAngle + armAngle / intakeJointSign;
+
+        SolveFourBar(code, out float coupler, out float follower);
+        // A counter-clockwise link turn (seen from robot +Y, i.e. Unity -X) is a negative Unity X rotation.
+        intakeCoupler.localRotation = Quaternion.Euler(_couplerRestAngle - coupler - armAngle, 0f, 0f);
+        if (intakeFollower != null)
+            intakeFollower.localRotation = Quaternion.Euler(_followerRestAngle - follower, 0f, 0f);
     }
 
     private void UpdateDriveSpeed()

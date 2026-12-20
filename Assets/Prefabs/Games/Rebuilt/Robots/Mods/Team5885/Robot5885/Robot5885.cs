@@ -1,81 +1,408 @@
+using Games.Rebuilt.Components;
 using Games.Rebuilt.Robots;
 using MoSimLib;
 using RobotFramework.Components;
 using RobotFramework.Controllers.PidSystems;
+using RobotFramework.Enums;
 using UnityEngine;
 
+/// <summary>
+/// FRC 5885 — 2026 Rebuilt robot.
+/// Behaviour is ported from frc5885/2026-RobotCode (see docs/5885-mod/robot-behaviour-spec.md):
+///  - Over-the-bumper pivot intake with a small state machine (intake / deployed / agitate / auto-stow).
+///  - Spindexer + kicker feed a single turret (-228..+195 deg, no continuous wrap) with a hooded flywheel.
+///  - Turret always tracks the hub (alliance side) or the nearest pass point (neutral side / AutoPass).
+///  - Feeding is gated on turret, flywheel, hood and a valid shot distance, like ShootIfReadyCommand.
+///  - Shoot-while-moving uses a time-of-flight lookahead of the turret position.
+/// Angles called "code" angles below are in the robot code's convention (intake 7..117, hood 45..80).
+/// </summary>
 public class Robot5885 : RebuiltTurretRobot
 {
-    // Joints and rollers: add serialized turret / hood / intake / shooter references here.
+    private enum IntakeState { Stowed, Intaking, Deployed, WaitingToAgitate, Agitating }
 
-    // PIDs and mechanism values: add serialized tuning fields here.
+    [Header("Joints")]
+    [SerializeField] private GenericJoint intakeJoint;
+    [SerializeField] private GenericTurret turret;
+    [SerializeField] private GenericJoint turretJoint;
+    [SerializeField] private GenericJoint hoodJoint;
 
-    // Runtime state: add mechanism targets and toggles here.
-    // swmRef, swmSettings, rb, and driveController are inherited.
+    [Header("Rollers")]
+    [SerializeField] private RollerGroup intakeRollers;
+    [SerializeField] private RollerGroup spindexerRollers;
+    [SerializeField] private RollerGroup kickerRollers;
+    [SerializeField] private RollerGroup flywheel;
+    [SerializeField] private RollerGroup hoodRollers;
+
+    [Header("PIDs")]
+    [SerializeField] private PidConstants intakePid = new PidConstants(10f, 0f, 0.05f, 800f, 1f);
+    [SerializeField] private PidConstants turretPid = new PidConstants(25f, 0f, 0.2f, 600f, 1f);
+    [SerializeField] private PidConstants hoodPid = new PidConstants(20f, 0f, 0.05f, 600f, 1f);
+
+    [Header("Intake (code angles, deg; 90 = arm perpendicular, larger = more stowed)")]
+    [SerializeField] private float intakeStowAngle = 116f;
+    [SerializeField] private float intakeDeployAngle = 7f;
+    [SerializeField] private float agitateHighAngle = 54.4f;
+    [SerializeField] private float agitateLowAngle = 34.4f;
+    [SerializeField] private float agitatePeriod = 0.5f;
+    [SerializeField] private float agitateDelay = 2.0f;
+    [Tooltip("Code angle of the intake in the prefab's rest pose.")]
+    [SerializeField] private float intakeModelAngle = 116f;
+    [Tooltip("+1 / -1: maps (code angle - model angle) onto the intake joint axis.")]
+    [SerializeField] private float intakeJointSign = 1f;
+    [SerializeField] private JointAxis intakeAxis = JointAxis.X;
+
+    [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
+    [SerializeField] private float intakeRpm = 2400f;
+    [SerializeField] private float agitateRpm = 1800f;
+    [SerializeField] private float outtakeRpm = -1200f;
+    [SerializeField] private float spindexerFeedRpm = 600f;
+    [SerializeField] private float kickerFeedRpm = 3000f;
+    [SerializeField] private float hoodRollerRatio = 1f;
+
+    [Header("Hood (code angles = launch elevation, deg)")]
+    [SerializeField] private float hoodMinAngle = 45f;
+    [SerializeField] private float hoodMaxAngle = 80f;
+    [SerializeField] private float hoodIdleAngle = 80f;
+    [Tooltip("Code angle of the hood in the prefab's rest pose.")]
+    [SerializeField] private float hoodModelAngle = 80f;
+    [SerializeField] private float hoodJointSign = 1f;
+    [SerializeField] private JointAxis hoodAxis = JointAxis.X;
+
+    [Header("Turret (code: 0 = robot front, CCW+, deg)")]
+    [SerializeField] private float turretMinAngle = -228f;
+    [SerializeField] private float turretMaxAngle = 195f;
+    [SerializeField] private float turretSteerFeedForward = 0f;
+
+    [Header("Shot tables (distance = metres, 2D, from the SWM lookahead point to the target)")]
+    [SerializeField] private RebuiltInterpolation shotRpm;
+    [SerializeField] private RebuiltInterpolation shotHood;
+    [SerializeField] private RebuiltInterpolation shotTof;
+    [SerializeField] private RebuiltInterpolation passRpm;
+    [SerializeField] private RebuiltInterpolation passHood;
+    [SerializeField] private RebuiltInterpolation passTof;
+    [SerializeField] private float minShotDistance = 1.142f;
+    [SerializeField] private float maxShotDistance = 6.317f;
+
+    [Header("Manual shot (fixed setpoint)")]
+    [SerializeField] private float manualShotRpm = 2019f;
+    [SerializeField] private float manualShotHood = 80f;
+
+    [Header("Fire gating")]
+    [SerializeField] private float turretTolerance = 6f;
+    [SerializeField] private float turretTolerancePass = 8f;
+    [SerializeField] private float hoodTolerance = 1.5f;
+    [SerializeField] private float hoodTolerancePass = 5f;
+    [SerializeField] private float flywheelTolerance = 0.03f;
+
+    [Header("Drive (real: shooting 0.20, passing 0.33)")]
+    [SerializeField, Range(0f, 1f)] private float shootingDriveMultiplier = 0.2f;
+    [SerializeField, Range(0f, 1f)] private float passingDriveMultiplier = 0.33f;
+
+    [Header("Shoot while moving")]
+    [SerializeField] private bool enableShootOnMove = true;
+    [SerializeField] private int swmIterations = 8;
+    [SerializeField] private float trenchDuckDistance = 0.17f;
+
+    private IntakeState _intakeState = IntakeState.Stowed;
+    private float _intakeTarget;
+    private float _agitateTimer;
+    private float _waitTimer;
+    private bool _agitateHigh;
+
+    private float _hoodTarget;
+    private float _flywheelTarget;
+    private bool _flywheelLatched;
+    private bool _passing;
+    private bool _validShot;
+    private Vector3 _swmVelocity;
+
+    public bool IsShooting { get; private set; }
+    public bool IsFeeding { get; private set; }
+    public bool IsIntaking => _intakeState == IntakeState.Intaking;
 
     protected override void Init()
     {
-        // Registers HandleSwm, zone dispatch, and shooter-state dispatch exactly once.
         base.Init();
-        // TODO: Set initial PIDs, mechanism targets, and interpolation maps.
 
-        Scheduler.AddProtectedSystem(UpdateJoints);
+        intakeJoint.SetPid(intakePid);
+        hoodJoint.SetPid(hoodPid);
+        turret.SetPid(turretPid);
+        // Unity yaw is clockwise-positive seen from above; the robot code is CCW-positive.
+        turret.SetNoWrap(-turretMaxAngle, -turretMinAngle);
+        turret.UseNoWrap(true);
+
+        _intakeTarget = intakeStowAngle;
+        _hoodTarget = hoodIdleAngle;
+
+        // Builds the lookup caches (and keeps them live-editable in the inspector).
+        foreach (var table in new[] { shotRpm, shotHood, shotTof, passRpm, passHood, passTof })
+            table.Initialize(this);
+
+        Scheduler.AddSubsystems(IntakeLogic);
+        Scheduler.AddProtectedSystem(UpdateJoints, UpdateDriveSpeed);
         Scheduler.AddLateRecursive(UpdatePids);
     }
 
     private void UpdatePids()
     {
-        // TODO: Update each joint's PID constants for live tuning.
+        intakeJoint.UpdatePid(intakePid);
+        hoodJoint.UpdatePid(hoodPid);
+        turret.UpdatePid(turretPid);
     }
 
-    private void UpdateJoints()
-    {
-        // TODO: Apply mechanism targets to the joints.
-    }
+    // ---------------------------------------------------------------- intake
 
-    protected override void HandleSwm()
+    private bool ShootHeld => OuttakeAction || AutoPass || ManualShoot;
+    private bool EjectHeld => RobotSpecial;
+
+    private void IntakeLogic()
     {
-        // Assign the inherited swmRef (with a parent) and swmSettings in the Inspector.
-        // SOTMSettings is a struct; only the Rigidbody and Transform references can be null.
-        if (rb != null && swmRef != null && swmRef.parent != null)
+        if (StowAction)
         {
-            base.HandleSwm();
+            _intakeState = IntakeState.Stowed;
+        }
+        else if (IntakeAction || EjectHeld)
+        {
+            _intakeState = IntakeState.Intaking;
+        }
+        else if (ShootHeld)
+        {
+            switch (_intakeState)
+            {
+                case IntakeState.Deployed:
+                    _intakeState = IntakeState.WaitingToAgitate;
+                    _waitTimer = 0f;
+                    break;
+                case IntakeState.WaitingToAgitate:
+                    _waitTimer += Time.fixedDeltaTime;
+                    if (_waitTimer >= agitateDelay) StartAgitating();
+                    break;
+                case IntakeState.Agitating:
+                    break;
+                default:
+                    StartAgitating();
+                    break;
+            }
+        }
+        else
+        {
+            if (_intakeState == IntakeState.Intaking) _intakeState = IntakeState.Deployed;
+            else if (_intakeState == IntakeState.Agitating || _intakeState == IntakeState.WaitingToAgitate)
+                _intakeState = IntakeState.Stowed;
+        }
+
+        switch (_intakeState)
+        {
+            case IntakeState.Stowed:
+                _intakeTarget = intakeStowAngle;
+                intakeRollers.Stop();
+                break;
+            case IntakeState.Intaking:
+                _intakeTarget = intakeDeployAngle;
+                intakeRollers.SetRpm(EjectHeld ? outtakeRpm : intakeRpm);
+                break;
+            case IntakeState.Deployed:
+            case IntakeState.WaitingToAgitate:
+                _intakeTarget = intakeDeployAngle;
+                intakeRollers.Stop();
+                break;
+            case IntakeState.Agitating:
+                _agitateTimer += Time.fixedDeltaTime;
+                if (_agitateTimer >= agitatePeriod)
+                {
+                    _agitateTimer = 0f;
+                    _agitateHigh = !_agitateHigh;
+                }
+                _intakeTarget = _agitateHigh ? agitateHighAngle : agitateLowAngle;
+                intakeRollers.SetRpm(agitateRpm);
+                break;
         }
     }
 
+    private void StartAgitating()
+    {
+        _intakeState = IntakeState.Agitating;
+        _agitateTimer = 0f;
+        _agitateHigh = true;
+    }
+
+    // ---------------------------------------------------------------- aiming
+
     protected override void AllianceZone()
     {
-        // TODO: Aim the turret / hood at the hub and choose shooter speed.
+        _passing = AutoPass;
+        if (_passing) turret.SetPassMapClosest();
+        else turret.SetDefaultMap(GenericTurret.DefaultMap.Hub);
     }
 
     protected override void NeutralZone()
     {
-        // TODO: Choose a pass target, turret / hood targets, and shooter speed.
+        _passing = true;
+        turret.SetPassMapClosest();
     }
 
-    protected override void Intaking()
+    private Vector3 Target => turret.GetCurrentTarget();
+
+    private static float PlanarDistance(Vector3 a, Vector3 b)
     {
-        // TODO: Run the intake and indexer without feeding the shooter.
+        a.y = 0f;
+        b.y = 0f;
+        return Vector3.Distance(a, b);
     }
 
-    protected override void IntakingAndShooting()
+    private float Tof(float distance) => (_passing ? passTof : shotTof).Interpolate(distance);
+
+    protected override void HandleSwm()
     {
-        // TODO: Run the intake, indexer, and shooter feed together.
+        if (rb == null || swmRef == null || swmRef.parent == null) return;
+
+        Vector3 origin = swmRef.parent.position;
+        if (!enableShootOnMove)
+        {
+            swmRef.position = origin;
+            return;
+        }
+
+        // Point velocity at the turret axis includes the robot's spin acting on the turret offset.
+        Vector3 v = rb.GetPointVelocity(origin);
+        v.y = 0f;
+        _swmVelocity = Vector3.Lerp(_swmVelocity, v, Mathf.Clamp01(swmSettings.velocityDampeningValue));
+
+        Vector3 target = Target;
+        Vector3 look = origin;
+        for (int i = 0; i < swmIterations; i++)
+        {
+            look = origin + _swmVelocity * Tof(PlanarDistance(look, target));
+        }
+
+        swmRef.position = look;
     }
+
+    private float ShotDistance() => PlanarDistance(swmRef != null ? swmRef.position : transform.position, Target);
+
+    // ---------------------------------------------------------------- shooter dispatch
+
+    private bool UnderTrenchNow() => UnderTrench(turret.transform, trenchDuckDistance);
 
     protected override void Shooting()
     {
-        // TODO: Feed fuel into the shooter.
+        IsShooting = true;
+        IsFeeding = false;
+
+        float d = ShotDistance();
+        if (ManualShoot)
+        {
+            _flywheelTarget = manualShotRpm;
+            _hoodTarget = manualShotHood;
+            _validShot = true;
+        }
+        else if (_passing)
+        {
+            _flywheelTarget = passRpm.Interpolate(d);
+            _hoodTarget = passHood.Interpolate(d);
+            _validShot = true;
+        }
+        else
+        {
+            _flywheelTarget = shotRpm.Interpolate(d);
+            _hoodTarget = shotHood.Interpolate(d);
+            _validShot = d >= minShotDistance && d <= maxShotDistance;
+        }
+
+        if (UnderTrenchNow())
+        {
+            _hoodTarget = hoodIdleAngle;
+            _validShot = false;
+        }
+
+        _hoodTarget = Mathf.Clamp(_hoodTarget, hoodMinAngle, hoodMaxAngle);
+        SetShooterWheels(_flywheelTarget);
+        StopFeed();
     }
+
+    protected override void IntakingAndShooting() => Shooting();
+
+    protected override void Feed()
+    {
+        IsFeeding = true;
+        spindexerRollers.SetRpm(spindexerFeedRpm);
+        kickerRollers.SetRpm(kickerFeedRpm);
+    }
+
+    protected override void Intaking() => Idling();
 
     protected override void Idling()
     {
-        // TODO: Stop feeding and choose idle roller behavior.
+        IsShooting = false;
+        IsFeeding = false;
+        _flywheelLatched = false;
+        _hoodTarget = hoodIdleAngle;
+        _flywheelTarget = 0f;
+        flywheel.Stop();
+        hoodRollers.Stop();
+
+        if (EjectHeld)
+        {
+            spindexerRollers.SetRpm(-spindexerFeedRpm * 0.36f);
+            kickerRollers.SetRpm(-kickerFeedRpm * 0.67f);
+        }
+        else
+        {
+            StopFeed();
+        }
+    }
+
+    private void SetShooterWheels(float rpm)
+    {
+        flywheel.SetRpm(rpm);
+        hoodRollers.SetRpm(rpm * hoodRollerRatio);
+    }
+
+    private void StopFeed()
+    {
+        spindexerRollers.Stop();
+        kickerRollers.Stop();
     }
 
     protected override bool Aligned()
     {
-        // TODO: Return whether turret / hood alignment and flywheel speed permit shooting.
-        return false;
+        float turretTol = _passing ? turretTolerancePass : turretTolerance;
+        float hoodTol = _passing ? hoodTolerancePass : hoodTolerance;
+
+        bool turretReady = Mathf.Abs(turret.GetError()) < turretTol && !turret.IsWrapping();
+        bool hoodReady = Mathf.Abs(Mathf.DeltaAngle(CurrentHoodCodeAngle(), _hoodTarget)) < hoodTol;
+
+        if (!_flywheelLatched && _flywheelTarget > 1f)
+        {
+            float current = flywheel.GetAverageCurrentRpm();
+            _flywheelLatched = Mathf.Abs(current - _flywheelTarget) <= _flywheelTarget * flywheelTolerance;
+        }
+
+        return turretReady && hoodReady && _flywheelLatched && _validShot;
+    }
+
+    // ---------------------------------------------------------------- joints + drive
+
+    private float CurrentHoodCodeAngle()
+    {
+        float joint = Mathf.DeltaAngle(0f, hoodJoint.GetAngle());
+        return hoodModelAngle + joint / hoodJointSign;
+    }
+
+    private void UpdateJoints()
+    {
+        intakeJoint.SetTargetAngle(intakeJointSign * (_intakeTarget - intakeModelAngle)).withAxis(intakeAxis);
+        hoodJoint.SetTargetAngle(hoodJointSign * (_hoodTarget - hoodModelAngle)).withAxis(hoodAxis);
+        // Feed-forward counters the chassis yaw rate (deg/s) so the turret holds its aim while turning.
+        float yawRate = rb != null ? rb.angularVelocity.y * Mathf.Rad2Deg : 0f;
+        turret.Align(yawRate * turretSteerFeedForward);
+    }
+
+    private void UpdateDriveSpeed()
+    {
+        float mp = 1f;
+        if (ShootHeld) mp = _passing ? passingDriveMultiplier : shootingDriveMultiplier;
+        DriveController.SetDriveMp(mp);
+        DriveController.SetTurnMp(mp);
     }
 }

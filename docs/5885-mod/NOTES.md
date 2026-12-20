@@ -7,7 +7,9 @@
 - [ ] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
 - [ ] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads
 - [ ] Tuning: drive, intake, feed path, shot tables
-- [ ] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata
+- [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
+- [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
+- [ ] Steam Workshop upload (team)
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885`, robot display name `5885`. (Team name/robot name unknown; easy to change in `Team5885.asset` / `Robot5885.asset`.)
@@ -70,3 +72,19 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
 - The 5885 robot scores its preloads from the spawn position: 5 of 8 in about 6 s, with blue auto fuel score at +16.
 - `RollerGroup.GetAverage*Rpm` returns the multiplier (a framework bug), so the at-speed check reads `InteractionRoller.realRpm` instead.
 - PID Max on a GenericJoint is in rad/s; keep it at 2–15.
+
+## Release prep (2026-12-20)
+- **Bumpers**: robot script `bumpers` → `Body/Bumpers` (material index 0), blue `DarkBlue.mat`, red `DarkRed.mat` (the pair most stock Rebuilt robots use). `BumperNumbers` is not listed, so it stays white.
+  - Vanity: allowed, type CustomMaterial with `Black.mat` (the FBX's default `BumperFabric` is light blue and would read as blue alliance). Nothing is enabled/disabled on vanity.
+  - Spawn prefab: `SpawnpointSelectionSettings` → the spawn copy of `Body/Bumpers`, index 0.
+- **LEDs**: `LEDStripController` strips only lay LEDs in a straight line along the container's +X, so the turret ring is 16 strips (`TurretRing00..15`) of 5 LEDs forming a 16-gon, circumradius 0.20 m, centred on the turret axis at robot (-0.16, 0.515, -0.16).
+  - Containers stay on the root (the default). The ring is symmetric about the turret axis, so it doesn't need to rotate with the turret.
+  - Strip `localScale` (2.6, 1, 2) with `ledSpacing` 0.0060 makes each 5 mm LED 13 × 10 mm at 15.6 mm pitch, so the ring reads as continuous.
+  - `Robot5885LEDs` indexes LEDs continuously across all strips, so rainbow/scroll patterns run all the way round.
+- **Menu / spawn prefabs**: rebuilt from the robot's children (minus `Drivetrain`, `Preloads`, `SwmAnchor`) under the template roots.
+  - Each child was put through `Editor.ComponentStrip.Strip` (menu: plain, spawn: keep colliders). The root is not stripped, so the menu keeps its Animator and the spawn keeps its Rigidbody (98 / 4 / 5, COM 0) and `SpawnpointSelectionSettings`.
+  - Bumper colliders keep the `Bumpers` tag. The robot root's BoxCollider is a trigger and was not copied.
+  - If the robot changes, rebuild these the same way.
+- **Metadata**: `Robot5885Image.png` (512² transparent render, also the modpack thumbnail). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
+  - Stock robots use a team logo as `robotImage`, so swap in the 5885 logo if the team prefers.
+- **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into the `.meta` of every dependency, stock assets included. Revert those `.meta` changes after building (`git checkout -- '*.meta'`) and don't commit them.

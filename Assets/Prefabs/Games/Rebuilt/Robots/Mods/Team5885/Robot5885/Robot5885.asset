@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   teamNumber: 5885
   teamName: 5885
-  robotImage: {fileID: 0}
+  robotImage: {fileID: 21300000, guid: 94066aa5470e2f3439a0c840a4014c3a, type: 3}
   mainRobot:
     displayName: 5885
     robotPrefab: {fileID: 8656640716574895402, guid: fb4f30afcac1e904992b187df864751b,
@@ -23,7 +23,8 @@ MonoBehaviour:
       type: 3}
     spawnSelectionPrefab: {fileID: 1018895209730630379, guid: 444aaf74d6cc21f4d8b2426c905f5d2c,
       type: 3}
-    preloadGamePiece: {fileID: 0}
+    preloadGamePiece: {fileID: 2886892246794840118, guid: 96adc4350dc09d942b6bf56af73710ca,
+      type: 3}
     tutorialCards:
     - {fileID: 3683898732952442830, guid: ac14c6cef160dae4cb8846cb7f5ae6d2, type: 3}
     - {fileID: 5209352794667585515, guid: f8303d8f0105cf7418390e31f89e7051, type: 3}

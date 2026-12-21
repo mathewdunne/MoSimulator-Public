@@ -2209,7 +2209,7 @@ Transform:
   m_GameObject: {fileID: 2033868729123087887}
   serializedVersion: 2
   m_LocalRotation: {x: 0.671413, y: -0.22182111, z: 0.22182111, w: 0.671413}
-  m_LocalPosition: {x: -0.30034637, y: 0.5, z: -0.014717847}
+  m_LocalPosition: {x: -0.29719925, y: 0.465, z: -0.018960888}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2896,7 +2896,7 @@ Transform:
   m_GameObject: {fileID: 2878425066347736404}
   serializedVersion: 2
   m_LocalRotation: {x: 0.70586765, y: -0.041843526, z: 0.041843526, w: 0.70586765}
-  m_LocalPosition: {x: -0.20965463, y: 0.5, z: 0.035802007}
+  m_LocalPosition: {x: -0.20913121, y: 0.465, z: 0.031402722}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3197,7 +3197,7 @@ Transform:
   m_GameObject: {fileID: 3016196929022230945}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6688133, y: 0.2295404, z: -0.2295404, w: 0.6688133}
-  m_LocalPosition: {x: -0.057659566, y: 0.5, z: 0.014156371}
+  m_LocalPosition: {x: -0.060111206, y: 0.465, z: 0.011005402}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3920,7 +3920,7 @@ Transform:
   m_GameObject: {fileID: 3545174946828953481}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5873716, y: 0.3936936, z: -0.3936936, w: 0.5873716}
-  m_LocalPosition: {x: 0.015323669, y: 0.5, z: -0.059672453}
+  m_LocalPosition: {x: 0.011487653, y: 0.465, z: -0.06124846}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4735,7 +4735,7 @@ Transform:
   m_GameObject: {fileID: 4190895357529186755}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6929176, y: 0.14094421, z: -0.14094421, w: 0.6929176}
-  m_LocalPosition: {x: -0.105848, y: 0.5, z: 0.03460619}
+  m_LocalPosition: {x: -0.107359126, y: 0.465, z: 0.031045336}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6763,7 +6763,7 @@ Transform:
   m_GameObject: {fileID: 5503113533467486058}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6370104, y: -0.30694908, z: 0.30694908, w: 0.6370104}
-  m_LocalPosition: {x: -0.33296597, y: 0.5, z: -0.055660263}
+  m_LocalPosition: {x: -0.32838374, y: 0.465, z: -0.05931102}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7984,7 +7984,7 @@ Transform:
   m_GameObject: {fileID: 6554663958705322322}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6334325, y: 0.31426635, z: -0.31426635, w: 0.6334325}
-  m_LocalPosition: {x: -0.01634413, y: 0.5, z: -0.017989457}
+  m_LocalPosition: {x: -0.019322576, y: 0.465, z: -0.02025227}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8583,7 +8583,7 @@ Transform:
   m_GameObject: {fileID: 6829178408645184393}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0.04200001, y: 0.5, z: -0.16}
+  m_LocalPosition: {x: 0.035697, y: 0.465, z: -0.16}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9446,7 +9446,7 @@ Transform:
   m_GameObject: {fileID: 7670837616068779523}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5314072, y: 0.46648306, z: -0.46648306, w: 0.5314072}
-  m_LocalPosition: {x: 0.035217047, y: 0.5, z: -0.10809323}
+  m_LocalPosition: {x: 0.031174505, y: 0.465, z: -0.10862149}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10348,7 +10348,7 @@ Transform:
   m_GameObject: {fileID: 8377168064581138473}
   serializedVersion: 2
   m_LocalRotation: {x: 0.70533884, y: 0.049971584, z: -0.049971584, w: 0.70533884}
-  m_LocalPosition: {x: -0.15767318, y: 0.5, z: 0.041986614}
+  m_LocalPosition: {x: -0.15827978, y: 0.465, z: 0.037727144}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10432,7 +10432,7 @@ Transform:
   m_GameObject: {fileID: 8435479602935533810}
   serializedVersion: 2
   m_LocalRotation: {x: 0.69449514, y: -0.13295324, z: 0.13295324, w: 0.69449514}
-  m_LocalPosition: {x: -0.25830138, y: 0.5, z: 0.01646769}
+  m_LocalPosition: {x: -0.25645933, y: 0.465, z: 0.011832923}
   m_LocalScale: {x: 2.6, y: 1, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12437,7 +12437,7 @@ MonoBehaviour:
   - stripName: Turret00
     ledCount: 3
     ledSpacing: 0.0067112898
-    localPosition: {x: -0.33296597, y: 0.5, z: -0.055660263}
+    localPosition: {x: -0.32838374, y: 0.465, z: -0.05931102}
     localRotation: {x: 90, y: -51.455006, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12454,7 +12454,7 @@ MonoBehaviour:
   - stripName: Turret01
     ledCount: 3
     ledSpacing: 0.00671129
-    localPosition: {x: -0.30034637, y: 0.5, z: -0.014717847}
+    localPosition: {x: -0.29719925, y: 0.465, z: -0.018960888}
     localRotation: {x: 90, y: -36.565, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12471,7 +12471,7 @@ MonoBehaviour:
   - stripName: Turret02
     ledCount: 3
     ledSpacing: 0.006711293
-    localPosition: {x: -0.25830138, y: 0.5, z: 0.01646769}
+    localPosition: {x: -0.25645933, y: 0.465, z: 0.011832923}
     localRotation: {x: 90, y: -21.675009, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12488,7 +12488,7 @@ MonoBehaviour:
   - stripName: Turret03
     ledCount: 3
     ledSpacing: 0.006711291
-    localPosition: {x: -0.20965463, y: 0.5, z: 0.035802007}
+    localPosition: {x: -0.20913121, y: 0.465, z: 0.031402722}
     localRotation: {x: 90, y: -6.784997, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12505,7 +12505,7 @@ MonoBehaviour:
   - stripName: Turret04
     ledCount: 3
     ledSpacing: 0.0067112907
-    localPosition: {x: -0.15767318, y: 0.5, z: 0.041986614}
+    localPosition: {x: -0.15827978, y: 0.465, z: 0.037727144}
     localRotation: {x: 90, y: 8.104997, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12522,7 +12522,7 @@ MonoBehaviour:
   - stripName: Turret05
     ledCount: 3
     ledSpacing: 0.0067112907
-    localPosition: {x: -0.105848, y: 0.5, z: 0.03460619}
+    localPosition: {x: -0.107359126, y: 0.465, z: 0.031045336}
     localRotation: {x: 90, y: 22.995003, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12539,7 +12539,7 @@ MonoBehaviour:
   - stripName: Turret06
     ledCount: 3
     ledSpacing: 0.00671129
-    localPosition: {x: -0.057659566, y: 0.5, z: 0.014156371}
+    localPosition: {x: -0.060111206, y: 0.465, z: 0.011005402}
     localRotation: {x: 90, y: 37.885006, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12556,7 +12556,7 @@ MonoBehaviour:
   - stripName: Turret07
     ledCount: 3
     ledSpacing: 0.0067112925
-    localPosition: {x: -0.01634413, y: 0.5, z: -0.017989457}
+    localPosition: {x: -0.019322576, y: 0.465, z: -0.02025227}
     localRotation: {x: 90, y: 52.774994, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12573,7 +12573,7 @@ MonoBehaviour:
   - stripName: Turret08
     ledCount: 3
     ledSpacing: 0.006711289
-    localPosition: {x: 0.015323669, y: 0.5, z: -0.059672453}
+    localPosition: {x: 0.011487653, y: 0.465, z: -0.06124846}
     localRotation: {x: 90, y: 67.66499, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12590,7 +12590,7 @@ MonoBehaviour:
   - stripName: Turret09
     ledCount: 3
     ledSpacing: 0.0067112916
-    localPosition: {x: 0.035217047, y: 0.5, z: -0.10809323}
+    localPosition: {x: 0.031174505, y: 0.465, z: -0.10862149}
     localRotation: {x: 90, y: 82.55501, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}
@@ -12607,7 +12607,7 @@ MonoBehaviour:
   - stripName: TurretSide
     ledCount: 11
     ledSpacing: 0.0060489518
-    localPosition: {x: 0.04200001, y: 0.5, z: -0.16}
+    localPosition: {x: 0.035697, y: 0.465, z: -0.16}
     localRotation: {x: 90, y: 90, z: 0}
     localScale: {x: 2.6, y: 1, z: 2}
     defaultColor: {r: 0, g: 0, b: 0, a: 1}

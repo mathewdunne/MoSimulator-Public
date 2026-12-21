@@ -60,7 +60,7 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - `Body/Drive`'s mesh comes from `Model/Drive5885.fbx` (the Drive mesh alone, with the spindexer wall cut), not the main FBX.
   Re-export it with the recipe in NOTES.md "Spindexer wall cut" and check each submesh's bounds against the old one.
 - Deployed, the intake side-plate colliders slant forward. Anything sticking out ahead of the plate mesh rides up on
-  fuel and beaches the robot intake-first (NOTES.md "Pile beaching"). Keep them inside the mesh outline (lower box ends at z 0.080) and Slick.
+  fuel and beaches the robot intake-first (NOTES.md "Pile beaching"). Keep them inside the mesh outline and Slick.
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
   poses `IntakeCoupler` and `IntakeFollower` from it.
 

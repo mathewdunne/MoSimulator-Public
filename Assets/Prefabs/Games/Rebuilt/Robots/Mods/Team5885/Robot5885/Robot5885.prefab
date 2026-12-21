@@ -659,7 +659,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 412033304466884476}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: ec99e4e626cf5c442872068b34c6dcdd, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -671,8 +671,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.008, y: 0.1575, z: 0.273}
-  m_Center: {x: 0, y: -0.02, z: 0}
+  m_Size: {x: 0.008, y: 0.1575, z: 0.2565}
+  m_Center: {x: 0, y: -0.02, z: -0.00825}
 --- !u!65 &5885065400030491004
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -680,7 +680,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 412033304466884476}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: ec99e4e626cf5c442872068b34c6dcdd, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -692,8 +692,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.008, y: 0.04, z: 0.1865}
-  m_Center: {x: 0, y: 0.07875, z: 0.04325}
+  m_Size: {x: 0.008, y: 0.04, z: 0.1395}
+  m_Center: {x: 0, y: 0.07875, z: 0.01925}
 --- !u!1 &476940025991373226
 GameObject:
   m_ObjectHideFlags: 0
@@ -1706,7 +1706,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.12693012, y: 0.06, z: 0.15961673}
+  m_Size: {x: 0.12693012, y: 0.06, z: 0.15961672}
   m_Center: {x: 0, y: 0.07, z: -0.0165}
 --- !u!1 &1395319991280506348
 GameObject:
@@ -2600,7 +2600,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2068908076719682057}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: ec99e4e626cf5c442872068b34c6dcdd, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2612,8 +2612,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.008, y: 0.1575, z: 0.273}
-  m_Center: {x: 0, y: -0.02, z: 0}
+  m_Size: {x: 0.008, y: 0.1575, z: 0.2565}
+  m_Center: {x: 0, y: -0.02, z: -0.00825}
 --- !u!65 &5885065400030491003
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2621,7 +2621,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2068908076719682057}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: ec99e4e626cf5c442872068b34c6dcdd, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2633,8 +2633,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.008, y: 0.04, z: 0.1865}
-  m_Center: {x: 0, y: 0.07875, z: 0.04325}
+  m_Size: {x: 0.008, y: 0.04, z: 0.1395}
+  m_Center: {x: 0, y: 0.07875, z: 0.01925}
 --- !u!1 &2173141522219560399
 GameObject:
   m_ObjectHideFlags: 0
@@ -11229,7 +11229,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.123838216, y: 0.06, z: 0.14791075}
+  m_Size: {x: 0.123838216, y: 0.06, z: 0.14791074}
   m_Center: {x: 0, y: 0.07, z: -0.0165}
 --- !u!1 &8071177913588468761
 GameObject:
@@ -14324,6 +14324,21 @@ MonoBehaviour:
   fieldHalfWidth: 4.0345
   trenchDuckLookahead: 0.5
   trenchDuckDebounce: 0.1
+  enableDriveAssist: 1
+  robotLengthOverBumpers: 0.8509
+  trenchDepth: 1.1938
+  trenchBlockWidth: 0.3048
+  bumpDepth: 1.1278
+  bumpWidth: 1.8542
+  trenchAlignLookahead: 0.5
+  bumpAlignLookahead: 0.6
+  driveAssistDebounce: 0.1
+  assistTranslationKp: 6
+  assistRotationKp: 6
+  trenchAlignTolerance: 0.1016
+  rotationAlignTolerance: 5
+  intakeDownAngle: 45
+  bumpTravelDeadband: 0.05
 --- !u!114 &7762183492223041189
 MonoBehaviour:
   m_ObjectHideFlags: 0

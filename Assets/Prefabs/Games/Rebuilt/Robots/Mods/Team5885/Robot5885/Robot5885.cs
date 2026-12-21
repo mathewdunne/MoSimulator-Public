@@ -13,14 +13,16 @@ using UnityEngine;
 ///    The robot code models it as a pivot; here the driven link is the joint and the rest is solved.
 ///  - Spindexer + kicker feed a single turret (-228..+195 deg, no continuous wrap) with a hooded flywheel.
 ///  - Turret always tracks the hub, or a pass point once the robot is past the hub centre (LaunchCalculator):
-///    one shoot button does both. AutoPass forces a pass from the alliance zone.
+///    one shoot button does both.
+///  - Driver binds as RobotContainer: RT shoot/pass, LT intake, LB stow, B outtake. LB is MoSim's ManualShoot
+///    action and B is RobotSpecial3; the mod can't rebind the game's input map, only read its actions.
 ///  - Feeding is gated on turret, flywheel, hood and a valid shot distance, like ShootIfReadyCommand.
 ///  - Shoot-while-moving uses a time-of-flight lookahead of the turret position.
 /// Angles called "code" angles below are in the robot code's convention (intake 7..117, hood 45..80).
 /// </summary>
 public class Robot5885 : RebuiltTurretRobot
 {
-    private enum IntakeState { Stowed, Intaking, Deployed, WaitingToAgitate, Agitating }
+    private enum IntakeState { Initial, Stowed, Intaking, Deployed, WaitingToAgitate, Agitating, Ejecting }
 
     [Header("Joints")]
     [SerializeField] private GenericJoint intakeJoint;
@@ -141,11 +143,6 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("Pose lookahead for the shoot/pass decision, s (robot code phaseDelay).")]
     [SerializeField] private float launchPhaseDelay = 0.03f;
 
-    [Header("Manual shot (fixed setpoint)")]
-    [Tooltip("Fixed close shot: the shot table's 1.532 m entry.")]
-    [SerializeField] private float manualShotRpm = 1297f;
-    [SerializeField] private float manualShotHood = 80f;
-
     [Header("Fire gating")]
     [SerializeField] private float turretTolerance = 6f;
     [SerializeField] private float turretTolerancePass = 8f;
@@ -177,6 +174,15 @@ public class Robot5885 : RebuiltTurretRobot
     private bool _passing;
     private bool _validShot;
     private Vector3 _swmVelocity;
+
+    // Which driver command is scheduled. RT (ShootCommandGroup) and B (OuttakeCommand) both require the hopper,
+    // so whichever was pressed last interrupts the other, and the interrupted one stays off until re-pressed.
+    private bool _shootActive;
+    private bool _ejectActive;
+    private bool _shootPrev;
+    private bool _ejectPrev;
+    private float _commandsTime = -1f;
+    private float _driveMp = 1f;
 
     public bool IsShooting { get; private set; }
     public bool IsFeeding { get; private set; }
@@ -217,16 +223,58 @@ public class Robot5885 : RebuiltTurretRobot
 
     // ---------------------------------------------------------------- intake
 
-    private bool ShootHeld => OuttakeAction || AutoPass || ManualShoot;
-    private bool EjectHeld => RobotSpecial;
+    private bool ShootHeld => OuttakeAction;  // RT
+    private bool EjectHeld => RobotSpecial3;  // B
+    private bool StowHeld => ManualShoot;     // LB
 
+    /// <summary>WPILib scheduling of the RT and B commands; once per physics step.</summary>
+    private void UpdateCommands()
+    {
+        if (Time.fixedTime == _commandsTime) return;
+        _commandsTime = Time.fixedTime;
+
+        bool shoot = ShootHeld;
+        bool eject = EjectHeld;
+        if (!shoot) _shootActive = false;
+        if (!eject) _ejectActive = false;
+        // RT is bound before B, so on a same-tick press B schedules last and wins.
+        if (shoot && !_shootPrev)
+        {
+            _shootActive = true;
+            _ejectActive = false;
+            // SlowDriveSpeedCommand picks the shoot or pass multiplier once, when it starts.
+            _driveMp = _passing ? passingDriveMultiplier : shootingDriveMultiplier;
+        }
+        if (eject && !_ejectPrev)
+        {
+            _ejectActive = true;
+            _shootActive = false;
+        }
+        _shootPrev = shoot;
+        _ejectPrev = eject;
+    }
+
+    // IntakeControlCommand, the intake's default command. It reads the raw triggers, not the shoot command.
     private void IntakeLogic()
     {
-        if (StowAction)
+        UpdateCommands();
+
+        if (_ejectActive)
+        {
+            // OuttakeCommand requires the intake: it extends and reverses the rollers, ignoring LT/LB/RT.
+            _intakeState = IntakeState.Ejecting;
+            _intakeTarget = intakeDeployAngle;
+            intakeRollers.SetRpm(outtakeRpm);
+            return;
+        }
+        // The default command restarts in INITIAL: no new setpoint, so the intake stays extended.
+        if (_intakeState == IntakeState.Ejecting) _intakeState = IntakeState.Initial;
+
+        if (StowHeld)
         {
             _intakeState = IntakeState.Stowed;
         }
-        else if (IntakeAction || EjectHeld)
+        else if (IntakeAction)
         {
             _intakeState = IntakeState.Intaking;
         }
@@ -258,13 +306,16 @@ public class Robot5885 : RebuiltTurretRobot
 
         switch (_intakeState)
         {
+            case IntakeState.Initial:
+                intakeRollers.Stop();
+                break;
             case IntakeState.Stowed:
                 _intakeTarget = intakeStowAngle;
                 intakeRollers.Stop();
                 break;
             case IntakeState.Intaking:
                 _intakeTarget = intakeDeployAngle;
-                intakeRollers.SetRpm(EjectHeld ? outtakeRpm : intakeRpm);
+                intakeRollers.SetRpm(intakeRpm);
                 break;
             case IntakeState.Deployed:
             case IntakeState.WaitingToAgitate:
@@ -310,7 +361,7 @@ public class Robot5885 : RebuiltTurretRobot
         if (rb != null)
             pos += (field != null ? field.InverseTransformDirection(rb.velocity) : rb.velocity) * launchPhaseDelay;
 
-        _passing = AutoPass || pos.x * wallSign < Mathf.Abs(hubLocal.x);
+        _passing = pos.x * wallSign < Mathf.Abs(hubLocal.x);
         if (!_passing)
         {
             turret.SetDefaultMap(GenericTurret.DefaultMap.Hub);
@@ -371,13 +422,7 @@ public class Robot5885 : RebuiltTurretRobot
         IsFeeding = false;
 
         float d = ShotDistance();
-        if (ManualShoot)
-        {
-            _flywheelTarget = manualShotRpm;
-            _hoodTarget = manualShotHood;
-            _validShot = true;
-        }
-        else if (_passing)
+        if (_passing)
         {
             _flywheelTarget = passRpm.Interpolate(d);
             _hoodTarget = passHood.Interpolate(d);
@@ -401,20 +446,14 @@ public class Robot5885 : RebuiltTurretRobot
         StopFeed();
     }
 
-    protected override void IntakingAndShooting() => Shooting();
-
-    // The base handler only shoots on OuttakeAction; ManualShoot and AutoPass fire on their own too.
+    // Shoots only while the RT command is scheduled (B can interrupt it); LT doesn't touch the shooter.
     protected override void ShooterHandler()
     {
-        if (ShootHeld)
+        UpdateCommands();
+        if (_shootActive)
         {
-            if (IntakeAction) IntakingAndShooting();
-            else Shooting();
+            Shooting();
             if (Aligned()) Feed();
-        }
-        else if (IntakeAction)
-        {
-            Intaking();
         }
         else
         {
@@ -430,8 +469,6 @@ public class Robot5885 : RebuiltTurretRobot
         SpinSpindexer(spindexerSpinRpm);
     }
 
-    protected override void Intaking() => Idling();
-
     protected override void Idling()
     {
         IsShooting = false;
@@ -442,8 +479,9 @@ public class Robot5885 : RebuiltTurretRobot
         flywheel.Stop();
         hoodRollers.Stop();
 
-        if (EjectHeld)
+        if (_ejectActive)
         {
+            // OuttakeCommand: spindexer and kicker at -4 V (feed is 11 V / 6 V).
             spindexerRollers.SetRpm(-spindexerFeedRpm * 0.36f);
             kickerRollers.SetRpm(-kickerFeedRpm * 0.67f);
             SpinSpindexer(-spindexerSpinRpm * 0.36f);
@@ -550,7 +588,8 @@ public class Robot5885 : RebuiltTurretRobot
 
         // On the real robot the stowed intake closes off the hopper front, and the idle rollers block it
         // when deployed. The mouth opens only while the rollers pull fuel in (intaking or agitating).
-        bool mouthOpen = _intakeState == IntakeState.Intaking || _intakeState == IntakeState.Agitating;
+        bool mouthOpen = _intakeState == IntakeState.Intaking || _intakeState == IntakeState.Agitating ||
+                         _intakeState == IntakeState.Ejecting;
         if (hopperFrontGate != null) hopperFrontGate.enabled = code > frontGateCloseAngle || !mouthOpen;
         if (intakeLid != null) intakeLid.enabled = code <= frontGateCloseAngle;
         if (intakeMouthWall != null)
@@ -577,8 +616,7 @@ public class Robot5885 : RebuiltTurretRobot
 
     private void UpdateDriveSpeed()
     {
-        float mp = 1f;
-        if (ShootHeld) mp = _passing ? passingDriveMultiplier : shootingDriveMultiplier;
+        float mp = _shootActive ? _driveMp : 1f;
         DriveController.SetDriveMp(mp);
         DriveController.SetTurnMp(mp);
     }

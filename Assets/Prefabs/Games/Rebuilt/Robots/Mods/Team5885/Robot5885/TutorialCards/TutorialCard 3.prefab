@@ -21,7 +21,7 @@ PrefabInstance:
     - target: {fileID: 6000603204863370303, guid: 4f6390b7332e92b43aee0cf7f4734f72,
         type: 3}
       propertyPath: m_text
-      value: RB (E) passes, LB (Q) fires a fixed shot, Y (V) reverses to outtake.
+      value: Past the hub, RT passes instead. Hold B (O) to reverse and outtake.
       objectReference: {fileID: 0}
     - target: {fileID: 6718568964111546190, guid: 4f6390b7332e92b43aee0cf7f4734f72,
         type: 3}

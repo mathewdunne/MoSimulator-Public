@@ -16,16 +16,16 @@
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
 - **Model source**: AdvantageScope GLBs, not CAD (Inventor licence gone). Fasteners/bearings stripped, decimated.
 - **Rest pose** of the prefab: intake stowed (116°), hood 80°, turret 0°. Joint targets are offsets from that.
-- **Controls mapping** (real driver → MoSim Rebuilt input):
-  | Real | MoSim input | Behaviour |
+- **Controls mapping** (real driver, `RobotContainer.configureButtonBindings` → MoSim Rebuilt input). The mod can't rebind the game's input map, so it reads whichever action sits on the real button. Operator controller, operator panel and manual mode are left out on purpose.
+  | Real | MoSim action (pad / keyboard) | Behaviour |
   |---|---|---|
-  | LT intake | `Intake` | deploy to 7°, rollers on; release → stays deployed |
-  | LB stow | `Stow` | stow intake (116°) |
-  | RT shoot | `AutoShoot` (OuttakeAction) | track, spin up, hood, feed when ready; agitate intake |
-  | RT, robot past the hub centre | `AutoShoot` (same button) | pass to (L/8, W/4) on the robot's half, looser tolerances (LaunchCalculator rule) |
-  | (extra) | `AutoPass` | force a pass from the alliance zone |
-  | operator preset shot | `ManualShoot` | fixed RPM/hood |
-  | B outtake | `RobotSpecial1` | intake down, all rollers reverse |
+  | RT shoot | `AutoShoot` (RT / K) | track, spin up, hood, feed when ready; passes once past the hub centre; agitates the intake |
+  | LT intake | `Intake` (LT / Shift) | deploy to 7°, rollers on; release → stays deployed |
+  | LB stow | `ManualShoot` (LB / Q) | stow intake (116°), overrides LT |
+  | B outtake | `RobotSpecial3` (B / O) | intake extends, intake/spindexer/kicker at −4 V |
+  - Unused: `Stow` (D-pad down), `AutoPass` (RB), `RobotSpecial1` (Y), `RobotSpecial2` (X). POV-left LED test pattern and the left-stick sprint toggle are not ported.
+  - RT and B are WPILib commands that both require the hopper: the one pressed last interrupts the other, which stays off until re-pressed (`Robot5885.UpdateCommands()`). B also requires the intake, so while it runs LT/LB/RT don't move the intake. On release the intake's default command restarts in INITIAL: the intake stays extended, rollers off, and RT then agitates at once (no 2 s wait, unlike DEPLOYED).
+  - The shoot drive multiplier (0.20 shoot / 0.33 pass) is picked once when RT is pressed, like `SlowDriveSpeedCommand.initialize()`.
 - No climber (the real robot has none).
 - Turret feed-forward uses chassis yaw rate (mod asmdef can't reference InputSystem).
 - Shot tables are indexed by **2D distance** from the SWM lookahead point (like the real LaunchCalculator).
@@ -140,11 +140,19 @@ The team's first test found the spindexer orbiting the robot centre, flaps and t
 - Menu and spawn prefabs were rebuilt (now including the curtain and LED strips).
 - **`FlywheelPenaltyTagger` NRE in the game's Player.log** (9 times in one match of the first test, none in other sessions): `OnTriggerEnter` sets `parentBody` on the result of `Utils.FindParentObjectComponent<RebuiltGamePieceController>`, which starts at the collider's *parent* and has no null check. Some GamePiece1 collider with no controller above it entered the shooter's trigger. Not reproducible in the editor. Nothing on GamePiece1 in the mod's prefabs (old or new), the stock prefabs or the editor scene lacks a controller, and the preloads don't touch the trigger at spawn. It's game code (can't be patched from the mod), and only skips penalty-tagging that one contact. Worth reporting upstream with the one-line fix (`if (obj == null) return;`).
 
+## Binds audit against the robot code (2026-12-21, code at 8716290)
+- Intake state machine matches `IntakeControlCommand` transition for transition, verified in play mode with a virtual pad: intake overrides shoot, stow overrides all, RT from DEPLOYED waits 2 s, from anything else agitates at once, release after agitating stows, a short RT tap after intaking stows the intake too.
+- Agitate: 6 V (1800 rpm), 0.95 rad (54.4°) ↔ 0.6 rad (34.4°), 0.5 s each, starting at the top.
+- Known differences, left as is:
+  - `intakeExtendedAngle` is now −10° in the code ("elastics added more tension"). The sim has no elastics, so it keeps 7°, the physical deployed angle.
+  - Trench duck: the code cancels the whole shoot command in the duck zone (flywheel 0, full drive speed) and predicts 0.5 s ahead. The mod keeps the flywheel spinning, idles the hood and blocks feeding within 0.17 m.
+  - Assisted drive (trench/bump/hub lock) and the operator shot presets are not ported.
+
 ## Shooter rework and pose-based passing (2026-12-21)
 **One button, like the robot code.** `Robot5885.UpdateTarget()` replaces the zone-based choice. It uses LaunchCalculator's rule.
 - Look 0.03 s ahead on the pose. If the robot is on our side of the hub centre (our hub's x in the field frame), shoot at the hub.
 - Otherwise pass to (L/2 − L/8, ±W/4) = (6.2025, ±2.017) m from field centre, on the robot's half (`turret.SetCustomTarget`). The stock pass nodes were at (5.91, ±1.675) and at hub height.
-- `ShooterHandler` is overridden so `ManualShoot` and `AutoPass` fire on their own; the base handler needs `AutoShoot`. `AutoPass` still forces a pass.
+- `ShooterHandler` is overridden so only the scheduled RT command shoots (see Controls mapping). `ManualShoot` and `AutoPass` were removed on 2026-12-21.
 
 **Why the old shooter fell short and scattered.** Measured with a temporary probe (since deleted) that logged exit velocity, launch point, crossing at hub height and landing.
 - Only two hood wheels, at 1.25 in, ran at the flywheel's rpm (ratio 1), so their surface moved at 0.62 × the flywheel's.

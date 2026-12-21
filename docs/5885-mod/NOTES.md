@@ -201,7 +201,7 @@ The real robot has a large smooth scoop cut out of the front of the spindexer (d
 - Agitate: 6 V (1800 rpm), 0.95 rad (54.4°) ↔ 0.6 rad (34.4°), 0.5 s each, starting at the top.
 - Known differences, left as is:
   - `intakeExtendedAngle` is now −10° in the code ("elastics added more tension"). The sim has no elastics, so it keeps 7°, the physical deployed angle.
-  - Assisted drive (trench/bump/hub lock) and the operator shot presets are not ported.
+  - The operator shot presets are not ported. Assisted drive: trench and bump locks are ported (see "Drive assist"); tower and hub locks are not.
 - **Trench duck, ported exactly** (`Robot5885.WillBeInTrenchDuckZone()` / `UpdateTrenchDuck()`):
   - Four zones: ±0.3556 m (half the 4 in bar + 12 in `extraDuckDistance`) along the field around each trench bar at x = ±3.645 (robot code hubCenter; the game's bar spans 3.59..3.70), from the side wall to 1.2786 m in (|z| ≥ 4.0345 − 1.2786).
   - Tested on the turret position. It also counts if the turret's field-x speed × 0.5 s reaches the zone (`PredictiveXBaseZone`). 0.1 s rising debounce.
@@ -209,6 +209,21 @@ The real robot has a large smooth scoop cut out of the front of the spindexer (d
   - Play mode at 0.75 m/s: cancelled at turret x −4.20 (zone edge −4.0). Backing out restarted it at −4.05, 0 → 1445 rpm in 0.13 s, feeding again right after.
   - The autonomous/test-mode exemption isn't ported (RT isn't used in auto).
 - **The robot doesn't fit under the trench** (found 2026-12-21, not fixed): the overhead's underside is at 0.564 m, but `WallBack` reaches 0.649 m and `HoodRamp` 0.688 m (root at y 0.059). The `Hood` mesh tops out at 0.618 m. Driving into the trench, the robot stalls at the bar and gets turned.
+
+## Drive assist (2026-12-21)
+Ports `AssistedDriveCommand`'s trench and bump locks (`Robot5885.UpdateDriveAssist()`). The tower lock is commented out in the robot code and the hub lock never worked well, so neither is ported. The bump lock no longer has the robot code's hub-area exclusion.
+- **Zones** (`Zones.trenchZones` / `bumpZones`, `PredictiveXBaseZone`) are tested on the robot centre and centred on the trench bar lines x = ±3.645. Along the field each zone covers half the element's depth plus half the robot's 33.5 in bumper length: trench ±1.022 m, bump ±0.989 m. Across the field, the trench runs from the wall to 1.2786 m in. The bump runs from 1.583 m to 3.438 m in, which matches the field's bump colliders (|z| 0.598..2.448). A zone also counts if field-x speed times 0.5 s (trench) or 0.6 s (bump) reaches it. Each has a 0.1 s rising debounce.
+- **Trench lock.** The heading goes to the nearer of 0°/180° along the field. The driver's speed across the field is replaced by P = 6 (m/s)/m toward the opening's centre line (|z| = 3.395), with a 4 in deadband. The driver keeps the speed along the field.
+- **Bump lock.** The heading goes to the nearest diagonal. With the intake stowed, any of ±45°/±135° is allowed. With the intake down (code angle < 45°, `isExtensionDown`), only headings where the intake trails the travel along the field are allowed. With field-x speed under 0.05 m/s any diagonal is allowed (the robot code uses exactly 0; the deadband stops the target flipping while the robot stands on the bump). The driver keeps all translation.
+- Heading P = 6 (deg/s)/deg with a 5° deadband. Like the robot code, the lock replaces the driver's turning. While shooting or passing, the speed limits shrink by the slow-drive multiplier, as `getMaxLinearSpeed` / `getMaxAngularSpeed` do.
+- **Execution order.** The bump lock and the trench heading use `DriveController.TurnAssist(omega, true)`. The trench centring uses `OverrideInput`, built from `GetTargetWorldVelocity()`. That call only previews the driver's input if the drive hasn't run yet this physics step. In the editor the DriveController ran first, so `Robot5885` has `[DefaultExecutionOrder(-10)]`. `DriveTicksAfterRobot()` checks the order once per spawn. If the drive still runs first (for example if a built mod ignores the attribute), it logs a warning and the trench lock holds only the heading. The trench lock must never feed a stale target back as driver input: the robot would keep its last speed.
+- No escape hatch: the robot code's left-stick sprint toggle and manual mode, which disable the assist, aren't ported. `enableDriveAssist` turns the whole feature off in the inspector.
+- **Play mode** (virtual pad, red side, z = −1.5 for bumps and z = −3.0 for the trench, starting heading 20° or 160°):
+  - Intake stowed, +x at 0.9 m/s: locked to 44° and crossed.
+  - Intake down, +x: turned 20° → 135° (intake trailing) and crossed.
+  - Intake down, −x, starting at 160°: turned to 45°, passing over the closer 135°. At 0.9 m/s it stalled on the bump's leading edge; at full stick it crossed.
+  - Trench, full speed, 0.4 m off the centre line: without the order fix the robot hit the trench block. With it, z −3.00 → −3.38 and the heading 20° → 1° before the bar, at a steady 4 m/s. The driver releasing the stick inside the trench zone stopped the robot normally.
+  - After the order change, all 8 preloads still launched from the spawn point and the red auto fuel score registered.
 
 ## Shooter rework and pose-based passing (2026-12-21)
 **One button, like the robot code.** `Robot5885.UpdateTarget()` replaces the zone-based choice. It uses LaunchCalculator's rule.

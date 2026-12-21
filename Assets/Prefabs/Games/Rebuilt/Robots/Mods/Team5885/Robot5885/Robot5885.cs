@@ -2,6 +2,7 @@ using Games.Rebuilt.Components;
 using Games.Rebuilt.Robots;
 using MoSimLib;
 using RobotFramework.Components;
+using RobotFramework.Controllers.Drivetrain;
 using RobotFramework.Controllers.PidSystems;
 using RobotFramework.Enums;
 using UnityEngine;
@@ -20,6 +21,9 @@ using UnityEngine;
 ///  - Shoot-while-moving uses a time-of-flight lookahead of the turret position.
 /// Angles called "code" angles below are in the robot code's convention (intake 7..117, hood 45..80).
 /// </summary>
+// Ticks before the DriveController (order 0) so the trench lock can read the driver's input and override it
+// in the same physics step (see DriveTicksAfterRobot).
+[DefaultExecutionOrder(-10)]
 public class Robot5885 : RebuiltTurretRobot
 {
     private enum IntakeState { Initial, Stowed, Intaking, Deployed, WaitingToAgitate, Agitating, Ejecting }
@@ -184,6 +188,38 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("The zone must hold this long before it counts (rising-edge debounce), s.")]
     [SerializeField] private float trenchDuckDebounce = 0.1f;
 
+    [Header("Drive assist (robot code: AssistedDriveCommand, Zones.trenchZones / bumpZones)")]
+    [Tooltip("Trench lock: hold the heading along the field and centre the robot in the trench opening. " +
+             "Bump lock: hold a diagonal heading. The robot code's tower and hub zones are not ported.")]
+    [SerializeField] private bool enableDriveAssist = true;
+    [Tooltip("Robot length over bumpers, m (33.5 in). Each zone reaches half of it past the element.")]
+    [SerializeField] private float robotLengthOverBumpers = 0.8509f;
+    [Tooltip("Trench depth along the field, m (47 in).")]
+    [SerializeField] private float trenchDepth = 1.1938f;
+    [Tooltip("Trench block between the opening and the bump, m (12 in).")]
+    [SerializeField] private float trenchBlockWidth = 0.3048f;
+    [Tooltip("Bump depth along the field, m (44.4 in).")]
+    [SerializeField] private float bumpDepth = 1.1278f;
+    [Tooltip("Bump width across the field, m (73 in).")]
+    [SerializeField] private float bumpWidth = 1.8542f;
+    [Tooltip("A zone also counts if the robot's speed along the field reaches it within this time, s.")]
+    [SerializeField] private float trenchAlignLookahead = 0.5f;
+    [SerializeField] private float bumpAlignLookahead = 0.6f;
+    [Tooltip("A zone must hold this long before its lock engages (rising-edge debounce), s.")]
+    [SerializeField] private float driveAssistDebounce = 0.1f;
+    [Tooltip("Trench centring gain, (m/s) per m of offset.")]
+    [SerializeField] private float assistTranslationKp = 6f;
+    [Tooltip("Heading gain, (deg/s) per deg of error.")]
+    [SerializeField] private float assistRotationKp = 6f;
+    [SerializeField] private float trenchAlignTolerance = 0.1016f;
+    [SerializeField] private float rotationAlignTolerance = 5f;
+    [Tooltip("Below this code angle the intake counts as down (IntakeSubsystem.isExtensionDown).")]
+    [SerializeField] private float intakeDownAngle = 45f;
+    [Tooltip("With the intake down, slower speeds along the field than this allow any diagonal, m/s. The robot " +
+             "code uses exactly zero; the threshold keeps the robot from flipping between headings while it is " +
+             "standing on the bump.")]
+    [SerializeField] private float bumpTravelDeadband = 0.05f;
+
     private IntakeState _intakeState = IntakeState.Stowed;
     private float _intakeTarget;
     private float _agitateTimer;
@@ -212,6 +248,14 @@ public class Robot5885 : RebuiltTurretRobot
     private float _duckTimer;
     private bool _inDuckZone;
 
+    private enum AssistMode { Normal, Trench, Bump }
+    private AssistMode _assistMode;
+    private float _trenchAssistTimer;
+    private float _bumpAssistTimer;
+    // 0 = not checked yet, 1 = the DriveController ticks after this script, -1 = it ticks first.
+    private int _driveOrder;
+    private const float DriveOrderProbeSpeed = 0.001234f;
+
     public bool IsShooting { get; private set; }
     public bool IsFeeding { get; private set; }
     public bool IsIntaking => _intakeState == IntakeState.Intaking;
@@ -237,7 +281,7 @@ public class Robot5885 : RebuiltTurretRobot
         SolveFourBar(intakeModelAngle, out _couplerRestAngle, out _followerRestAngle);
         SetUpCurtainNet();
 
-        Scheduler.AddSubsystems(IntakeLogic);
+        Scheduler.AddSubsystems(IntakeLogic, UpdateDriveAssist);
         Scheduler.AddProtectedSystem(UpdateJoints, UpdateDriveSpeed, UpdateFourBar);
         // Again after interpolation so the coupler and follower track the rendered arm.
         Scheduler.AddLateRecursive(UpdatePids, UpdateFourBar);
@@ -765,5 +809,158 @@ public class Robot5885 : RebuiltTurretRobot
         float mp = _shootActive ? _driveMp : 1f;
         DriveController.SetDriveMp(mp);
         DriveController.SetTurnMp(mp);
+    }
+
+    // ---------------------------------------------------------------- drive assist
+
+    private float CurrentIntakeCodeAngle()
+    {
+        float joint = Mathf.DeltaAngle(0f, intakeJoint.GetAngle());
+        return intakeModelAngle + joint / intakeJointSign;
+    }
+
+    /// <summary>
+    /// AssistedDriveCommand's trench and bump locks. Runs before the DriveController uses its input.
+    /// Field frame = the robot's parent: x along the field, z across, origin at the field centre.
+    /// </summary>
+    private void UpdateDriveAssist()
+    {
+        Transform field = transform.parent;
+        if (!enableDriveAssist || field == null || rb == null)
+        {
+            _assistMode = AssistMode.Normal;
+            return;
+        }
+
+        Vector3 p = field.InverseTransformPoint(rb.position);
+        Vector3 v = field.InverseTransformDirection(rb.velocity);
+        float wall = fieldHalfWidth - Mathf.Abs(p.z);  // distance from the nearer side wall
+        float bumpNear = trenchOpeningWidth + trenchBlockWidth;
+
+        bool trench = Debounce(ref _trenchAssistTimer,
+            wall <= trenchOpeningWidth && WillReachX(p.x, v.x, trenchDepth, trenchAlignLookahead));
+        bool bump = Debounce(ref _bumpAssistTimer,
+            wall >= bumpNear && wall <= bumpNear + bumpWidth && WillReachX(p.x, v.x, bumpDepth, bumpAlignLookahead));
+        // The zones never overlap, so a priority order matches the robot code's onTrue/onFalse switching.
+        // The robot code also blocks the bump lock in the hub drop area; the hub zone isn't ported.
+        _assistMode = trench ? AssistMode.Trench : bump ? AssistMode.Bump : AssistMode.Normal;
+        if (_assistMode == AssistMode.Normal) return;
+
+        // Shooting and passing scale the robot code's speed limits, assist included (SlowDriveSpeedCommand).
+        float mp = _shootActive ? _driveMp : 1f;
+        float heading = HeadingFromFieldX(field);
+
+        float targetHeading;
+        if (_assistMode == AssistMode.Trench)
+        {
+            // GeometryUtil.getNearest180Rotation: straight along the field, whichever way is closer.
+            targetHeading = Mathf.Abs(heading) <= 90f ? 0f : 180f;
+        }
+        else
+        {
+            // getBumpLockAngle. The intake is at the front. With it down the robot must cross intake-last, so the
+            // intake faces away from the direction of travel along the field.
+            bool intakeDown = CurrentIntakeCodeAngle() < intakeDownAngle;
+            bool towardPlusX = !intakeDown || v.x < -bumpTravelDeadband;   // +-45
+            bool towardMinusX = !intakeDown || v.x > bumpTravelDeadband;   // +-135
+            if (!towardPlusX && !towardMinusX) towardPlusX = towardMinusX = true;
+            targetHeading = NearestDiagonal(heading, towardPlusX, towardMinusX);
+        }
+
+        // Heading lock replaces the driver's turning, like the robot code's rotation PID.
+        Vector3 targetFwd = field.TransformDirection(
+            new Vector3(Mathf.Cos(targetHeading * Mathf.Deg2Rad), 0f, Mathf.Sin(targetHeading * Mathf.Deg2Rad)));
+        Vector3 fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        float yawError = Vector3.SignedAngle(fwd, Vector3.ProjectOnPlane(targetFwd, Vector3.up), Vector3.up);
+        float maxOmega = DriveController.GetMaxOmega() * mp;
+        float omega = Mathf.Abs(yawError) < rotationAlignTolerance
+            ? 0f
+            : Mathf.Clamp(assistRotationKp * yawError, -maxOmega, maxOmega);
+        DriveController.TurnAssist(omega, true);  // deg/s, positive = Unity yaw (clockwise from above)
+
+        if (_assistMode != AssistMode.Trench) return;
+
+        // Trench centring replaces the driver's speed across the field and keeps their speed along it.
+        // GetTargetWorldVelocity previews the driver's input only before the DriveController has run this step.
+        Vector3 driver = field.InverseTransformDirection(DriveController.GetTargetWorldVelocity());
+        if (!DriveTicksAfterRobot()) return;
+
+        float centre = (p.z >= 0f ? 1f : -1f) * (fieldHalfWidth - trenchOpeningWidth / 2f);
+        float error = centre - p.z;
+        float maxSpeed = DriveController.GetMaxVelocity() * mp;
+        float across = Mathf.Abs(error) < trenchAlignTolerance
+            ? 0f
+            : Mathf.Clamp(assistTranslationKp * error, -maxSpeed, maxSpeed);
+        Vector3 world = field.TransformDirection(new Vector3(driver.x, 0f, across));
+        DriveController.OverrideInput(world.x, world.z, 0f, DriveController.DrivePerspective.FieldOriented);
+    }
+
+    /// <summary>
+    /// The trench override needs this script to run before the DriveController in each physics step. Unity
+    /// doesn't fix the order of two scripts on one object, so check it once: an override shows up in
+    /// GetTargetWorldVelocity only while the drive still has to run. If the drive runs first, the probe
+    /// moves the robot at 1 mm/s for one step and the trench lock keeps only its heading.
+    /// </summary>
+    private bool DriveTicksAfterRobot()
+    {
+        if (_driveOrder == 0)
+        {
+            DriveController.OverrideInput(DriveOrderProbeSpeed, 0f, 0f, DriveController.DrivePerspective.RobotRelative);
+            float probe = DriveController.GetTargetWorldVelocity().magnitude;
+            _driveOrder = Mathf.Abs(probe - DriveOrderProbeSpeed) < 1e-5f ? 1 : -1;
+            if (_driveOrder < 0)
+                Debug.LogWarning("Robot5885: the DriveController runs before the robot script, so the trench " +
+                                 "lock only holds the heading.");
+        }
+        return _driveOrder > 0;
+    }
+
+    /// <summary>Zones.PredictiveXBaseZone along the field, for the zones centred on both trench bar lines.</summary>
+    private bool WillReachX(float x, float vx, float depth, float lookahead)
+    {
+        float half = depth / 2f + robotLengthOverBumpers / 2f;
+        float dx = vx * lookahead;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float xMin = side * trenchBarX - half;
+            float xMax = side * trenchBarX + half;
+            if (x >= xMin && x <= xMax) return true;
+            if (x < xMin && dx >= xMin - x) return true;
+            if (x > xMax && dx <= xMax - x) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Trigger.debounce (rising): true once the input has held for driveAssistDebounce.</summary>
+    private bool Debounce(ref float timer, bool input)
+    {
+        timer = input ? timer + Time.fixedDeltaTime : 0f;
+        return input && timer >= driveAssistDebounce;
+    }
+
+    /// <summary>Angle of the robot's front from field +x toward field +z, deg (-180..180).</summary>
+    private float HeadingFromFieldX(Transform field)
+    {
+        Vector3 fwd = field.InverseTransformDirection(transform.forward);
+        return Mathf.Atan2(fwd.z, fwd.x) * Mathf.Rad2Deg;
+    }
+
+    /// <summary>GeometryUtil.getNearestRotation over +-45 (intake toward +x) and/or +-135 (intake toward -x).</summary>
+    private static float NearestDiagonal(float heading, bool towardPlusX, bool towardMinusX)
+    {
+        float best = 0f;
+        float bestError = float.MaxValue;
+        foreach (float candidate in new[] { 45f, -45f, 135f, -135f })
+        {
+            bool plusX = Mathf.Abs(candidate) < 90f;
+            if (plusX ? !towardPlusX : !towardMinusX) continue;
+            float error = Mathf.Abs(Mathf.DeltaAngle(heading, candidate));
+            if (error < bestError)
+            {
+                bestError = error;
+                best = candidate;
+            }
+        }
+        return best;
     }
 }

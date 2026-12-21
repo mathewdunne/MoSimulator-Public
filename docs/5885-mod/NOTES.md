@@ -27,6 +27,15 @@ This supersedes the gate, floor and corner fill described in the older notes bel
 
 The gap between the turret guard and front foam on the robot's left (Unity −X) has three invisible 20° guides, `Wedge-112`, `Wedge-96` and `Wedge-80`. Leave `NookFillL` in place. A temporary 31° bevel there did not improve feeding. Nine drops from y = 0.434 m cleared this area within 0.8 s in each configuration. During the loaded comparison the longest continuous stay was 2.2 s with the existing guides and 4.0 s with the bevel. Both cleared the area as the pile drained. Each run held 31, registered 30 launches and lost one ball elsewhere. Drops from above the hopper rim can still perch on the turret shield beside the lid. The bevel was discarded.
 
+### Collision checks (2026-12-21)
+
+The gameplay and spawn-select prefabs have the same changes. The menu has no physics. The hood, shot tables, roller settings and drive code are unchanged.
+
+- Back into the perimeter wall at 1.2 m/s from (−5.65, −2.60), yaw 0°. `ChannelSideB` used to extend 19 mm behind the bumper. The robot stopped 1.95° crooked. Each channel side now uses two boxes to keep the inside face and fill the outside corner within the walls. The backstop ends are shorter. The bumper now seats squarely at 0.00°.
+- Sweep a fuel-sized sphere toward each wall at y = 0.28 m, 53 positions per face. The channel, backstop and six drum wedges made contact up to 120 mm early at the rear and 80 mm early at the sides relative to the 350 mm chassis half-width. Trimming the backs and outer ends of the wedges preserves the sloping surfaces inside. The largest remaining offsets are 5 mm on the left and 12 mm on the right from the hopper wall and front foam. No rear contacts exceeded 2 mm early. A grid of 273,263 fuel centres inside the hopper found no newly accessible positions in the tested pose.
+- With drive assist disabled for the test, park at (−3.45, −3.395), yaw 270°, deploy and stow. The rectangular intake side plates swept to 569 mm, above the 564 mm bar. The mesh vertices stayed below it. Contact moved the robot about 9 cm. Splitting each plate into a full lower section and shorter upper strip removes the empty corner while keeping the ground clearance. Peak height was 554 mm with no measurable shift in the installed build.
+- Pickup and feed check at (−5.6, −1.55), yaw 270°. Start with eight preloads and roll in two groups of four at 3 m/s. Initial old and new runs each launched 16. In three further alternating pairs the old runs launched 16 each and the revised runs launched 16, 16 and 8. The cause of the short run is unknown. Four pickup-only repeats per version with LT and arm position logged held 63/64 total balls after stow with the revised boxes and 64/64 before. On a fresh start with the installed build, all 16 launched and crossed hub height on descent within 0.45 m of centre. Check pickup consistency again during driver testing.
+
 ### Local test build
 
 1. Select `Team5885.asset` with the Windows x64 target active and run `Tools/Modding/Build Selected Modpack (Assets + Code)`. A code-only build skips the prefab, mesh and material changes.

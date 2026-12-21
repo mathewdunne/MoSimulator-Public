@@ -10,7 +10,31 @@
 - [x] Long passes: shooter rework reaches the full sim field (~14.5 m), ±1 m spread (2026-12-21, see "Shooter rework" and "Pass hood floor")
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
 - [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
+- [x] Windows hopper test build installed locally (2026-12-21, Team5885 1.0.0). See "Local test build" below.
 - [ ] Steam Workshop upload (team)
+
+## Hopper guides and agitation
+
+This supersedes the gate, floor and corner fill described in the older notes below.
+
+- `Physics/IntakeFloor` replaces the snap-shut `HopperFrontGate`. Its hinge is just inside the drum cutout at (0, 0.19, 0.317). Its outer edge follows the four-bar near the lower roller until the support stands vertical. It opens below 34.4° during pickup and ejection. It stays under the pile through idle, agitation and stow. The curtain, arm targets and roller speeds are unchanged.
+- `Physics/DrumFill/FrontFoamL` and `FrontFoamR` cover the front modules. The right inner edge must clear a ball carried by a flap. Extending it into the drum locked the rotor in testing. Shorter mouth deflectors and longer fuel-only side walls guide fuel over the bumper.
+- The three `RearRamp` boxes form one inclined surface. Removed `NookFillR` and narrowed the two stationary hopper guides `Physics/TopHood` and `Physics/HoodRoof` at their outer ends to allow fuel into the rear corner. No change under `Turret` or to the kicker or shot tables.
+- `Body/HopperGuides` uses the separate `ModSource/5885/HopperGuides5885.blend` export in all three prefabs. Apply the bevels on copies, rotate mesh data −90° around Blender Z, join with FoamL active and use the Drive FBX recipe. Slot 0 is Foam5885, slot 1 is DuctTape5885. Two sloping sections of tape meet at the bend in the drum wall and cover the gap up to the turret guard. The tested ramp colliders still use the earlier footprint and slope. The deployed and top inspection renders hide the curtain for visibility.
+- Play mode in Rebuilt, using the project prefab. All six single-ball drops from the rear corner and front blocks rolled into the drum. With 8 preloads and 24 more rolled in at 3 m/s in waves of four, the final geometry held 31 and 32 in two runs. Both registered 31 launches and no drops. One ball remained in the drum in the second run. A 16-ball test held the remaining nine through a mid-feed stow and launched all nine when shooting resumed. These count launches, not hub scores.
+
+### Turret-side gap
+
+The gap between the turret guard and front foam on the robot's left (Unity −X) has three invisible 20° guides, `Wedge-112`, `Wedge-96` and `Wedge-80`. Leave `NookFillL` in place. A temporary 31° bevel there did not improve feeding. Nine drops from y = 0.434 m cleared this area within 0.8 s in each configuration. During the loaded comparison the longest continuous stay was 2.2 s with the existing guides and 4.0 s with the bevel. Both cleared the area as the pile drained. Each run held 31, registered 30 launches and lost one ball elsewhere. Drops from above the hopper rim can still perch on the turret shield beside the lid. The bevel was discarded.
+
+### Local test build
+
+1. Select `Team5885.asset` with the Windows x64 target active and run `Tools/Modding/Build Selected Modpack (Assets + Code)`. A code-only build skips the prefab, mesh and material changes.
+2. Copy the six files in `BuiltMods/rebuilt_team5885/standalonewindows64/` to `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_team5885\standalonewindows64\`. Keep the platform folder. Back up the old files outside Mods to avoid duplicate mod discovery.
+3. For the 2026-12-21 build all six SHA-256 hashes matched after copying. Rebuilt in Unity loaded the installed mod on startup without a robot override. The active robot had both new materials, the rear ramp and the Slick intake floor. The menu prefab has no physics and the spawn-select copy uses the same guide colliders as the stowed robot.
+4. Test LT pickup, release to idle, then hold RT through the 2 s delay. Release RT partway through feeding and check that balls above the bumper tip inward as the intake stows. Resume shooting to drain the drum. Watch for a ball perching high on the shield or escaping when overfilled.
+
+**Installed-build smoke test in the Unity editor.** The first 16-ball run stalled at the feed path. The rotor and kickers reached speed on a retry, but two balls sat by the kickers and only one launched. The cause is unresolved. On fresh starts, the eight preloads all launched, and a repeat of the 16-ball test launched ten, retained six through stow and launched those six on restart with no drops. Check for recurrence in the standalone game before release. The shooter and kicker geometry were left unchanged.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
@@ -87,7 +111,7 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - Exported on its own as `Model/RSL5885.fbx`, so the main FBX is untouched. That export rotates the mesh −90° about Z first, because default FBX axes come out 90° off from the main FBX (whose export settings aren't recorded).
   - Decimated to ~2.8k tris and split by position: in Unity the bulb is material slot 0 (`RSLLens`) and the stem and bracket are slot 1 (`RSLBase`).
   - In the prefab `Body/RSL` is visual only (no collider). The lens slot uses stock `RSLOn.mat`, and the robot's RSL settings point at it: index 0, on/off = `RSLOn`/`RSLOff`. `RSLController` blinks it at 0.4 s while enabled. The menu and spawn prefabs got the same `Body/RSL` child.
-  - In play mode, the robot spawned at start comes from the installed mod in `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_team5885`, not from the prefab. Until that copy is replaced with a fresh build, it still logs "RSL Mesh is not set".
+  - In play mode, the default 5885 spawn uses the installed mod. A stale installation previously logged "RSL Mesh is not set". Use the Robot Variant Switcher for testing project prefab edits directly.
 - **Polycarb tint** (2026-12-21): the FBX's embedded `Polycarb` (near-white, alpha 0.35) read as a milky haze in game. `PolycarbTint5885.mat` (a copy, URP Lit transparent premultiply, base (0.58, 0.60, 0.62) alpha 0.64) replaces it on `Body/Drive` slot 4 (hopper walls, turret and spindexer guards) and `IntakeCoupler` slot 6 (intake side plates), in the robot, menu and spawn prefabs. The team picked 64% from a 40/52/64% comparison (`renders/polycarb_compare_opacity.png`). If the main FBX is re-exported, re-check that these two slots still point at the tint material.
 - **Menu / spawn prefabs**: rebuilt from the robot's children (minus `Drivetrain`, `Preloads`, `SwmAnchor`) under the template roots.
   - Each child was put through `Editor.ComponentStrip.Strip` (menu: plain, spawn: keep colliders). The root is not stripped, so the menu keeps its Animator and the spawn keeps its Rigidbody (98 / 4 / 5, COM 0) and `SpawnpointSelectionSettings`.
@@ -95,7 +119,7 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - If the robot changes, rebuild these the same way.
 - **Metadata**: `robotImage` and modpack `thumbnail` = `WiredcatsLogo.png` (team's vector logo rendered with headless Chrome, trimmed onto a transparent 512² canvas). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
   - The earlier robot render was moved to `docs/5885-mod/renders/robot_render_512.png`.
-- **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into the `.meta` of every dependency, stock assets included. Revert those `.meta` changes after building (`git checkout -- '*.meta'`) and don't commit them.
+- **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into dependency `.meta` files, including stock assets with other bundle names. Snapshot the affected metadata before building and restore only the build's bundle-name changes afterward. Keep new asset GUIDs and any pre-existing edits.
 
 ## Intake curtain (added 2026-12-20)
 - The real robot has a fabric curtain on a spring roller. It runs from a roller on the hopper to the intake's upper roller. Fully retracted when stowed (the two rollers end up side by side), fully extended over the front of the hopper when deployed.

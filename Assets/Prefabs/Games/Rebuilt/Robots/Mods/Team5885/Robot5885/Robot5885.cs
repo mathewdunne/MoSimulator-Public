@@ -99,22 +99,18 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("+1 / -1: maps a positive spin onto the joint's target angular velocity.")]
     [SerializeField] private float spindexerJointSign = 1f;
 
-    [Header("Hopper front gate (fuel-only wall across the hopper front)")]
-    [Tooltip("Closed while the intake is up or idle, so fuel can't roll out over the front. Open while intaking/agitating.")]
-    [SerializeField] private Collider hopperFrontGate;
-    [Tooltip("The gate is closed while the intake's code angle is above this (deg).")]
-    [SerializeField] private float frontGateCloseAngle = 60f;
+    [Header("Intake fuel guides")]
+    [Tooltip("Above this code angle the intake is high enough to clear the catch lid.")]
+    [SerializeField] private float intakeLidMaxAngle = 60f;
     [Tooltip("Fuel-only lid over the deployed intake, rising toward the hopper. Does the curtain's job: fuel the " +
              "rollers launch straight up slides along it into the hopper. Active only while the intake is down.")]
     [SerializeField] private Collider intakeLid;
-    [Tooltip("Fuel-only plate from the front bumper's top edge to the intake's upper roller, on only while agitating. " +
-             "The curtain net holds fuel over the bumper, and lifting the intake to agitate opens a gap under the " +
-             "rollers that it all fell out through; on the real robot the inward-spinning rollers stop that.")]
+    [Tooltip("Fuel-only support that tilts from the drum lip to the rollers and closes the front when stowed.")]
     [SerializeField] private BoxCollider intakeFloor;
-    [Tooltip("Robot-root local: top front edge of the front bumper.")]
-    [SerializeField] private Vector3 intakeFloorBumperEdge = new Vector3(0f, 0.17f, 0.43f);
-    [Tooltip("IntakeCoupler local: the upper intake roller's axis.")]
-    [SerializeField] private Vector3 intakeFloorRollerAnchor = new Vector3(0f, 0.143f, 0.121f);
+    [Tooltip("Robot-root local, just inside the cutout so the support lifts fuel off the bumper.")]
+    [SerializeField] private Vector3 intakeFloorHinge = new Vector3(0f, 0.19f, 0.317f);
+    [Tooltip("IntakeCoupler local, near the lower roller's outer face.")]
+    [SerializeField] private Vector3 intakeFloorRollerAnchor = new Vector3(0f, 0.147f, 0.186f);
 
     [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
     [SerializeField] private float intakeRpm = 2400f;
@@ -651,13 +647,8 @@ public class Robot5885 : RebuiltTurretRobot
         if (intakeFollower != null)
             intakeFollower.localRotation = Quaternion.Euler(_followerRestAngle - follower, 0f, 0f);
 
-        // On the real robot the stowed intake closes off the hopper front, and the idle rollers block it
-        // when deployed. The mouth opens only while the rollers pull fuel in (intaking or agitating).
-        bool mouthOpen = _intakeState == IntakeState.Intaking || _intakeState == IntakeState.Agitating ||
-                         _intakeState == IntakeState.Ejecting;
-        if (hopperFrontGate != null) hopperFrontGate.enabled = code > frontGateCloseAngle || !mouthOpen;
-        if (intakeLid != null) intakeLid.enabled = code <= frontGateCloseAngle;
-        UpdateIntakeFloor();
+        if (intakeLid != null) intakeLid.enabled = code <= intakeLidMaxAngle;
+        UpdateIntakeFloor(code);
 
         UpdateCurtain();
     }
@@ -684,22 +675,27 @@ public class Robot5885 : RebuiltTurretRobot
         curtain.localScale = new Vector3(curtainWidth, curtainThickness, Mathf.Max(length, 0.001f));
     }
 
-    private void UpdateIntakeFloor()
+    private void UpdateIntakeFloor(float code)
     {
         if (intakeFloor == null) return;
-        bool on = _intakeState == IntakeState.Agitating;
-        if (intakeFloor.enabled != on) intakeFloor.enabled = on;
-        if (!on) return;
+        // Let the rollers pull fuel up the bumper or eject it while down. At idle the plate
+        // sits under the pile, then lifts with the four-bar through agitation and stowing.
+        bool open = code < agitateLowAngle &&
+                    (_intakeState == IntakeState.Intaking || _intakeState == IntakeState.Ejecting);
+        intakeFloor.enabled = !open;
+        if (open) return;
 
-        Vector3 edge = intakeFloorBumperEdge;
+        Vector3 edge = intakeFloorHinge;
         Vector3 roller = transform.InverseTransformPoint(intakeCoupler.TransformPoint(intakeFloorRollerAnchor));
+        // The rollers fold back above the hopper. Stop at the polycarb lip so the plate
+        // becomes a vertical wall instead of sweeping through the upper row of fuel.
+        roller.z = Mathf.Max(edge.z, roller.z);
         Vector3 span = roller - edge;
-        float length = span.magnitude;
         var t = intakeFloor.transform;
         t.localPosition = (edge + roller) * 0.5f;
-        if (length > 0.0001f) t.localRotation = Quaternion.LookRotation(span / length, Vector3.up);
+        t.localRotation = Quaternion.FromToRotation(Vector3.forward, span);
         Vector3 size = intakeFloor.size;
-        size.z = Mathf.Max(length, 0.001f);
+        size.z = span.magnitude;
         intakeFloor.size = size;
     }
 

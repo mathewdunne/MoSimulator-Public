@@ -11,6 +11,7 @@ This checkout of the MoSimulator public repo is being used to build a **robot mo
 | Menu + spawn-select prefabs | `.../Robot5885/Robot5885MainMenu.prefab`, `Robot5885SpawnSelect.prefab` |
 | Imported robot model (FBX) | `.../Robot5885/Model/5885(2026).fbx` |
 | Blender source (simplified) | `ModSource/5885/5885_2026.blend` |
+| Foam blocks and tape ramp | `ModSource/5885/HopperGuides5885.blend` → `Model/HopperGuides5885.fbx` |
 | Notes, decisions, status | `docs/5885-mod/NOTES.md` |
 | Behaviour spec from robot code | `docs/5885-mod/robot-behaviour-spec.md` |
 | Model renders | `docs/5885-mod/renders/` |
@@ -54,8 +55,8 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
   input state can drop held buttons.
 - The curtain is the stock `MoSimLib.NetSolver` (XPBD cloth). Its fabric length is fixed, so `Robot5885`
   pins the rolled-up rows to the hopper roller at runtime. Don't hand-edit its `customAnchors` beyond the two
-  roller rows. While agitating, `Physics/IntakeFloor` keeps the fuel the net holds from falling out under the
-  lifted intake (NOTES.md "Curtain net").
+  roller rows. `Physics/IntakeFloor` follows the four-bar from the bumper to a vertical stowed wall.
+  It opens for pickup and ejection. See "Hopper guides and agitation" in NOTES.md.
 - `Body/Drive`'s mesh comes from `Model/Drive5885.fbx` (the Drive mesh alone, with the spindexer wall cut), not the main FBX.
   Re-export it with the recipe in NOTES.md "Spindexer wall cut" and check each submesh's bounds against the old one.
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`

@@ -1200,6 +1200,7 @@ Transform:
   - {fileID: 4494318136060669155}
   - {fileID: 124639213022474450}
   - {fileID: 4573331236621793710}
+  - {fileID: 8829046675400062700}
   m_Father: {fileID: 2663846161584636367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &905919705006485174
@@ -4957,6 +4958,92 @@ MonoBehaviour:
   trajectoryTracer: 0
   realRpm: 0
   TargetRpm: 0
+--- !u!1 &4393708393165548666
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8829046675400062700}
+  - component: {fileID: 4048081725840207010}
+  - component: {fileID: 587958015819577420}
+  m_Layer: 6
+  m_Name: RSL
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8829046675400062700
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4393708393165548666}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1865840722000150184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4048081725840207010
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4393708393165548666}
+  m_Mesh: {fileID: -7156629074204809890, guid: e0a082222ae62d340bbf192682e458ff, type: 3}
+--- !u!23 &587958015819577420
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4393708393165548666}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 6b48c95ad26804965b2c2e28986318b0, type: 2}
+  - {fileID: -49110311130770279, guid: e0a082222ae62d340bbf192682e458ff, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &4606027682929358761
 GameObject:
   m_ObjectHideFlags: 0
@@ -11965,10 +12052,10 @@ MonoBehaviour:
       DisableOnVanity: []
       EnableOnVanity: []
   RSLSettings:
-    RSLMesh: {fileID: 0}
+    RSLMesh: {fileID: 587958015819577420}
     materialIndex: 0
-    rslOnMaterial: {fileID: 0}
-    rslOffMaterial: {fileID: 0}
+    rslOnMaterial: {fileID: 2100000, guid: 6b48c95ad26804965b2c2e28986318b0, type: 2}
+    rslOffMaterial: {fileID: 2100000, guid: 7dd1ef02e8d06406cb4ba7cfb20dd783, type: 2}
   RobotAngle: {x: 0, y: 0, z: 0}
   GyroRelativity: 0
   useVanity: 0
@@ -12277,8 +12364,6 @@ MonoBehaviour:
   maxShotDistance: 6.317
   passTargetOffset: {x: 6.2025, y: 2.017}
   launchPhaseDelay: 0.03
-  manualShotRpm: 1297
-  manualShotHood: 80
   turretTolerance: 6
   turretTolerancePass: 8
   hoodTolerance: 1.5
@@ -12288,7 +12373,12 @@ MonoBehaviour:
   passingDriveMultiplier: 0.33
   enableShootOnMove: 1
   swmIterations: 8
-  trenchDuckDistance: 0.17
+  trenchBarX: 3.645
+  trenchDuckHalfLength: 0.3556
+  trenchOpeningWidth: 1.2786
+  fieldHalfWidth: 4.0345
+  trenchDuckLookahead: 0.5
+  trenchDuckDebounce: 0.1
 --- !u!114 &7762183492223041189
 MonoBehaviour:
   m_ObjectHideFlags: 0

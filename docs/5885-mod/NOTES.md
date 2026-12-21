@@ -82,6 +82,11 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - `LEDStripController` strips only lay LEDs in a straight line along the container's +X, hence the many short strips around the turret. Containers stay on the root (the default).
   - Strip `localScale` (2.6, 1, 2) with `ledSpacing` 0.0060 makes each 5 mm LED 13 × 10 mm at 15.6 mm pitch, so the run reads as continuous.
   - `Robot5885LEDs` indexes LEDs continuously across all strips, so rainbow/scroll patterns run all the way round.
+- **RSL** (added 2026-12-21): from an STL the team supplied (`RSL` object in the blend), on a small bracket off the back wall, right of the turret ring above the battery. Dome up, bulb centre about (0.085, 0.52, −0.31) in robot space, bracket top at y 0.513, just above the LED line. It clears the turret's swing by ~7 cm.
+  - Exported on its own as `Model/RSL5885.fbx`, so the main FBX is untouched. That export rotates the mesh −90° about Z first, because default FBX axes come out 90° off from the main FBX (whose export settings aren't recorded).
+  - Decimated to ~2.8k tris and split by position: in Unity the bulb is material slot 0 (`RSLLens`) and the stem and bracket are slot 1 (`RSLBase`).
+  - In the prefab `Body/RSL` is visual only (no collider). The lens slot uses stock `RSLOn.mat`, and the robot's RSL settings point at it: index 0, on/off = `RSLOn`/`RSLOff`. `RSLController` blinks it at 0.4 s while enabled. The menu and spawn prefabs got the same `Body/RSL` child.
+  - In play mode, the robot spawned at start comes from the installed mod in `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_team5885`, not from the prefab. Until that copy is replaced with a fresh build, it still logs "RSL Mesh is not set".
 - **Menu / spawn prefabs**: rebuilt from the robot's children (minus `Drivetrain`, `Preloads`, `SwmAnchor`) under the template roots.
   - Each child was put through `Editor.ComponentStrip.Strip` (menu: plain, spawn: keep colliders). The root is not stripped, so the menu keeps its Animator and the spawn keeps its Rigidbody (98 / 4 / 5, COM 0) and `SpawnpointSelectionSettings`.
   - Bumper colliders keep the `Bumpers` tag. The robot root's BoxCollider is a trigger and was not copied.

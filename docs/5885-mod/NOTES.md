@@ -7,7 +7,7 @@
 - [x] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
 - [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain
 - [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shooter rework")
-- [x] Long passes: shooter rework reaches ~14 m+ (2026-12-21, see "Shooter rework")
+- [x] Long passes: shooter rework reaches the full sim field (~14.5 m), ±1 m spread (2026-12-21, see "Shooter rework" and "Pass hood floor")
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
 - [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
 - [ ] Steam Workshop upload (team)
@@ -194,6 +194,27 @@ Up to ~1600 rpm the exit speed is the flywheel surface speed (0.0053 m/s per rpm
 - Strafing toward the hub at 0.8 m/s: 7/8.
 - Passes: 4 m and 7 m land within 0.3 ± 0.2 m of the pass point. 12.7 m and 13.9 m land on target on average, but scatter ±2–3 m.
   - At hood 49–55 the ball turns 35–45° on the ramp, and the speed that costs varies from shot to shot (±1–1.5 m/s).
-  - Hood ≥ 62 has no such problem.
+  - Superseded by "Pass hood floor" below.
 - Still open: ~1 ball per shooting sequence rolls out of the hopper front when the intake drops to agitate. This predates the rework.
 - Menu/spawn prefabs not rebuilt: only invisible fuel-only colliders and roller triggers were added under the hood.
+
+## Pass hood floor (2026-12-21)
+Long passes scattered ±2–3 m at hood 49–55. The pass hood is now **clamped to ≥ 62°**: the robot code's formula `0.178(d − 13.34)² + 49` applies up to ~4.8 m, then 62° is held. The rpm table was re-solved for it. Shots now fly a higher arc than the real robot's.
+- Bigger samples (8 balls, 2–3 repeats, manual shots from (2, −2)) changed the earlier picture:
+  - Above ~2500 rpm the ball never reaches the wheels' surface speed (15.9 m/s at 3000 rpm), whatever the hood.
+  - Exit speed is limited by grip, depends on how many physics steps the ball touches a wheel, and scatters ±0.3–0.9 m/s at hood 62–66, against ±1–1.5 at hood 49–55. Elevation stays within ±0.1–0.3°.
+- `Unstable` motors on the flywheel and hood wheels (runtime test, not saved) gave the same speed scatter, so the Shooter motor stays.
+- RT passes left ~0.4–0.5 m/s slower than the manual-shot curve, so the hood-62 curve in the solver is calibrated to the RT passes: rpm 2000/2500/3000/3500/4000/4500 → 10.6/11.45/12.05/12.85/13.6/14.5 m/s.
+- Pass tables (d = 2..17 m, step 1):
+  - hood: 71.9, 68.0, 64.5, then 62.
+  - rpm: 987, 1154, 1259, 1359, 1518, 1657, 1777, 1890, 1996, 2306, 2654, 3049, 3345, 3639, 3933, 4182.
+  - ToF: 1.138, 1.251, 1.327, 1.402, 1.531, 1.649, 1.760, 1.864, 1.962, 2.056, 2.146, 2.232, 2.315, 2.395, 2.472, 2.548.
+- The longest pass possible on the sim field is ~14.5 m (wall at 8.27, pass point at 6.20). Entries past 15 m are extrapolated and unused.
+- Validation (RT, 8 balls per spot; red robot, pass points (−6.20, ±2.02)):
+  - 7.2 m: landing error 0.35 ± 0.16 m.
+  - 8.8 m: 0.86 ± 0.52 m.
+  - 11.2 m: 1.3 ± 0.7 m.
+  - 12.7 m and 13.9 m (6 runs): mean landing distance within ~0.3 m of target, spread ±0.4–1.6 m (about ±1.1 m typical), mean landing error 0.5–1.4 m. Before the floor: ±2–3 m.
+  - Hub check from (−5.8, 0.5): 6/6.
+- (7.7, 0.5) is not a usable test spot: shots there hit field structure.
+- What's left is the grip-limited speed scatter. Fixing it would need the ball to stay on the wheels for more physics steps (geometry), not table changes.

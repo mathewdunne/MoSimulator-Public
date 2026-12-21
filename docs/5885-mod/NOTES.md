@@ -145,8 +145,14 @@ The team's first test found the spindexer orbiting the robot centre, flaps and t
 - Agitate: 6 V (1800 rpm), 0.95 rad (54.4°) ↔ 0.6 rad (34.4°), 0.5 s each, starting at the top.
 - Known differences, left as is:
   - `intakeExtendedAngle` is now −10° in the code ("elastics added more tension"). The sim has no elastics, so it keeps 7°, the physical deployed angle.
-  - Trench duck: the code cancels the whole shoot command in the duck zone (flywheel 0, full drive speed) and predicts 0.5 s ahead. The mod keeps the flywheel spinning, idles the hood and blocks feeding within 0.17 m.
   - Assisted drive (trench/bump/hub lock) and the operator shot presets are not ported.
+- **Trench duck, ported exactly** (`Robot5885.WillBeInTrenchDuckZone()` / `UpdateTrenchDuck()`):
+  - Four zones: ±0.3556 m (half the 4 in bar + 12 in `extraDuckDistance`) along the field around each trench bar at x = ±3.645 (robot code hubCenter; the game's bar spans 3.59..3.70), from the side wall to 1.2786 m in (|z| ≥ 4.0345 − 1.2786).
+  - Tested on the turret position. It also counts if the turret's field-x speed × 0.5 s reaches the zone (`PredictiveXBaseZone`). 0.1 s rising debounce.
+  - RT schedules the shoot command only outside the zone. Entering cancels it (flywheel 0, hood 80°, no feed, full drive speed). Leaving with RT held restarts it, which also cancels a held B. The intake still reads raw RT and keeps agitating.
+  - Play mode at 0.75 m/s: cancelled at turret x −4.20 (zone edge −4.0). Backing out restarted it at −4.05, 0 → 1445 rpm in 0.13 s, feeding again right after.
+  - The autonomous/test-mode exemption isn't ported (RT isn't used in auto).
+- **The robot doesn't fit under the trench** (found 2026-12-21, not fixed): the overhead's underside is at 0.564 m, but `WallBack` reaches 0.649 m and `HoodRamp` 0.688 m (root at y 0.059). The `Hood` mesh tops out at 0.618 m. Driving into the trench, the robot stalls at the bar and gets turned.
 
 ## Shooter rework and pose-based passing (2026-12-21)
 **One button, like the robot code.** `Robot5885.UpdateTarget()` replaces the zone-based choice. It uses LaunchCalculator's rule.

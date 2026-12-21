@@ -157,7 +157,22 @@ public class Robot5885 : RebuiltTurretRobot
     [Header("Shoot while moving")]
     [SerializeField] private bool enableShootOnMove = true;
     [SerializeField] private int swmIterations = 8;
-    [SerializeField] private float trenchDuckDistance = 0.17f;
+
+    [Header("Trench duck (robot code: Zones.trenchDuckZones, TrenchDuckCommand)")]
+    [Tooltip("Trench bars' distance from field centre along the field, m. Robot code: hubCenter, 4.626 m from " +
+             "the wall; the game's trench bar spans 3.59..3.70.")]
+    [SerializeField] private float trenchBarX = 3.645f;
+    [Tooltip("Half the zone's length along the field, centred on each trench bar: " +
+             "half the 4 in bar + extraDuckDistance 12 in, m.")]
+    [SerializeField] private float trenchDuckHalfLength = 0.3556f;
+    [Tooltip("Trench opening width from the side wall, m (50.34 in).")]
+    [SerializeField] private float trenchOpeningWidth = 1.2786f;
+    [Tooltip("Half the field width, m (welded field 8.069 m).")]
+    [SerializeField] private float fieldHalfWidth = 4.0345f;
+    [Tooltip("The zone also counts if the turret's speed along the field reaches it within this time, s.")]
+    [SerializeField] private float trenchDuckLookahead = 0.5f;
+    [Tooltip("The zone must hold this long before it counts (rising-edge debounce), s.")]
+    [SerializeField] private float trenchDuckDebounce = 0.1f;
 
     private IntakeState _intakeState = IntakeState.Stowed;
     private float _intakeTarget;
@@ -183,6 +198,8 @@ public class Robot5885 : RebuiltTurretRobot
     private bool _ejectPrev;
     private float _commandsTime = -1f;
     private float _driveMp = 1f;
+    private float _duckTimer;
+    private bool _inDuckZone;
 
     public bool IsShooting { get; private set; }
     public bool IsFeeding { get; private set; }
@@ -233,7 +250,10 @@ public class Robot5885 : RebuiltTurretRobot
         if (Time.fixedTime == _commandsTime) return;
         _commandsTime = Time.fixedTime;
 
-        bool shoot = ShootHeld;
+        UpdateTrenchDuck();
+        // controller.rightTrigger().and(inTrenchDuckZone.negate()).whileTrue(ShootCommandGroup): the zone
+        // cancels the whole command, and leaving it with RT held starts it again.
+        bool shoot = ShootHeld && !_inDuckZone;
         bool eject = EjectHeld;
         if (!shoot) _shootActive = false;
         if (!eject) _ejectActive = false;
@@ -252,6 +272,43 @@ public class Robot5885 : RebuiltTurretRobot
         }
         _shootPrev = shoot;
         _ejectPrev = eject;
+    }
+
+    private void UpdateTrenchDuck()
+    {
+        if (WillBeInTrenchDuckZone())
+        {
+            _duckTimer += Time.fixedDeltaTime;
+            _inDuckZone = _duckTimer >= trenchDuckDebounce;
+        }
+        else
+        {
+            _duckTimer = 0f;
+            _inDuckZone = false;
+        }
+    }
+
+    /// <summary>Zones.PredictiveXBaseZone.willContainPoint on the turret, for all four trench zones.</summary>
+    private bool WillBeInTrenchDuckZone()
+    {
+        Transform field = transform.parent;
+        if (field == null || rb == null) return false;
+
+        Vector3 turretPos = turret.transform.position;
+        Vector3 p = field.InverseTransformPoint(turretPos);
+        if (Mathf.Abs(p.z) < fieldHalfWidth - trenchOpeningWidth) return false;
+
+        // Field-relative turret velocity, including the chassis spin acting on the turret offset.
+        float dx = field.InverseTransformDirection(rb.GetPointVelocity(turretPos)).x * trenchDuckLookahead;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float xMin = side * trenchBarX - trenchDuckHalfLength;
+            float xMax = side * trenchBarX + trenchDuckHalfLength;
+            if (p.x >= xMin && p.x <= xMax) return true;
+            if (p.x < xMin && dx >= xMin - p.x) return true;
+            if (p.x > xMax && dx <= xMax - p.x) return true;
+        }
+        return false;
     }
 
     // IntakeControlCommand, the intake's default command. It reads the raw triggers, not the shoot command.
@@ -414,8 +471,6 @@ public class Robot5885 : RebuiltTurretRobot
 
     // ---------------------------------------------------------------- shooter dispatch
 
-    private bool UnderTrenchNow() => UnderTrench(turret.transform, trenchDuckDistance);
-
     protected override void Shooting()
     {
         IsShooting = true;
@@ -433,12 +488,6 @@ public class Robot5885 : RebuiltTurretRobot
             _flywheelTarget = shotRpm.Interpolate(d);
             _hoodTarget = shotHood.Interpolate(d);
             _validShot = d >= minShotDistance && d <= maxShotDistance;
-        }
-
-        if (UnderTrenchNow())
-        {
-            _hoodTarget = hoodIdleAngle;
-            _validShot = false;
         }
 
         _hoodTarget = Mathf.Clamp(_hoodTarget, hoodMinAngle, hoodMaxAngle);

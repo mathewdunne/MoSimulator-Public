@@ -6,8 +6,8 @@
 - [x] `Robot5885.cs` written (compiles)
 - [x] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
 - [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain
-- [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shot calibration")
-- [ ] Long passes (> ~7 m) fall short: sim flywheel grip saturates at low hood angles
+- [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shooter rework")
+- [x] Long passes: shooter rework reaches ~14 m+ (2026-12-21, see "Shooter rework")
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
 - [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
 - [ ] Steam Workshop upload (team)
@@ -22,7 +22,8 @@
   | LT intake | `Intake` | deploy to 7°, rollers on; release → stays deployed |
   | LB stow | `Stow` | stow intake (116°) |
   | RT shoot | `AutoShoot` (OuttakeAction) | track, spin up, hood, feed when ready; agitate intake |
-  | (auto when past hub) | `AutoPass` / neutral zone | pass to nearest pass node, looser tolerances |
+  | RT, robot past the hub centre | `AutoShoot` (same button) | pass to (L/8, W/4) on the robot's half, looser tolerances (LaunchCalculator rule) |
+  | (extra) | `AutoPass` | force a pass from the alliance zone |
   | operator preset shot | `ManualShoot` | fixed RPM/hood |
   | B outtake | `RobotSpecial1` | intake down, all rollers reverse |
 - No climber (the real robot has none).
@@ -96,7 +97,7 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - Length is ~0.06 m stowed and 0.54 m deployed. It is called at the end of `UpdateFourBar()`.
   - As a collider it hung too low: launched balls stalled under it on the bumper top (1 in 6 got in).
 
-## Shot calibration (2026-12-20)
+## Shot calibration (2026-12-20, superseded by "Shooter rework" below)
 The robot code's shot tables assume the real hood and ball drag. Copied as-is, every shot overshot the hub by ~1–3 m. The hood tables are kept as in the robot code; the **rpm and time-of-flight tables are re-solved for the sim**.
 - Measured with a temporary probe (since deleted) that logged launch speed, elevation and the crossing point at hub height:
   - Sim launch elevation vs hood code angle: 62 → 49°, 70 → 62.8°, 78 → 74.7°, 80 → 76° (lower at high rpm).
@@ -138,3 +139,61 @@ The team's first test found the spindexer orbiting the robot centre, flaps and t
 - Rare: a ball bounced from high can come to rest on the turret shield's top edge.
 - Menu and spawn prefabs were rebuilt (now including the curtain and LED strips).
 - **`FlywheelPenaltyTagger` NRE in the game's Player.log** (9 times in one match of the first test, none in other sessions): `OnTriggerEnter` sets `parentBody` on the result of `Utils.FindParentObjectComponent<RebuiltGamePieceController>`, which starts at the collider's *parent* and has no null check. Some GamePiece1 collider with no controller above it entered the shooter's trigger. Not reproducible in the editor. Nothing on GamePiece1 in the mod's prefabs (old or new), the stock prefabs or the editor scene lacks a controller, and the preloads don't touch the trigger at spawn. It's game code (can't be patched from the mod), and only skips penalty-tagging that one contact. Worth reporting upstream with the one-line fix (`if (obj == null) return;`).
+
+## Shooter rework and pose-based passing (2026-12-21)
+**One button, like the robot code.** `Robot5885.UpdateTarget()` replaces the zone-based choice. It uses LaunchCalculator's rule.
+- Look 0.03 s ahead on the pose. If the robot is on our side of the hub centre (our hub's x in the field frame), shoot at the hub.
+- Otherwise pass to (L/2 − L/8, ±W/4) = (6.2025, ±2.017) m from field centre, on the robot's half (`turret.SetCustomTarget`). The stock pass nodes were at (5.91, ±1.675) and at hub height.
+- `ShooterHandler` is overridden so `ManualShoot` and `AutoPass` fire on their own; the base handler needs `AutoShoot`. `AutoPass` still forces a pass.
+
+**Why the old shooter fell short and scattered.** Measured with a temporary probe (since deleted) that logged exit velocity, launch point, crossing at hub height and landing.
+- Only two hood wheels, at 1.25 in, ran at the flywheel's rpm (ratio 1), so their surface moved at 0.62 × the flywheel's.
+  - Exit speed topped out at ~8.3 m/s whatever the rpm.
+  - Elevation came out at about 46° or about 63° at the same hood angle, depending on which wheel touched last.
+- Traces show the kicker throws the ball straight up at ~6 m/s, and it crosses the flywheel/hood zone in **1–2 physics steps** (4.5 ms).
+  - A curved hood can't steer a ball in that time: adding a curved plate changed nothing.
+  - Exit speed is set by how much impulse the motors can give per step. Shooter motor ≈ 1 m/s per step on the flywheel, ≈ 1.6 m/s per step per hood wheel.
+
+**What changed in the prefab (all under `Turret/Hood`, rotating with the hood):**
+- `DynamicPhysics/HoodWheel1–4`: four hood wheels on an arc of radius 0.2118 m about the hood pivot (= flywheel axis).
+  - Hood-local angles 168.7°, 177.2°, 185.7°, 194.2° at rest (code 80).
+  - Shooter motor, `motorSlipResponse` 0.2, all in the hood RollerGroup.
+- `hoodRollerRatio` 1 → **1.6**, so hood wheel and flywheel surface speeds match and the ball leaves without spin. The flywheel (`Shooter`) also has slip 0.2.
+- `Physics/HoodPlate/Seg0–3`: Slick, fuel-only plate on the arc (r 0.192, 170–192°). Helps a little.
+- `Physics/HoodRamp`: Slick, fuel-only, straight, 0.16 m long, starting at hood-local 170° and pointing along the launch line.
+  - At rest it points at 80°, so at any hood angle it points along the code angle.
+  - A ball heading steeper than the hood angle hits it and is turned onto that line over several steps.
+  - **Launch elevation now equals the hood code angle** (measured: code − 0.4°, scatter ±0.1–0.5° for hood ≥ 55).
+- Tried and dropped:
+  - `Unstable` motors (reach surface speed, but overshoot past it at low hood).
+  - Slip 0.05.
+  - Fixed entry wheels on the turret (more escapes, no gain).
+  - Kicker 1800 rpm (worse).
+
+**Measured exit speed** (m/s, hood ≥ 62: scatter ±0.1–0.5):
+
+| rpm | 1000 | 1300 | 1600 | 2000 | 2500 | 3000 | 3500 |
+|---|---|---|---|---|---|---|---|
+| hood 49 | 5.4 | 6.9 | 8.0 | 9.9 | 11.4 | 12.9 | 13.3 |
+| hood 62 | 5.2 | 7.0 | 8.5 | 10.8 | 11.8 | 12.2 | 13.2 |
+| hood 70 | 5.4 | 6.8 | 8.8 | 10.4 | 11.6 | 12.2 | 12.8 |
+| hood 80 | 5.4 | 7.0 | 8.3 | 9.7 | 10.7 | 10.9 | 11.7 |
+
+Up to ~1600 rpm the exit speed is the flywheel surface speed (0.0053 m/s per rpm). The ball leaves at 0.70 m above the floor, 0.05 m (hood 80) to 0.19 m (hood 49) ahead of the turret axis.
+
+**Tables.**
+- Hood: the robot code's hub table, as is (it now means what it says: launch elevation). For passes, the robot code's formula `0.178(d − 13.34)² + 49`.
+- Rpm and time of flight are drag-free ballistics from the measured launch point, through the speed table above.
+  - Hub target: hub centre at 1.94 m, descending.
+  - Pass target: floor.
+- Hub rpm 1151 → 1695 over 1.142 → 6.317 m. Pass rpm 987 → 2966 over 2 → 17 m.
+- Manual preset: 1297 rpm, hood 80 (the 1.532 m entry).
+
+**Validation** (auto shoot on RT, 8 balls per spot, counted at hub height within 0.45 m of hub centre):
+- Stationary hub shots from 1.2–5.4 m at mixed headings: **37/40**, mean miss 0.12–0.34 m.
+- Strafing toward the hub at 0.8 m/s: 7/8.
+- Passes: 4 m and 7 m land within 0.3 ± 0.2 m of the pass point. 12.7 m and 13.9 m land on target on average, but scatter ±2–3 m.
+  - At hood 49–55 the ball turns 35–45° on the ramp, and the speed that costs varies from shot to shot (±1–1.5 m/s).
+  - Hood ≥ 62 has no such problem.
+- Still open: ~1 ball per shooting sequence rolls out of the hopper front when the intake drops to agitate. This predates the rework.
+- Menu/spawn prefabs not rebuilt: only invisible fuel-only colliders and roller triggers were added under the hood.

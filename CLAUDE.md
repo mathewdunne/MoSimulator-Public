@@ -46,6 +46,12 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - After changing the robot hierarchy, rebuild the menu and spawn-select prefabs (NOTES.md "Release prep").
 - Fuel has friction 0.1. Getting it over a bumper needs a game-piece-only **Grip** bumper collider,
   the way the stock CC robot does it (see NOTES.md "Four-bar intake").
+- Shots cross the shooter in 1–2 physics steps, so curved guides can't steer them. Launch elevation comes from
+  the straight `Turret/Hood/Physics/HoodRamp` (elevation = hood code angle), so don't move it without re-measuring.
+  The hood wheels must match flywheel surface speed (`hoodRollerRatio` 1.6). See NOTES.md "Shooter rework".
+- Play-mode tests: deactivate spare fuel. Parking it kinematic in one spot stacks hundreds of overlapping
+  colliders and runs physics at ~1/7 real time. Re-queue virtual-pad state every frame, because the
+  input state can drop held buttons.
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
   poses `IntakeCoupler` and `IntakeFollower` from it.
 

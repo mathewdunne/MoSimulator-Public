@@ -12,7 +12,8 @@ using UnityEngine;
 ///  - Over-the-bumper four-bar intake with a small state machine (intake / deployed / agitate / auto-stow).
 ///    The robot code models it as a pivot; here the driven link is the joint and the rest is solved.
 ///  - Spindexer + kicker feed a single turret (-228..+195 deg, no continuous wrap) with a hooded flywheel.
-///  - Turret always tracks the hub (alliance side) or the nearest pass point (neutral side / AutoPass).
+///  - Turret always tracks the hub, or a pass point once the robot is past the hub centre (LaunchCalculator):
+///    one shoot button does both. AutoPass forces a pass from the alliance zone.
 ///  - Feeding is gated on turret, flywheel, hood and a valid shot distance, like ShootIfReadyCommand.
 ///  - Shoot-while-moving uses a time-of-flight lookahead of the turret position.
 /// Angles called "code" angles below are in the robot code's convention (intake 7..117, hood 45..80).
@@ -105,7 +106,9 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private float outtakeRpm = -1200f;
     [SerializeField] private float spindexerFeedRpm = 600f;
     [SerializeField] private float kickerFeedRpm = 3000f;
-    [SerializeField] private float hoodRollerRatio = 1f;
+    [Tooltip("Hood wheel rpm / flywheel rpm. 1.6 = flywheel radius 2 in / hood wheel radius 1.25 in, so both surfaces " +
+             "move at the same speed and the ball leaves at the flywheel's surface speed without spin.")]
+    [SerializeField] private float hoodRollerRatio = 1.6f;
 
     [Header("Hood (code angles = launch elevation, deg)")]
     [SerializeField] private float hoodMinAngle = 45f;
@@ -131,8 +134,16 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private float minShotDistance = 1.142f;
     [SerializeField] private float maxShotDistance = 6.317f;
 
+    [Header("Passing (robot code: past the hub centre -> pass to (L/8, W/4) on the robot's half)")]
+    [Tooltip("Pass target in the field frame, metres from field centre: x toward our alliance wall, y = sideways " +
+             "(the side the robot is on). Robot code: (L/2 - L/8, W/4).")]
+    [SerializeField] private Vector2 passTargetOffset = new Vector2(6.2025f, 2.017f);
+    [Tooltip("Pose lookahead for the shoot/pass decision, s (robot code phaseDelay).")]
+    [SerializeField] private float launchPhaseDelay = 0.03f;
+
     [Header("Manual shot (fixed setpoint)")]
-    [SerializeField] private float manualShotRpm = 2019f;
+    [Tooltip("Fixed close shot: the shot table's 1.532 m entry.")]
+    [SerializeField] private float manualShotRpm = 1297f;
     [SerializeField] private float manualShotHood = 80f;
 
     [Header("Fire gating")]
@@ -282,17 +293,33 @@ public class Robot5885 : RebuiltTurretRobot
 
     // ---------------------------------------------------------------- aiming
 
-    protected override void AllianceZone()
-    {
-        _passing = AutoPass;
-        if (_passing) turret.SetPassMapClosest();
-        else turret.SetDefaultMap(GenericTurret.DefaultMap.Hub);
-    }
+    // The robot code decides from the pose, not from the zone lines: shoot at the hub while the robot is
+    // on our side of the hub centre, pass otherwise, to the pass point on the robot's half of the field.
+    protected override void AllianceZone() => UpdateTarget();
+    protected override void NeutralZone() => UpdateTarget();
 
-    protected override void NeutralZone()
+    private void UpdateTarget()
     {
-        _passing = true;
-        turret.SetPassMapClosest();
+        Transform field = transform.parent;
+        Vector3 hub = turret.GetDefaultMapPosition(GenericTurret.DefaultMap.Hub);
+        Vector3 hubLocal = field != null ? field.InverseTransformPoint(hub) : hub;
+        // Our hub sits on our alliance's side of the field centre, so its sign gives our wall's direction.
+        float wallSign = hubLocal.x >= 0f ? 1f : -1f;
+
+        Vector3 pos = transform.localPosition;
+        if (rb != null)
+            pos += (field != null ? field.InverseTransformDirection(rb.velocity) : rb.velocity) * launchPhaseDelay;
+
+        _passing = AutoPass || pos.x * wallSign < Mathf.Abs(hubLocal.x);
+        if (!_passing)
+        {
+            turret.SetDefaultMap(GenericTurret.DefaultMap.Hub);
+            return;
+        }
+
+        float side = pos.z >= 0f ? 1f : -1f;
+        Vector3 target = new Vector3(wallSign * passTargetOffset.x, 0f, side * passTargetOffset.y);
+        turret.SetCustomTarget(field != null ? field.TransformPoint(target) : target);
     }
 
     private Vector3 Target => turret.GetCurrentTarget();
@@ -375,6 +402,25 @@ public class Robot5885 : RebuiltTurretRobot
     }
 
     protected override void IntakingAndShooting() => Shooting();
+
+    // The base handler only shoots on OuttakeAction; ManualShoot and AutoPass fire on their own too.
+    protected override void ShooterHandler()
+    {
+        if (ShootHeld)
+        {
+            if (IntakeAction) IntakingAndShooting();
+            else Shooting();
+            if (Aligned()) Feed();
+        }
+        else if (IntakeAction)
+        {
+            Intaking();
+        }
+        else
+        {
+            Idling();
+        }
+    }
 
     protected override void Feed()
     {

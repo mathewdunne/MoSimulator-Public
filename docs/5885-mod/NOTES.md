@@ -55,7 +55,7 @@
     - Fuel's own material has friction 0.1. Against a plain bumper the ball just spins in place under the rollers.
   - Intake rollers: radius 2.4 in, squish 2.2 in, stiffness 500, at **+2400 rpm**. Positive rpm = pull in.
     - Behaviour is bimodal: a ball either pins or gets launched up at ~5.7 m/s. At 1200–1700 rpm some balls pin; at 2400 all get through.
-  - Launched balls are caught by the intake curtain (below). An earlier invisible hopper lid was removed in its favour.
+  - Launched balls are caught by `Physics/IntakeLid` (see "Spindexer and hopper rework"). The curtain is visual only now.
   - Tried and dropped: a hidden ramp in front of the bumper, a belt-mode lift roller, and reversing the roller direction (reversed kicks balls out at first contact).
 - Fuel collider facts:
   - `Sphere`: GamePiece1, r = 0.075, excludes GamePiece1 (no ball-ball contact on this layer).
@@ -64,8 +64,7 @@
 ## Hopper dead-zone fill (from the director)
 The real robot has foam and tape filling dead zones, which the CAD doesn't show. Balls may only be in the round spindexer drum or above it.
 - Drum: centre (x 0.045, z 0.115) in the robot frame, radius ~0.175.
-- `Physics/FillFrontLeft`, `FillFrontRight` and `FillBackRight` are sloped wedges over the swerve corners. Each runs from 0.33 m high at the outer edge down to 0.15 m, 0.19 m from the drum centre, so balls roll into the drum.
-- The wedges overhang the frame by up to ~10 cm, but only at 0.26 m and above (above the bumpers).
+- `Physics/DrumFill/Wedge*` are tilted boxes around the outside of the drum wall, sloping down into the drum (20°; the front corners `Wedge±58`, `Wedge±68/70`, `Wedge-80`, `WedgeCornerFL` 35°, so balls can't arch-jam on them). Inner edges sit at ~0.305 m, just above the drum wall.
 - The preloads were moved to positions where balls settle in this layout.
 
 ## Feed path learnings
@@ -78,9 +77,9 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
 - **Bumpers**: robot script `bumpers` → `Body/Bumpers` (material index 0), blue `DarkBlue.mat`, red `DarkRed.mat` (the pair most stock Rebuilt robots use). `BumperNumbers` is not listed, so it stays white.
   - Vanity: allowed, type CustomMaterial with `Black.mat` (the FBX's default `BumperFabric` is light blue and would read as blue alliance). Nothing is enabled/disabled on vanity.
   - Spawn prefab: `SpawnpointSelectionSettings` → the spawn copy of `Body/Bumpers`, index 0.
-- **LEDs**: `LEDStripController` strips only lay LEDs in a straight line along the container's +X, so the turret ring is 16 strips (`TurretRing00..15`) of 5 LEDs forming a 16-gon, circumradius 0.20 m, centred on the turret axis at robot (-0.16, 0.515, -0.16).
-  - Containers stay on the root (the default). The ring is symmetric about the turret axis, so it doesn't need to rotate with the turret.
-  - Strip `localScale` (2.6, 1, 2) with `ledSpacing` 0.0060 makes each 5 mm LED 13 × 10 mm at 15.6 mm pitch, so the ring reads as continuous.
+- **LEDs**: one run along the inside of the hopper and turret walls at y 0.50 (the green line in the team's photo), not a ring on the turret. 14 strips (`LEDStrip_0_LeftWall` … `LEDStrip_13_RightWall`): left wall, ten segments around the front of the turret, the turret's right side, back wall, right wall.
+  - `LEDStripController` strips only lay LEDs in a straight line along the container's +X, hence the many short strips around the turret. Containers stay on the root (the default).
+  - Strip `localScale` (2.6, 1, 2) with `ledSpacing` 0.0060 makes each 5 mm LED 13 × 10 mm at 15.6 mm pitch, so the run reads as continuous.
   - `Robot5885LEDs` indexes LEDs continuously across all strips, so rainbow/scroll patterns run all the way round.
 - **Menu / spawn prefabs**: rebuilt from the robot's children (minus `Drivetrain`, `Preloads`, `SwmAnchor`) under the template roots.
   - Each child was put through `Editor.ComponentStrip.Strip` (menu: plain, spawn: keep colliders). The root is not stripped, so the menu keeps its Animator and the spawn keeps its Rigidbody (98 / 4 / 5, COM 0) and `SpawnpointSelectionSettings`.
@@ -92,10 +91,10 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
 
 ## Intake curtain (added 2026-12-20)
 - The real robot has a fabric curtain on a spring roller. It runs from a roller on the hopper to the intake's upper roller. Fully retracted when stowed (the two rollers end up side by side), fully extended over the front of the hopper when deployed.
-- Sim version: `IntakeCurtain`, a unit cube (MeshRenderer + BoxCollider) under the root.
+- Sim version: `IntakeCurtain`, a unit cube (MeshRenderer only; its collider was removed, `IntakeLid` does its job) under the root.
   - `Robot5885.UpdateCurtain()` stretches it every tick between `curtainHopperAnchor` (root-local (0, 0.524, 0.14)) and `curtainIntakeAnchor` (IntakeCoupler-local (0, 0.168, 0.1207), the top of the upper intake roller).
-  - Length is ~0.06 m stowed (collider off below `curtainMinLength` 0.08) and 0.54 m deployed. It is called at the end of `UpdateFourBar()`.
-  - Rigid, not soft (MoSim has no soft bodies). Pickup still works with it: balls launched off the rollers hit it and drop into the hopper.
+  - Length is ~0.06 m stowed and 0.54 m deployed. It is called at the end of `UpdateFourBar()`.
+  - As a collider it hung too low: launched balls stalled under it on the bumper top (1 in 6 got in).
 
 ## Shot calibration (2026-12-20)
 The robot code's shot tables assume the real hood and ball drag. Copied as-is, every shot overshot the hub by ~1–3 m. The hood tables are kept as in the robot code; the **rpm and time-of-flight tables are re-solved for the sim**.
@@ -122,3 +121,19 @@ The robot code's shot tables assume the real hood and ball drag. Copied as-is, e
   - The sim flywheel tops out at ~8.5 m/s at low hood, so passes beyond ~7 m fall short.
   - Fixing that means retuning the shooter contact (stiffness/friction), then redoing the hub table.
 - Kicker stays at 3000 rpm. 1000 rpm (closer to the real 6 V on 3:1) made shots less consistent.
+
+## Spindexer and hopper rework (2026-12-20, after the first in-game test)
+The team's first test found the spindexer orbiting the robot centre, flaps and the drum wall without solid collision, and fuel rolling out of the front. Fixes:
+- **The orbit**: the `Floor0` InteractionRoller had `models[0] = Spindexer` (the whole group) with multiplier 0.25, so it spun the group about the robot centre. Its models list is now empty.
+- **Rotor**: `Spindexer/Rotor` (Rigidbody 2 kg + ConfigurableJoint, velocity drive, max force 20) turns about the hub at (0.045, 0.15, 0.12). Hub capsule r 0.055, top at 0.27 (level with the flap tops, so the flaps sweep a ball off it); five flaps (boxes + a capsule `Top`). `Robot5885.SpinSpindexer(rpm)` sets the joint's target velocity: 60 rpm while feeding, −0.36× while ejecting, 0 otherwise. 60 rpm is slow enough for balls to drop into the pockets.
+- **Frictionless guides**: colliders with no material use Unity's default 0.6 friction (~0.35 against fuel), which made balls stick. `Slick5885.physicMaterial` (friction 0, Minimum combine, bounce 0) is on the drum wall, wedges, hood, roof, nook fills, deflectors, hopper walls, lid and the rotor.
+- **Drum wall** (`Physics/DrumWall/Seg*`, `Ext*`): raised to y 0.154–0.30, above the flap tops. Lower, balls rode the flap tops and got pinched at the rim.
+- **Turret-ceiling approach**: `TopHood`, one inclined plate over the sector 95–150° (about the pivot) that presses balls riding on the flap tops down and back before they reach the turret ceiling (150–260°). `HoodRoof` covers the hood's top so balls can't park under the turret. `NookFillL/R` fill the traps either side at the curtain's rear edge.
+- **Intake path**: `Physics/IntakeLid`, a fuel-only plate from (y 0.50, z 0.62) up to (0.62, 0.12), on only while the intake is down. The rollers launch balls up at ~6 m/s; the lid turns them into the hopper, where they hit the turret shield/hood roof and drop. (At 0.80 high the lid fed them clean over the robot.) Also `MouthDeflectorL/R` (funnel the corners), `Physics/MouthRoller` (a 1.6 in radius, 24 in long InteractionRoller at (0.045, 0.17, 0.33), entry 2 of the intake RollerGroup, multiplier 0.25, flipped), and the front wedges (±38°, ±48°) removed.
+- **Containment**:
+  - `HopperSideL/R`: fuel-only walls at x ±0.345 up to 0.54 (the model's hopper walls; the old colliders stopped at ~0.35).
+  - `HopperFrontGate` (full width, y 0.15–0.54, z 0.34) and the mouth segments of the drum wall (`intakeMouthWall`: `Seg05`–`Seg11`) are closed unless the intake is `Intaking` or `Agitating`, i.e. stowed or deployed-idle.
+- **Measured** (play mode, 18 field balls rolled in at 3 m/s in waves of 6): ~12 collected (hopper holds ~9–11 plus the mouth), all fed and shot in ~4 s. 8 hard kicks (2.5 m/s front/sides/back), deployed-idle then stowed: no ball left the hopper.
+- Root Rigidbody inertia is frozen at (10.142, 13.227, 9.590), rot (13.4, 16.4, 351.5), so adding colliders doesn't change how the robot drives.
+- Rare: a ball bounced from high can come to rest on the turret shield's top edge.
+- Menu and spawn prefabs were rebuilt (now including the curtain and LED strips).

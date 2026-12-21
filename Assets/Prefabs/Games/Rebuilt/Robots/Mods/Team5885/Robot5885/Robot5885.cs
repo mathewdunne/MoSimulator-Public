@@ -77,8 +77,27 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private Vector3 curtainIntakeAnchor = new Vector3(0f, 0.168f, 0.1207f);
     [SerializeField] private float curtainWidth = 0.66f;
     [SerializeField] private float curtainThickness = 0.006f;
-    [Tooltip("Below this length (m) the curtain is rolled up and has no collider.")]
-    [SerializeField] private float curtainMinLength = 0.08f;
+
+    [Header("Spindexer (hub + flaps on their own body, spun about the hub by a velocity joint drive)")]
+    [Tooltip("Joint between the robot root and the spindexer rotor; free about the rotor's local Y only.")]
+    [SerializeField] private ConfigurableJoint spindexerJoint;
+    [Tooltip("Rotor speed while feeding, rpm. Positive = clockwise seen from above, which carries fuel " +
+             "front -> right -> back to the kicker opening.")]
+    [SerializeField] private float spindexerSpinRpm = 60f;
+    [Tooltip("+1 / -1: maps a positive spin onto the joint's target angular velocity.")]
+    [SerializeField] private float spindexerJointSign = 1f;
+
+    [Header("Hopper front gate (fuel-only wall across the hopper front)")]
+    [Tooltip("Closed while the intake is up or idle, so fuel can't roll out over the front. Open while intaking/agitating.")]
+    [SerializeField] private Collider hopperFrontGate;
+    [Tooltip("The gate is closed while the intake's code angle is above this (deg).")]
+    [SerializeField] private float frontGateCloseAngle = 60f;
+    [Tooltip("Drum-wall segments across the intake mouth. Open only while the intake is pulling fuel in " +
+             "(intaking/agitating), so fuel in the spindexer can't be flung out over the bumper otherwise.")]
+    [SerializeField] private Collider[] intakeMouthWall;
+    [Tooltip("Fuel-only lid over the deployed intake, rising toward the hopper. Does the curtain's job: fuel the " +
+             "rollers launch straight up slides along it into the hopper. Active only while the intake is down.")]
+    [SerializeField] private Collider intakeLid;
 
     [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
     [SerializeField] private float intakeRpm = 2400f;
@@ -140,7 +159,6 @@ public class Robot5885 : RebuiltTurretRobot
 
     private float _couplerRestAngle;
     private float _followerRestAngle;
-    private Collider _curtainCollider;
 
     private float _hoodTarget;
     private float _flywheelTarget;
@@ -363,6 +381,7 @@ public class Robot5885 : RebuiltTurretRobot
         IsFeeding = true;
         spindexerRollers.SetRpm(spindexerFeedRpm);
         kickerRollers.SetRpm(kickerFeedRpm);
+        SpinSpindexer(spindexerSpinRpm);
     }
 
     protected override void Intaking() => Idling();
@@ -381,6 +400,7 @@ public class Robot5885 : RebuiltTurretRobot
         {
             spindexerRollers.SetRpm(-spindexerFeedRpm * 0.36f);
             kickerRollers.SetRpm(-kickerFeedRpm * 0.67f);
+            SpinSpindexer(-spindexerSpinRpm * 0.36f);
         }
         else
         {
@@ -400,6 +420,14 @@ public class Robot5885 : RebuiltTurretRobot
         // ShooterHandler makes later in the same tick.
         spindexerRollers.SetRpm(0f);
         kickerRollers.SetRpm(0f);
+        SpinSpindexer(0f);
+    }
+
+    private void SpinSpindexer(float rpm)
+    {
+        if (spindexerJoint == null) return;
+        // The joint's angular Y is the rotor's local Y (secondary axis); the drive holds this speed.
+        spindexerJoint.targetAngularVelocity = new Vector3(0f, spindexerJointSign * rpm * (2f * Mathf.PI / 60f), 0f);
     }
 
     protected override bool Aligned()
@@ -474,6 +502,15 @@ public class Robot5885 : RebuiltTurretRobot
         if (intakeFollower != null)
             intakeFollower.localRotation = Quaternion.Euler(_followerRestAngle - follower, 0f, 0f);
 
+        // On the real robot the stowed intake closes off the hopper front, and the idle rollers block it
+        // when deployed. The mouth opens only while the rollers pull fuel in (intaking or agitating).
+        bool mouthOpen = _intakeState == IntakeState.Intaking || _intakeState == IntakeState.Agitating;
+        if (hopperFrontGate != null) hopperFrontGate.enabled = code > frontGateCloseAngle || !mouthOpen;
+        if (intakeLid != null) intakeLid.enabled = code <= frontGateCloseAngle;
+        if (intakeMouthWall != null)
+            foreach (var c in intakeMouthWall)
+                if (c != null) c.enabled = !mouthOpen;
+
         UpdateCurtain();
     }
 
@@ -490,9 +527,6 @@ public class Robot5885 : RebuiltTurretRobot
         curtain.localPosition = (hopper + intake) * 0.5f;
         if (length > 0.0001f) curtain.localRotation = Quaternion.LookRotation(span / length, Vector3.up);
         curtain.localScale = new Vector3(curtainWidth, curtainThickness, Mathf.Max(length, 0.001f));
-
-        if (_curtainCollider == null) _curtainCollider = curtain.GetComponent<Collider>();
-        if (_curtainCollider != null) _curtainCollider.enabled = length > curtainMinLength;
     }
 
     private void UpdateDriveSpeed()

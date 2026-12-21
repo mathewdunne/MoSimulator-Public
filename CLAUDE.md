@@ -39,6 +39,11 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
   `Feed()` blocks the feed. Use `SetRpm(0)` instead.
 - `RollerGroup.GetAverage*Rpm()` returns the multiplier (framework bug), so read `InteractionRoller.realRpm`.
 - A FlywheelBehaviour roller-group entry must reference the Flywheel with IntRoller left null.
+- A collider with no PhysicMaterial gets Unity's default friction 0.6, and fuel sticks to it. Put
+  `Slick5885.physicMaterial` on every fuel guide (walls, wedges, hood, rotor).
+- An InteractionRoller's `models` entries are spun by the roller. A wrong reference spins the whole group
+  (this was the spindexer "orbit" bug).
+- After changing the robot hierarchy, rebuild the menu and spawn-select prefabs (NOTES.md "Release prep").
 - Fuel has friction 0.1. Getting it over a bumper needs a game-piece-only **Grip** bumper collider,
   the way the stock CC robot does it (see NOTES.md "Four-bar intake").
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`

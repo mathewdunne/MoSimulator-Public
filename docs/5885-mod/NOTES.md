@@ -78,6 +78,9 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
   - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885/`, renamed from `rebuilt_team5885` along with the modpack.
   - The first upload saves `publishedFileId` (now 3860723535) into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
   - Every upload also sends the asset's visibility. Once the item is public on Steam, set the asset to Public too. Otherwise the next update hides the item again.
+  - Workshop page images (2026-12-21): `renders/workshop_front_intake_blue` (neutral zone, intake down) and `renders/workshop_shooting_red` (red zone, shot frozen mid-air, fuel in the hopper). Each is saved as a 1920×1080 PNG and a JPG under 1 MB, so either JPG also works as the main preview. They were rendered in play mode with a temporary URP camera copied from `BlueMainCamera`, post-processing on.
+    - For red bumpers in play mode, call `RobotBase.SetAlliance(Red)` and then the private `ApplyAllianceVisuals()`. Also null the turret's private `defaultMap`. Otherwise the turret keeps the blue hub it cached at spawn, and from the red zone `UpdateTarget()` treats the shot as a pass.
+    - To move fuel by hand, set `transform.position`. `Physics.SyncTransforms()` overwrites a bare `rb.position` with the old transform.
   - After subscribing on Steam, remove the hand-installed copy from `LocalLow\CascadeStudios\MoSim\Mods`. Otherwise the game finds the mod twice.
 
 ## Four-bar intake (added 2026-12-20)

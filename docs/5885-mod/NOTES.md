@@ -11,7 +11,7 @@
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
 - [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
 - [x] Windows hopper test build installed locally (2026-12-21, Team5885 1.0.0). See "Local test build" below.
-- [ ] Steam Workshop upload (team). Metadata is set up (2026-12-21); see "Workshop upload" under Decisions
+- [x] Steam Workshop upload (2026-12-21): item 3860723535, https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535. See "Workshop upload" under Decisions
 
 ## Hopper guides and agitation
 
@@ -76,7 +76,8 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
 - Upload: `Tools/Modding/Steam Workshop Uploader` (needs Steam) — **left for the team to do**.
 - **Workshop upload** (metadata added 2026-12-21): `Team5885_WorkshopMetadata.asset` beside the modpack. Title and description are copied from the modpack. The preview is `WiredcatsLogo.png`, the same image as the in-game mod card (Workshop mods show their Workshop preview there). Visibility is Private for the first upload, and the only tag is the automatic `Rebuilt`.
   - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885/`, renamed from `rebuilt_team5885` along with the modpack.
-  - The first upload saves `publishedFileId` into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
+  - The first upload saves `publishedFileId` (now 3860723535) into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
+  - Every upload also sends the asset's visibility. Once the item is public on Steam, set the asset to Public too. Otherwise the next update hides the item again.
   - After subscribing on Steam, remove the hand-installed copy from `LocalLow\CascadeStudios\MoSim\Mods`. Otherwise the game finds the mod twice.
 
 ## Four-bar intake (added 2026-12-20)

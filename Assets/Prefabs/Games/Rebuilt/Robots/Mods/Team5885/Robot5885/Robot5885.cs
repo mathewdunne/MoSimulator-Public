@@ -104,9 +104,6 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private Collider hopperFrontGate;
     [Tooltip("The gate is closed while the intake's code angle is above this (deg).")]
     [SerializeField] private float frontGateCloseAngle = 60f;
-    [Tooltip("Drum-wall segments across the intake mouth. Open only while the intake is pulling fuel in " +
-             "(intaking/agitating), so fuel in the spindexer can't be flung out over the bumper otherwise.")]
-    [SerializeField] private Collider[] intakeMouthWall;
     [Tooltip("Fuel-only lid over the deployed intake, rising toward the hopper. Does the curtain's job: fuel the " +
              "rollers launch straight up slides along it into the hopper. Active only while the intake is down.")]
     [SerializeField] private Collider intakeLid;
@@ -660,9 +657,6 @@ public class Robot5885 : RebuiltTurretRobot
                          _intakeState == IntakeState.Ejecting;
         if (hopperFrontGate != null) hopperFrontGate.enabled = code > frontGateCloseAngle || !mouthOpen;
         if (intakeLid != null) intakeLid.enabled = code <= frontGateCloseAngle;
-        if (intakeMouthWall != null)
-            foreach (var c in intakeMouthWall)
-                if (c != null) c.enabled = !mouthOpen;
         UpdateIntakeFloor();
 
         UpdateCurtain();

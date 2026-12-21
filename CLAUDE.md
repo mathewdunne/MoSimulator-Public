@@ -56,6 +56,8 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
   pins the rolled-up rows to the hopper roller at runtime. Don't hand-edit its `customAnchors` beyond the two
   roller rows. While agitating, `Physics/IntakeFloor` keeps the fuel the net holds from falling out under the
   lifted intake (NOTES.md "Curtain net").
+- `Body/Drive`'s mesh comes from `Model/Drive5885.fbx` (the Drive mesh alone, with the spindexer wall cut), not the main FBX.
+  Re-export it with the recipe in NOTES.md "Spindexer wall cut" and check each submesh's bounds against the old one.
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
   poses `IntakeCoupler` and `IntakeFollower` from it.
 

@@ -17,6 +17,7 @@ using UnityEngine;
 ///    one shoot button does both.
 ///  - Driver binds as RobotContainer: RT shoot/pass, LT intake, LB stow, B outtake. LB is MoSim's ManualShoot
 ///    action and B is RobotSpecial3; the mod can't rebind the game's input map, only read its actions.
+///    The left-stick sprint toggle (drive assist off) is on RB (AutoPass): the map has no left-stick click.
 ///  - Feeding is gated on turret, flywheel, hood and a valid shot distance, like ShootIfReadyCommand.
 ///  - Shoot-while-moving uses a time-of-flight lookahead of the turret position.
 /// Angles called "code" angles below are in the robot code's convention (intake 7..117, hood 45..80).
@@ -190,7 +191,8 @@ public class Robot5885 : RebuiltTurretRobot
 
     [Header("Drive assist (robot code: AssistedDriveCommand, Zones.trenchZones / bumpZones)")]
     [Tooltip("Trench lock: hold the heading along the field and centre the robot in the trench opening. " +
-             "Bump lock: hold a diagonal heading. The robot code's tower and hub zones are not ported.")]
+             "Bump lock: hold a diagonal heading. RB (the robot code's left-stick sprint) turns both off until " +
+             "the drive stick returns to centre. The robot code's tower and hub zones are not ported.")]
     [SerializeField] private bool enableDriveAssist = true;
     [Tooltip("Robot length over bumpers, m (33.5 in). Each zone reaches half of it past the element.")]
     [SerializeField] private float robotLengthOverBumpers = 0.8509f;
@@ -255,6 +257,8 @@ public class Robot5885 : RebuiltTurretRobot
     // 0 = not checked yet, 1 = the DriveController ticks after this script, -1 = it ticks first.
     private int _driveOrder;
     private const float DriveOrderProbeSpeed = 0.001234f;
+    private bool _sprinting;
+    private const float SprintNeutralStick = 0.2f;  // ControllerUtil.movementThreshold
 
     public bool IsShooting { get; private set; }
     public bool IsFeeding { get; private set; }
@@ -299,6 +303,8 @@ public class Robot5885 : RebuiltTurretRobot
     private bool ShootHeld => OuttakeAction;  // RT
     private bool EjectHeld => RobotSpecial3;  // B
     private bool StowHeld => ManualShoot;     // LB
+    // RB. The robot code's sprint toggle is the left-stick click, which the game's input map doesn't expose.
+    private bool SprintHeld => AutoPass;
 
     /// <summary>WPILib scheduling of the RT and B commands; once per physics step.</summary>
     private void UpdateCommands()
@@ -837,17 +843,26 @@ public class Robot5885 : RebuiltTurretRobot
         float wall = fieldHalfWidth - Mathf.Abs(p.z);  // distance from the nearer side wall
         float bumpNear = trenchOpeningWidth + trenchBlockWidth;
 
+        // Shooting and passing scale the robot code's speed limits, assist included (SlowDriveSpeedCommand).
+        float mp = _shootActive ? _driveMp : 1f;
+        // The driver's commanded translation. GetTargetWorldVelocity previews it only before the DriveController
+        // has run this step, so it never sees our own trench override.
+        Vector3 driver = field.InverseTransformDirection(DriveController.GetTargetWorldVelocity());
+        UpdateSprint(driver, mp);
+
+        // The zones keep debouncing while sprinting, so a lock re-engages at once when the sprint ends in a zone.
         bool trench = Debounce(ref _trenchAssistTimer,
             wall <= trenchOpeningWidth && WillReachX(p.x, v.x, trenchDepth, trenchAlignLookahead));
         bool bump = Debounce(ref _bumpAssistTimer,
             wall >= bumpNear && wall <= bumpNear + bumpWidth && WillReachX(p.x, v.x, bumpDepth, bumpAlignLookahead));
         // The zones never overlap, so a priority order matches the robot code's onTrue/onFalse switching.
         // The robot code also blocks the bump lock in the hub drop area; the hub zone isn't ported.
-        _assistMode = trench ? AssistMode.Trench : bump ? AssistMode.Bump : AssistMode.Normal;
+        _assistMode = _sprinting ? AssistMode.Normal
+            : trench ? AssistMode.Trench
+            : bump ? AssistMode.Bump
+            : AssistMode.Normal;
         if (_assistMode == AssistMode.Normal) return;
 
-        // Shooting and passing scale the robot code's speed limits, assist included (SlowDriveSpeedCommand).
-        float mp = _shootActive ? _driveMp : 1f;
         float heading = HeadingFromFieldX(field);
 
         float targetHeading;
@@ -881,8 +896,6 @@ public class Robot5885 : RebuiltTurretRobot
         if (_assistMode != AssistMode.Trench) return;
 
         // Trench centring replaces the driver's speed across the field and keeps their speed along it.
-        // GetTargetWorldVelocity previews the driver's input only before the DriveController has run this step.
-        Vector3 driver = field.InverseTransformDirection(DriveController.GetTargetWorldVelocity());
         if (!DriveTicksAfterRobot()) return;
 
         float centre = (p.z >= 0f ? 1f : -1f) * (fieldHalfWidth - trenchOpeningWidth / 2f);
@@ -913,6 +926,23 @@ public class Robot5885 : RebuiltTurretRobot
                                  "lock only holds the heading.");
         }
         return _driveOrder > 0;
+    }
+
+    /// <summary>
+    /// ControllerUtil.sprintToggle, which turns the assist off: the click starts a sprint and it lasts until the
+    /// drive stick is back within 0.2 of centre. The mod can't read the stick, so "centre" is a commanded speed
+    /// below what 0.2 of stick gives with the current multipliers.
+    /// </summary>
+    private void UpdateSprint(Vector3 driverVelocity, float mp)
+    {
+        if (SprintHeld)
+        {
+            _sprinting = true;
+            return;
+        }
+        float neutralSpeed = Mathf.Pow(SprintNeutralStick, MoveSpeedExponent) *
+                             DriveController.GetMaxVelocity() * mp * MoveSpeedMultiplier;
+        if (new Vector2(driverVelocity.x, driverVelocity.z).magnitude < neutralSpeed) _sprinting = false;
     }
 
     /// <summary>Zones.PredictiveXBaseZone along the field, for the zones centred on both trench bar lines.</summary>

@@ -101,11 +101,14 @@ In driver testing the robot beached in fuel clusters only when driving intake-fi
 - Cause: in the deployed pose (coupler 54°), the `IntakeCoupler/Physics/SideL`/`SideR` boxes slant forward like a ski tip. Their leading edge rises from (y 0.023, z 0.518) to (0.139, 0.678) in the robot frame. Balls that straddle a plate go under that edge and lift the nose. After 2–3 cm of lift, balls slide under the 57 mm bumper gap and the `Physics/Chassis` belly lands on them (robot y 0.065, flat).
   - The plate mesh slants too, but its top-front corner is chamfered (plate-local outline (51,110) → (77,89) → (99,12) mm, y up, z front). The upper strip stuck out about 5 cm past it at ball-top height (0.12–0.14 m).
   - The boxes had no PhysicMaterial (friction 0.6).
-- Fix (gameplay and spawn-select prefabs): both plate boxes use Slick5885. The lower box ends at z 0.120 (was 0.1365): center z −0.00825, size 0.2565. The upper strip ends at z 0.089 (was 0.1365): center z 0.01925, size 0.1395. Only the front ends moved, so the stowed height and trench clearance can't increase.
+- Fix (gameplay and spawn-select prefabs): both plate boxes use Slick5885. Round 1 ended the lower box at z 0.120 (was 0.1365): center z −0.00825, size 0.2565. Round 2 moved it to 0.080, below. The upper strip ends at z 0.089 (was 0.1365): center z 0.01925, size 0.1395. Only the front ends moved, so the stowed height and trench clearance can't increase.
 - Test: a hex-packed single-layer block of fuel 2.4 m wide, 0.6/1.0/1.4 m deep, starting at x −1.0. Robot at (−1.95, z ∈ {−0.3, 0, 0.3}), full stick for 2.5 s, intake deployed with rollers off, and with LT held. "Stuck" = didn't get through (max x < 2.2; the drive assist stops it at ~2.6 near the bump).
   - Before (two batches): 27/35 stuck. Furthest x in 1.4 m piles averaged 0.6–1.1. 33–39 balls held after the LT runs.
   - After (live test and installed prefab): 18/36 stuck. Furthest x in 1.4 m piles was 1.5–1.8. 69 balls held in each batch. 0.6 m piles mostly get through, and 1.4 m piles still beach.
   - Sides and back, stowed: 0/18 stuck before and 0/10 after (some end tilted on one ball after crossing). The plates are stowed in those runs.
+- Round 2 (the driver asked for a bit harder still). The lower box now ends at z 0.080, 4 cm inside the mesh: center z −0.02825, size 0.2165. The upper strip is unchanged.
+  - Same test: 3/18 stuck, 72 balls held. Furthest x in 1.0 m piles was 2.3–2.4, and in 1.4 m piles 2.1. Every 1.4 m run still ended beached near the far side (y ≈ 0.06), so big clusters still catch it.
+  - A Grip material with friction 0.5 instead of 1 also helped: 7/18 stuck. But only 55 balls were held, so it wasn't used.
 - Tried and dropped:
   - Two-noodle bumper colliders and frictionless side bumpers. They fixed side beaching in this dense test, but driver testing shows the sides don't beach, so the bumpers are unchanged.
   - Shortening `Bumper3Grip` to the mouth width. It didn't reduce beaching beyond the plate change and roughly halved pickup.

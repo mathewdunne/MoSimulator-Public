@@ -3035,10 +3035,10 @@ MonoBehaviour:
   resolutionY: 14
   useAuthoredRestShape: 0
   netWidth: 0.66
-  netHeight: 0.54
-  restLengthScale: 1.05
-  subSteps: 4
-  stretchCompliance: 0.2
+  netHeight: 0.52
+  restLengthScale: 1
+  subSteps: 12
+  stretchCompliance: 0.0002
   shearCompliance: 0.0001
   bendCompliance: 0.01
   damping: 0.25

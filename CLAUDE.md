@@ -52,6 +52,10 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - Play-mode tests: deactivate spare fuel. Parking it kinematic in one spot stacks hundreds of overlapping
   colliders and runs physics at ~1/7 real time. Re-queue virtual-pad state every frame, because the
   input state can drop held buttons.
+- The curtain is the stock `MoSimLib.NetSolver` (XPBD cloth). Its fabric length is fixed, so `Robot5885`
+  pins the rolled-up rows to the hopper roller at runtime. Don't hand-edit its `customAnchors` beyond the two
+  roller rows. While agitating, `Physics/IntakeFloor` keeps the fuel the net holds from falling out under the
+  lifted intake (NOTES.md "Curtain net").
 - The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
   poses `IntakeCoupler` and `IntakeFollower` from it.
 

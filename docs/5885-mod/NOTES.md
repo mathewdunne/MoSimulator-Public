@@ -5,7 +5,7 @@
 - [x] Modpack scaffolded via `Tools/Modding/Create Modpack Folder` logic: mod `Team5885`, robot `5885` (id `Robot5885`), turret template
 - [x] `Robot5885.cs` written (compiles)
 - [x] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
-- [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain
+- [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain (now a stock XPBD net, see "Curtain net")
 - [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shooter rework")
 - [x] Long passes: shooter rework reaches the full sim field (~14.5 m), ±1 m spread (2026-12-21, see "Shooter rework" and "Pass hood floor")
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
@@ -56,7 +56,7 @@
     - Fuel's own material has friction 0.1. Against a plain bumper the ball just spins in place under the rollers.
   - Intake rollers: radius 2.4 in, squish 2.2 in, stiffness 500, at **+2400 rpm**. Positive rpm = pull in.
     - Behaviour is bimodal: a ball either pins or gets launched up at ~5.7 m/s. At 1200–1700 rpm some balls pin; at 2400 all get through.
-  - Launched balls are caught by `Physics/IntakeLid` (see "Spindexer and hopper rework"). The curtain is visual only now.
+  - Launched balls are caught by the curtain net and, above it, `Physics/IntakeLid` (see "Spindexer and hopper rework" and "Curtain net").
   - Tried and dropped: a hidden ramp in front of the bumper, a belt-mode lift roller, and reversing the roller direction (reversed kicks balls out at first contact).
 - Fuel collider facts:
   - `Sphere`: GamePiece1, r = 0.075, excludes GamePiece1 (no ball-ball contact on this layer).
@@ -103,6 +103,22 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - `Robot5885.UpdateCurtain()` stretches it every tick between `curtainHopperAnchor` (root-local (0, 0.524, 0.14)) and `curtainIntakeAnchor` (IntakeCoupler-local (0, 0.168, 0.1207), the top of the upper intake roller).
   - Length is ~0.06 m stowed and 0.54 m deployed. It is called at the end of `UpdateFourBar()`.
   - As a collider it hung too low: launched balls stalled under it on the bumper top (1 in 6 got in).
+  - Superseded by "Curtain net" below. The rigid sheet is now hidden in the robot (it's still the curtain in the menu and spawn prefabs).
+
+## Curtain net (2026-12-21)
+The curtain is now a net that fuel pushes out and that holds a pile of fuel over the bumper, the way 4414's robot does it.
+- **Stock component**: `MoSimLib.NetSolver` (+ `NetParentFollower`), the XPBD cloth that 1706's robot uses (`RatchetRockers.prefab`, `NetParent/Net`). It is a particle grid pinned to anchor transforms. It collides with `SphereCollider`s on `collisionLayers` (GamePiece1 = 4096 only) and pushes fuel back with impulses, with the reaction going to the robot's Rigidbody. Unity's own Cloth can't push rigidbodies, so it can't hold fuel.
+- **Prefab**: `CurtainNet` (root child, active, mesh made at runtime, material `CurtainNet5885.mat` = CC's `Net 2.mat`, double-sided, tiling 2 × 1.6). Anchor transforms `CurtainNetAnchors/Hopper_0..11` (root, (x, 0.524, 0.14)) and `Intake/IntakeCoupler/CurtainNetAnchors/Intake_0..11` (coupler, (x, 0.168, 0.1207)), x = −0.33..0.33. The sides are free, as on the real curtain.
+- **Settings**: 12 × 14 grid. `useAuthoredRestShape` off, so the rest grid is `netWidth` 0.66 × `netHeight` 0.54 × `restLengthScale` 1.05, whatever pose the net is built in. Stretch compliance 0.2 (soft, as on 1706), shear 1e-4, bend 0.01, damping 0.25, 4 substeps, collision radius 0.02, particle mass 0.01, smoothing 0.5.
+- **Spring roller** (`Robot5885.SetUpCurtainNet()` / `UpdateCurtainRoller()`): the net's fabric length is fixed, but the curtain runs 0.06–0.54 m. At runtime every row from 1 to 12 gets an extra anchor on the hopper roller. Rows still "on the roller" are pinned there, and they are released (`isReleased`) as the curtain pays out: just enough rows for the curtain's length × `curtainNetSlack` (1.0). Reeling back in waits for `curtainNetReelLag` (1.3) rows of slack, so a row doesn't flicker. NetSolver re-pins when the count of active anchors changes. Stowed, the net is a thin band between the two rollers.
+  - First version switched the net on/off by curtain length instead. That broke during agitation (curtain 0.32–0.41 m): the net went off and everything it held fell out.
+- **`Physics/IntakeFloor`**: a fuel-only, Slick plate from the front bumper's top edge (0, 0.17, 0.43) to the upper intake roller's axis (coupler (0, 0.143, 0.121)), restretched every tick and **on only while agitating**. Lifting the intake to agitate opens a gap under the rollers, and the fuel the net held fell straight out through it (13 of 24 in one run). On the real robot the inward-spinning rollers stop that.
+- **Measured** (play mode, 24 balls rolled in at 3 m/s in waves of 4, 8 preloads):
+  - Holds 26: 12–13 in the hopper + 13–14 under the net (previously ~10 + 0–7).
+  - RT: 23 shot in 14 s, 0 dropped, 1 left on the floor in front after stowing.
+  - Stowing with an over-full hopper drops what the net held (6 in one run), since the hopper has no room left. That matches the real geometry.
+  - Abuse: instant 3.5 m/s shoves both ways plus 1.2 s at 6 rad/s, deployed idle: kept 21/26, net stable.
+- Not done: the menu and spawn prefabs still show the rigid sheet (stowed, it looks nearly the same as the rolled-up net).
 
 ## Shot calibration (2026-12-20, superseded by "Shooter rework" below)
 The robot code's shot tables assume the real hood and ball drag. Copied as-is, every shot overshot the hub by ~1–3 m. The hood tables are kept as in the robot code; the **rpm and time-of-flight tables are re-solved for the sim**.

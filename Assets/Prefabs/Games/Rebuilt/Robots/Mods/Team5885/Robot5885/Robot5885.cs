@@ -80,6 +80,15 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private Vector3 curtainIntakeAnchor = new Vector3(0f, 0.168f, 0.1207f);
     [SerializeField] private float curtainWidth = 0.66f;
     [SerializeField] private float curtainThickness = 0.006f;
+    [Tooltip("Stock XPBD net (MoSimLib.NetSolver) between the two rollers; fuel pushes it out and it holds them. " +
+             "Its anchors only list row 0 (hopper roller) and the last row (intake roller); at runtime every row in " +
+             "between is pinned to the hopper roller while it is 'rolled up' (see UpdateCurtainRoller). " +
+             "When set, the rigid sheet above is hidden.")]
+    [SerializeField] private NetSolver curtainNet;
+    [Tooltip("Fabric paid out / curtain length. Above 1 leaves slack for the net to bulge into.")]
+    [SerializeField] private float curtainNetSlack = 1.0f;
+    [Tooltip("Rows of extra slack allowed before the roller reels one back in (stops a row flickering).")]
+    [SerializeField] private float curtainNetReelLag = 1.3f;
 
     [Header("Spindexer (hub + flaps on their own body, spun about the hub by a velocity joint drive)")]
     [Tooltip("Joint between the robot root and the spindexer rotor; free about the rotor's local Y only.")]
@@ -101,6 +110,14 @@ public class Robot5885 : RebuiltTurretRobot
     [Tooltip("Fuel-only lid over the deployed intake, rising toward the hopper. Does the curtain's job: fuel the " +
              "rollers launch straight up slides along it into the hopper. Active only while the intake is down.")]
     [SerializeField] private Collider intakeLid;
+    [Tooltip("Fuel-only plate from the front bumper's top edge to the intake's upper roller, on only while agitating. " +
+             "The curtain net holds fuel over the bumper, and lifting the intake to agitate opens a gap under the " +
+             "rollers that it all fell out through; on the real robot the inward-spinning rollers stop that.")]
+    [SerializeField] private BoxCollider intakeFloor;
+    [Tooltip("Robot-root local: top front edge of the front bumper.")]
+    [SerializeField] private Vector3 intakeFloorBumperEdge = new Vector3(0f, 0.17f, 0.43f);
+    [Tooltip("IntakeCoupler local: the upper intake roller's axis.")]
+    [SerializeField] private Vector3 intakeFloorRollerAnchor = new Vector3(0f, 0.143f, 0.121f);
 
     [Header("Roller speeds (rpm). Real robot: intake 8V, agitate 6V, outtake -4V, spindexer 11V, kicker 6V")]
     [SerializeField] private float intakeRpm = 2400f;
@@ -182,6 +199,7 @@ public class Robot5885 : RebuiltTurretRobot
 
     private float _couplerRestAngle;
     private float _followerRestAngle;
+    private int _curtainRowsOut;  // net rows paid out from the curtain's hopper roller
 
     private float _hoodTarget;
     private float _flywheelTarget;
@@ -224,6 +242,7 @@ public class Robot5885 : RebuiltTurretRobot
             table.Initialize(this);
 
         SolveFourBar(intakeModelAngle, out _couplerRestAngle, out _followerRestAngle);
+        SetUpCurtainNet();
 
         Scheduler.AddSubsystems(IntakeLogic);
         Scheduler.AddProtectedSystem(UpdateJoints, UpdateDriveSpeed, UpdateFourBar);
@@ -644,11 +663,13 @@ public class Robot5885 : RebuiltTurretRobot
         if (intakeMouthWall != null)
             foreach (var c in intakeMouthWall)
                 if (c != null) c.enabled = !mouthOpen;
+        UpdateIntakeFloor();
 
         UpdateCurtain();
     }
 
-    // The real curtain is fabric on a spring roller; here it is a rigid sheet stretched between its two rollers.
+    // The real curtain is fabric on a spring roller between the hopper and the intake's top roller. Out far
+    // enough, it is the stock net (fuel bulges it); otherwise a rigid sheet stretched between the two rollers.
     private void UpdateCurtain()
     {
         if (curtain == null) return;
@@ -658,9 +679,95 @@ public class Robot5885 : RebuiltTurretRobot
         Vector3 span = intake - hopper;
         float length = span.magnitude;
 
+        if (curtainNet != null)
+        {
+            if (Time.inFixedTimeStep) UpdateCurtainRoller(length);
+            return;
+        }
+
         curtain.localPosition = (hopper + intake) * 0.5f;
         if (length > 0.0001f) curtain.localRotation = Quaternion.LookRotation(span / length, Vector3.up);
         curtain.localScale = new Vector3(curtainWidth, curtainThickness, Mathf.Max(length, 0.001f));
+    }
+
+    private void UpdateIntakeFloor()
+    {
+        if (intakeFloor == null) return;
+        bool on = _intakeState == IntakeState.Agitating;
+        if (intakeFloor.enabled != on) intakeFloor.enabled = on;
+        if (!on) return;
+
+        Vector3 edge = intakeFloorBumperEdge;
+        Vector3 roller = transform.InverseTransformPoint(intakeCoupler.TransformPoint(intakeFloorRollerAnchor));
+        Vector3 span = roller - edge;
+        float length = span.magnitude;
+        var t = intakeFloor.transform;
+        t.localPosition = (edge + roller) * 0.5f;
+        if (length > 0.0001f) t.localRotation = Quaternion.LookRotation(span / length, Vector3.up);
+        Vector3 size = intakeFloor.size;
+        size.z = Mathf.Max(length, 0.001f);
+        intakeFloor.size = size;
+    }
+
+    // The net's fabric length is fixed (NetSolver rest lengths), but the real curtain reels in and out on a spring
+    // roller. Emulated by pinning the rows nearest the hopper to the hopper roller ("on the roller") and releasing
+    // them as the curtain gets longer. SetUpCurtainNet lists resY anchors per column: rows 1..resY-2 (index
+    // x * resY + r - 1), then row 0, then the last row. Row 0 and the last row always stay pinned.
+    private void SetUpCurtainNet()
+    {
+        if (curtainNet == null) return;
+        curtain.gameObject.SetActive(false);
+
+        int resX = curtainNet.resolutionX, resY = curtainNet.resolutionY;
+        var hopperRow = new Transform[resX];
+        var intakeRow = new Transform[resX];
+        foreach (var a in curtainNet.customAnchors)
+        {
+            if (a.gridY == 0) hopperRow[a.gridX] = a.targetTransform;
+            else if (a.gridY == resY - 1) intakeRow[a.gridX] = a.targetTransform;
+        }
+
+        var anchors = new System.Collections.Generic.List<NetSolver.NodeAnchor>(resX * resY);
+        for (int x = 0; x < resX; x++)
+        {
+            for (int r = 1; r < resY - 1; r++)
+                anchors.Add(new NetSolver.NodeAnchor { targetTransform = hopperRow[x], gridX = x, gridY = r });
+            anchors.Add(new NetSolver.NodeAnchor { targetTransform = hopperRow[x], gridX = x, gridY = 0 });
+            anchors.Add(new NetSolver.NodeAnchor { targetTransform = intakeRow[x], gridX = x, gridY = resY - 1 });
+        }
+        curtainNet.customAnchors = anchors;
+        _curtainRowsOut = 1;
+    }
+
+    private void UpdateCurtainRoller(float length)
+    {
+        int resX = curtainNet.resolutionX, resY = curtainNet.resolutionY;
+        int segments = resY - 1;
+        float seg = curtainNet.netHeight * curtainNet.restLengthScale / segments;
+        float wanted = length * curtainNetSlack / seg;
+
+        // Pay out at once (or the net would stretch); reel in only once there's curtainNetReelLag rows of slack.
+        int rowsOut = _curtainRowsOut;
+        if (wanted > rowsOut || wanted < rowsOut - curtainNetReelLag)
+            rowsOut = Mathf.Clamp(Mathf.CeilToInt(wanted), 1, segments);
+        if (rowsOut == _curtainRowsOut) return;
+        _curtainRowsOut = rowsOut;
+
+        // Rows 1..segments - rowsOut are on the roller. NetSolver re-pins/releases them on its next step, since the
+        // number of active anchors changed.
+        var anchors = curtainNet.customAnchors;
+        for (int x = 0; x < resX; x++)
+        {
+            for (int r = 1; r < segments; r++)
+            {
+                int i = x * resY + (r - 1);
+                var a = anchors[i];
+                bool rolled = r <= segments - rowsOut;
+                if (a.isReleased == !rolled) continue;
+                a.isReleased = !rolled;
+                anchors[i] = a;
+            }
+        }
     }
 
     private void UpdateDriveSpeed()

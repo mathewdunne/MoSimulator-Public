@@ -416,8 +416,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.122, y: 0.016, z: 0.335}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.162, y: 0.016, z: 0.335}
+  m_Center: {x: -0.02, y: 0, z: 0}
 --- !u!1 &320383471537718256
 GameObject:
   m_ObjectHideFlags: 0
@@ -5183,7 +5183,7 @@ ConfigurableJoint:
     serializedVersion: 4
     positionSpring: 0
     positionDamper: 1e+30
-    maximumForce: 50
+    maximumForce: 120
     useAcceleration: 0
   m_SlerpDrive:
     serializedVersion: 4
@@ -14079,7 +14079,7 @@ MonoBehaviour:
   curtainNetSlack: 1
   curtainNetReelLag: 1.3
   spindexerJoint: {fileID: 2327755879624431102}
-  spindexerSpinRpm: 60
+  spindexerSpinRpm: 50
   spindexerJointSign: 1
   intakeLidMaxAngle: 60
   intakeLid: {fileID: 2014945726146370979}

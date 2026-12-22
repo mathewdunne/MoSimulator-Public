@@ -149,6 +149,8 @@ New: `PanelDark` (belly pan), `CompliantBlue` (star wheels), `PrintedTan` (hoppe
 - Slot order. `Chassis`: AluminumDark, Steel, Aluminum, MotorBlack, PrintedPlastic, **Polycarb (5)**, PrintedTan, PanelDark, PrintedBlack (8), HoleDark, AluminumBrushed (10).
   `Arm`: MotorBlack, AluminumDark, AluminumBrushed (2), Aluminum, Steel.
   `FeederRoller_Front_L/R`: AluminumDark, Steel, PrintedPlastic, CompliantGreen (3).
+- `PolycarbTintPoseidon.mat` is Pharaoh's tint with the colour 30% darker, (0.406, 0.42, 0.434) alpha 0.64. With Pharaoh's exact values the sloped hopper panels
+  catch the overhead lights and look whiter than Pharaoh's upright walls (`renders/polycarb_vs_pharaoh.png`).
 - `Polycarb` is the near-white alpha 0.35 that looked milky for Pharaoh. Put the tinted material on `Chassis` slot 5 only.
   **`Arm` slot 2 is bare aluminium in the photos, so it must not be tinted.**
 - Sponsor stickers are left off on purpose. The claw wheels are black as in the reference photo, though a later photo shows blue ones.

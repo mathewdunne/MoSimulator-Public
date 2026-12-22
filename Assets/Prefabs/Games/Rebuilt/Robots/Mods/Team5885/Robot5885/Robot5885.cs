@@ -112,8 +112,9 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private Collider intakeLid;
     [Tooltip("Fuel-only support that tilts from the drum lip to the rollers and closes the front when stowed.")]
     [SerializeField] private BoxCollider intakeFloor;
-    [Tooltip("Robot-root local, just inside the cutout so the support lifts fuel off the bumper.")]
-    [SerializeField] private Vector3 intakeFloorHinge = new Vector3(0f, 0.19f, 0.317f);
+    [Tooltip("Robot-root local, over the drum lip. Further in, it pins the ball in the front spindexer pocket " +
+             "and stalls the rotor.")]
+    [SerializeField] private Vector3 intakeFloorHinge = new Vector3(0f, 0.19f, 0.351f);
     [Tooltip("IntakeCoupler local, near the lower roller's outer face.")]
     [SerializeField] private Vector3 intakeFloorRollerAnchor = new Vector3(0f, 0.147f, 0.186f);
 

@@ -17,7 +17,7 @@
 
 This supersedes the gate, floor and corner fill described in the older notes below.
 
-- `Physics/IntakeFloor` replaces the snap-shut `HopperFrontGate`. Its hinge is just inside the drum cutout at (0, 0.19, 0.317). Its outer edge follows the four-bar near the lower roller until the support stands vertical. It opens below 34.4° during pickup and ejection. It stays under the pile through idle, agitation and stow. The curtain, arm targets and roller speeds are unchanged.
+- `Physics/IntakeFloor` replaces the snap-shut `HopperFrontGate`. Its hinge is over the drum lip at (0, 0.19, 0.351) (it was at z 0.317 until 2026-12-22, see "Spindexer jam and throughput"). Its outer edge follows the four-bar near the lower roller until the support stands vertical. It opens below 34.4° during pickup and ejection. It stays under the pile through idle, agitation and stow. The curtain, arm targets and roller speeds are unchanged.
 - `Physics/DrumFill/FrontFoamL` and `FrontFoamR` cover the front modules. The right inner edge must clear a ball carried by a flap. Extending it into the drum locked the rotor in testing. Shorter mouth deflectors and longer fuel-only side walls guide fuel over the bumper.
 - The three `RearRamp` boxes form one inclined surface. Removed `NookFillR` and narrowed the two stationary hopper guides `Physics/TopHood` and `Physics/HoodRoof` at their outer ends to allow fuel into the rear corner. No change under `Turret` or to the kicker or shot tables.
 - `Body/HopperGuides` uses the separate `ModSource/5885/HopperGuides5885.blend` export in all three prefabs. Apply the bevels on copies, rotate mesh data −90° around Blender Z, join with FoamL active and use the Drive FBX recipe. Slot 0 is Foam5885, slot 1 is DuctTape5885. Two sloping sections of tape meet at the bend in the drum wall and cover the gap up to the turret guard. The tested ramp colliders still use the earlier footprint and slope. The deployed and top inspection renders hide the curtain for visibility.
@@ -44,6 +44,34 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
 4. Test LT pickup, release to idle, then hold RT through the 2 s delay. Release RT partway through feeding and check that balls above the bumper tip inward as the intake stows. Resume shooting to drain the drum. Watch for a ball perching high on the shield or escaping when overfilled.
 
 **Installed-build smoke test in the Unity editor.** The first 16-ball run stalled at the feed path. The rotor and kickers reached speed on a retry, but two balls sat by the kickers and only one launched. The cause is unresolved. On fresh starts, the eight preloads all launched, and a repeat of the 16-ball test launched ten, retained six through stow and launched those six on restart with no drops. Check for recurrence in the standalone game before release. The shooter and kicker geometry were left unchanged.
+
+## Spindexer jam and throughput (2026-12-22)
+
+With about 38 or more balls held, the spindexer stopped for 1-5 s at a time while shooting. Two causes:
+
+- **Pinch at the front pocket.** Two parts reached inside the drum wall there: `Physics/IntakeFloor` (hinge z 0.317) and the solid core of `Physics/MouthRoller` (z 0.33). They held the pocket ball 0.139 m from the hub. A ball only fits between two flaps from about 0.14 m out, so it wedged between both flaps and the plate. Fix: hinge z 0.317 -> 0.351, MouthRoller z 0.33 -> 0.346. Moving only the plate made the ball wedge on the roller core instead. Keep anything at the front of the drum outside z ~0.345.
+- **Torque.** With the pinch gone, a packed pile squeezed by the agitating intake could still add up to more than the rotor joint's 20 N m limit. Fix: `Spindexer/Rotor` angular YZ drive max force 20 -> 50.
+
+A/B over the same 16 overfilled runs (first 6 s of shooting), runs with more than 0.3 s of rotor stall: original 13, both parts moved 11 (shorter stalls), torque only 2, both 2 (least total stall).
+
+**Throughput** (stationary at the hub, field fuel rolled into the intake at 3 m/s in waves of 4, LT released, RT held until empty; 4-8 runs per row). "First 6 s" counts launches from the start of feeding. "Stalled" is runs with more than 0.3 s of rotor stall in total.
+
+| Balls held | First 6 s before | First 6 s after | Best 3 s after | Stalled before | Stalled after |
+|---|---|---|---|---|---|
+| 7-8 | 1.2 | 1.3 | 2.1 | 0/4 | 0/4 |
+| 15-16 | 2.5 | 2.5 | 3.5 | 0/4 | 0/4 |
+| 23-24 | 2.8 | 3.0 | 3.9 | 0/4 | 0/4 |
+| 31-32 | 3.0 | 3.2 | 4.1 | 0/4 | 0/4 |
+| 37-38 | 2.1 | 3.2 | 4.2 | 8/8 | 0/5 |
+| 41 | 2.0 | 3.1 | 4.3 | 7/7 | 1/5 (0.31 s) |
+
+- In balls/s. The 7-8 row is low because the hopper is empty before 6 s.
+- The ceiling is 5 balls/s: five pockets at 60 rpm, one ball each. The last few balls come out slowly because they ride on the flap tops before dropping into a pocket.
+- Hub accuracy didn't change (97-98% within 0.45 m at full loads, 94-98% before). Stowing first, or holding LT while shooting, didn't jam either (12 runs).
+- Overfilled, 4-5 balls still roll out of the front per run (6-9 before).
+- Not fixed: in about a third of the full runs one ball stays perched at (0, 0.54, -0.24), between `RearRampInner` and the turret shield. It doesn't block the others.
+- Test trap: the match disables the robot for about 3 s between auto and teleop. That looks like a jam (hood off target, feed stopped). Discard runs that overlap it.
+- Not yet rebuilt or installed as a mod build.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.

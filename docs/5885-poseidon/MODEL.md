@@ -4,7 +4,8 @@ Made 2026-12-22 from the AdvantageScope GLBs in `2025-Poseidon/.advantagescope/u
 
 - Blender source: `ModSource/5885-poseidon/Poseidon_2025.blend` (robot frame: +X forward, +Y left, +Z up, metres)
 - Game model: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/Poseidon/Model/Poseidon.fbx`
-- Renders: `docs/5885-poseidon/renders/`
+- Latest export, with the LEDs and photo details: `ModSource/5885-poseidon/Poseidon.fbx`. Copy it over the game model to swap it in.
+- Renders: `docs/5885-poseidon/renders/` (`led_*` are lit with a test rainbow)
 
 **All coordinates below are the Unity robot frame**: x right, y up, z forward, metres, origin on the floor at robot centre.
 From Blender (X, Y, Z): Unity = (-Y, Z, X). `_L` is the robot's left, so Unity -x.
@@ -19,13 +20,13 @@ Unity import itself has not been tested. The FBX was re-imported into an empty B
 - The CAD axle is at (0, 1.0373, 0.238). The robot code's logged arm root is (0, 1.039, 0.2413). The model uses the CAD axle, 2-3 mm off the code.
 
 ## Objects
-Total: **92,176 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
+Total: **95,551 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
 
 | Object | Parent | Pivot (world, rest) | Motion | Tris |
 |---|---|---|---|---|
-| `Chassis` | - | (0, 0, 0) | static: frame, modules, outer tubes, chain, feeder plates, hopper | 47,346 |
-| `Bumpers` | - | (0, 0, 0) | static, one material slot for alliance colour | 1,366 |
-| `BumperNumbers` | - | (0, 0, 0) | static, stays white | 1,500 |
+| `Chassis` | - | (0, 0, 0) | static: frame, modules, outer tubes, chain, feeder plates, hopper | 47,497 |
+| `Bumpers` | - | (0, 0, 0) | static, one material slot for alliance colour | 1,300 |
+| `BumperNumbers` | - | (0, 0, 0) | static, stays white | 3,004 |
 | `Wheel_FL` / `FR` / `BL` / `BR` | - | (∓0.308, 0.0498, ±0.308) | steer about Y, roll about X, rest pointing forward | 1,020 each |
 | `Carriage` | - | (0, 1.0373, 0.238) | slides +Y by the elevator height | 13,676 |
 | `Arm` | `Carriage` | (0, 1.0373, 0.238), local (0, 0, 0) | hinge about local X, see below | 12,587 |
@@ -43,6 +44,37 @@ Signs (derived from Unity's axis convention, check once in the editor):
 - **Elevator**: `Carriage.localPosition.y = 1.0373 + codeMetres`.
 - **Claw intake** (pulls the piece toward the axle): `ClawRoller_L` +Z, `ClawRoller_R` -Z. Eject is the reverse.
 - **Feeder forward**: `_L` rollers -Y, `_R` rollers +Y.
+
+## LEDs
+All are static, have their origin at (0, 0, 0), and use one material slot, `LED`. U is continuous, so a hue of `U * k + time` scrolls smoothly.
+
+| Object | What it is | U (0 to 1) |
+|---|---|---|
+| `LED_Upright_1` to `_4` | strips on the inside of both uprights, cut in four bands bottom to top (y 0.168 to 0.918) | upward over the whole strip: band 1 is 0 to 0.25, band 4 is 0.75 to 1 |
+| `LED_Trident` | diffuser behind the front panel's cut-outs | upward |
+| `LED_Letters` | diffusers behind POSEIDON on both side plates | P to N on both sides |
+| `LED_Back` | diffuser behind the rear X window | left to right, seen from behind |
+
+V runs across each strip. On `LED_Trident` V goes from robot right (0) to left (1). The photo's panel also changes hue sideways, which needs V in the hue.
+
+## Cable chain
+The chain hangs beside the robot's right upright. The front run is fixed at the top of the upright, the rear run hangs from the carriage,
+and the bend between them travels at half speed. The front run shortens by nesting three pieces inside each other. Only positions change.
+With `h` = elevator height in metres (0 to 0.78):
+
+| Object | Parent | Rest position | Motion |
+|---|---|---|---|
+| `CableChain_Moving` | `Carriage` | local (0, 0, 0) | none of its own, rides the carriage |
+| `CableChain_Bend` | - | (0.2325, 0.4545, 0.1905) | y = 0.4545 + 0.5h |
+| `CableChain_Low_1` | - | (0.2325, 0.5845, 0.231) | y = 0.5845 + max(0, 0.5h - 0.13) |
+| `CableChain_Low_2` | - | (0.2325, 0.7145, 0.231) | y = 0.7145 + max(0, 0.5h - 0.26) |
+| `CableChain_Fixed` | - | (0, 0, 0) | static |
+
+The bottom of the bend goes from y 0.405 to 0.795. Checked every 0.02 m from 0 to 0.78: no gaps, and nothing hangs below the bend.
+
+## RSL
+`RSL` is static at (-0.205, 0.0991, 0.135), on the belly pan at the robot's left. Slots: `RSLLens`, `RSLBase`.
+It is not in the CAD. The place is estimated from two photos.
 
 ## Drive and frame
 - Wheel radius 0.0498 in the model. The robot code uses 0.0494 (1.944 in). Module centres ±0.308 (24.25 in track and wheelbase).
@@ -99,6 +131,8 @@ Held piece centre at each robot-code setpoint:
 | Net | 0.78, 108 | algae | 2.550 | 0.000 |
 
 ### Interference (mesh overlap test)
+- LEDs, RSL and cable chain: the arm, claw and held pieces clear them at every setpoint. The empty arm also clears them from -90 to 120 in 5° steps
+  at elevator 0, 0.1, 0.3, 0.65 and 0.78. The carriage clears them over the full travel. Held pieces were not swept against them.
 - Arm and claw against chassis and bumpers: clear at every setpoint, and for arm -90 to 120 in 3° steps at elevator 0, 0.1 and 0.3.
 - **Held coral with the arm at -90 hits the top cross brace from elevator 0.16 to 0.38.** At -80 or higher it is clear at every height.
   Swing the arm out before or while passing 0.16 on the way to L2 and back.
@@ -109,10 +143,15 @@ Held piece centre at each robot-code setpoint:
 Same names and values as Pharaoh where they exist:
 `Aluminum`, `AluminumDark`, `Steel`, `PrintedPlastic`, `MotorBlack`, `WheelTread`, `RollerBlue`, `Polycarb`, `BumperFabric`, `BumperNumbers`.
 New: `PanelDark` (belly pan), `CompliantBlue` (star wheels), `PrintedTan` (hopper fins), `PrintedBlue` (hopper brackets), `HoleDark` (hole dots).
-- Slot order. `Chassis`: AluminumDark, Steel, Aluminum, MotorBlack, PrintedPlastic, **Polycarb (5)**, PrintedTan, PanelDark, PrintedBlue, HoleDark.
-  `Arm`: MotorBlack, AluminumDark, **Polycarb (2)**, Aluminum, Steel.
-- `Polycarb` is the near-white alpha 0.35 that looked milky for Pharaoh. Put the tinted material on those two slots.
-- Colours come from the CAD and Pharaoh, not from photos. The left and right hopper panels had different CAD materials, and both are treated as polycarb.
+- From the photos: `LED`, `AluminumBrushed` (claw plates, front panel), `CompliantGreen` (front feeder wheels), `PrintedBlack` (hopper brackets, replaces `PrintedBlue`),
+  `CableChain`, `CableChainLine`, `CableRed`, `RSLLens`, `RSLBase`.
+- Slot order. `Chassis`: AluminumDark, Steel, Aluminum, MotorBlack, PrintedPlastic, **Polycarb (5)**, PrintedTan, PanelDark, PrintedBlack (8), HoleDark, AluminumBrushed (10).
+  `Arm`: MotorBlack, AluminumDark, AluminumBrushed (2), Aluminum, Steel.
+  `FeederRoller_Front_L/R`: AluminumDark, Steel, PrintedPlastic, CompliantGreen (3).
+- `Polycarb` is the near-white alpha 0.35 that looked milky for Pharaoh. Put the tinted material on `Chassis` slot 5 only.
+  **`Arm` slot 2 is bare aluminium in the photos, so it must not be tinted.**
+- Sponsor stickers are left off on purpose. The claw wheels are black as in the reference photo, though a later photo shows blue ones.
+- The bumper digits lean about 10 degrees, as they do in the photos.
 
 ## How it was simplified
 - Removed: fasteners, small bearings and spacers, gearbox internals.
@@ -124,8 +163,10 @@ New: `PanelDark` (belly pan), `CompliantBlue` (star wheels), `PrintedTan` (hoppe
 
 ## Export
 ```
-blender -b --factory-startup -P ModSource/5885-poseidon/export_fbx.py
+blender -b --factory-startup -P ModSource/5885-poseidon/export_fbx.py -- <output path>
 ```
+Without a path it writes `ModSource/5885-poseidon/Poseidon.fbx`.
+
 It rotates everything -90° about Blender Z on the loaded copy, then exports with `FBX_SCALE_ALL`, `bake_space_transform=True`, forward -Z, up Y.
 This is the `Drive5885.fbx` recipe. The script also patches a Blender exporter bug for that run: with `bake_space_transform` on,
 objects three levels deep (`Carriage/Arm/ClawRoller`) get a stray 90° rotation. **Don't export from the File menu**, or the claw rollers will be wrong.

@@ -1,8 +1,9 @@
-import bpy
+import bpy,os,sys
 from math import radians
 from mathutils import Matrix
 B="D:/Documents/GitHub/MoSimulator-Public/ModSource/5885-poseidon/Poseidon_2025.blend"
-F="D:/Documents/GitHub/MoSimulator-Public/Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/Poseidon/Model/Poseidon.fbx"
+# Output path: first argument after "--". Without one it writes next to the .blend, not into Assets.
+F=sys.argv[sys.argv.index("--")+1] if "--" in sys.argv else os.path.join(os.path.dirname(B),"Poseidon.fbx")
 bpy.ops.wm.open_mainfile(filepath=B)
 R=Matrix.Rotation(radians(-90),4,'Z'); obs=list(bpy.data.collections['Poseidon'].objects)
 local={o:o.matrix_basis.copy() for o in obs}

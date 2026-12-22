@@ -6,6 +6,23 @@ passes only if the game's own scoring counts it. The match timer was held for mo
 
 Counts are for arm torque limit 50 N m unless a row says otherwise, on the model before the LED panels were added.
 
+## Recheck after the controls were matched to the real robot
+Blue only, on the default gamepad bindings, robot teleported to each start. RT coral, RB feeder latch, LT net, LB reef algae. The older sections
+below used the old buttons, and their processor, lollipop and LB/RB line-up rows no longer apply.
+
+| Test | Result |
+|---|---|
+| RB tapped once on the way, then drive to the station | 8/8 loaded, no coral dropped early. Both stations, one of them with algae held |
+| Feeder on, nose towards the station | no drops in 3 s (before the facing check it threw coral until the pile tipped the robot) |
+| LB on each of the six faces, starts facing the reef, sideways and backwards, 1.4 to 3.4 m from the reef centre | 6/6, right height every time |
+| LT net after those | 6/6 |
+| Coral loaded while holding algae | waits in the feeder, handed off after the net shot |
+| RT with algae held; LB, LT and dpad up with coral held | nothing happens |
+| RT released early, then pressed again | cancels, then scores |
+| L2 / L4 with RT | two L2 and four L4 counted. L1 and L3 not rerun |
+
+Attempts on a face with no algae, or with two, are not counted.
+
 ## Recheck on the final model
 Run after the new model, real LED patterns, cable chain and elevator lock went in. Physics colliders did not change.
 
@@ -73,8 +90,8 @@ release plus an arm torque limit. The arm speed and acceleration limits are unch
 | Coral and algae intake pull | strong | weak, larger reach | the reaction force tipped the robot |
 
 All other setpoints match the robot code. Script changes: the robot backs off before a large arm swing, squares up
-before the last 8 cm, backs out before lifting reef algae, turns clear of the barge before raising for the net, and
-uses the lollipop pickup when facing away from the reef.
+before the last 8 cm, backs out before lifting reef algae, and turns clear of the barge before raising for the
+net.
 
 ## Known problems
 

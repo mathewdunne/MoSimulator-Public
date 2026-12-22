@@ -16,7 +16,7 @@ MonoBehaviour:
   modpackVersion: 1.0.0
   authorName: FRC 5885 Wiredcats
   description: Poseidon, the Wiredcats' 2025 Reefscape robot. Scores coral on all
-    four levels and algae in the net and processor.
+    four levels and algae in the net.
   thumbnail: {fileID: 21300000, guid: f488cdfb03ec9a1499177dc2a52068a5, type: 3}
   robots:
   - {fileID: 11400000, guid: 66f81064ec145c240908610e315906c8, type: 2}

@@ -16,8 +16,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// FRC 5885's 2025 robot, Poseidon. Behaviour follows docs/5885-poseidon/robot-behaviour-spec.md and the control table in
-/// PLAN.md. The stock state machine moves the superstructure from the level buttons, so it is disabled: here the level
-/// buttons only select, and each held button runs one sequence.
+/// PLAN.md: RT scores coral, RB starts the feeder, LT scores algae in the net and LB takes algae off the reef. The stock
+/// state machine moves the superstructure from the level buttons, so it is disabled: here they only select.
 /// </summary>
 public class Poseidon : ReefscapeRobotBase
 {
@@ -65,10 +65,8 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private PoseidonSetpoint afterAlgaeL2;
     [SerializeField] private PoseidonSetpoint algaeL3;
     [SerializeField] private PoseidonSetpoint afterAlgaeL3;
-    [SerializeField] private PoseidonSetpoint lollipop;
     [SerializeField] private PoseidonSetpoint beforeNet;
     [SerializeField] private PoseidonSetpoint net;
-    [SerializeField] private PoseidonSetpoint processor;
     [Tooltip("deg/s, see PitchCoral")]
     [SerializeField] private float coralPitchSpeed = 200f;
     [Tooltip("L1, L2, L3, L4")]
@@ -77,8 +75,8 @@ public class Poseidon : ReefscapeRobotBase
     [Header("Intakes")]
     [SerializeField] private ReefscapeGamePieceIntake coralIntake;
     [SerializeField] private ReefscapeGamePieceIntake algaeIntake;
-    [Tooltip("Seconds the feeder keeps catching coral after the button is released (it latches on the real robot)")]
-    [SerializeField] private float feederRunOn = 1.5f;
+    [Tooltip("The station only drops coral while the back of the robot is within this many degrees of facing it")]
+    [SerializeField] private float stationAngle = 30f;
 
     [Header("Game Piece States")]
     [SerializeField] private GamePieceState coralHopperState;
@@ -99,8 +97,6 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private float squareUpAngle = 1.4f;
 
     [Header("Algae")]
-    [Tooltip("Reef pickup is used within this distance of the reef centre when facing it, lollipop pickup otherwise")]
-    [SerializeField] private float reefAlgaeRange = 2.2f;
     [Tooltip("Robot centre to reef centre: line-up, and as far in as it pushes")]
     [SerializeField] private float reefAlgaeLineUpDistance = 1.782f;
     [SerializeField] private float reefAlgaeContactDistance = 1.3f;
@@ -117,11 +113,9 @@ public class Poseidon : ReefscapeRobotBase
     [Tooltip("Keeps the robot this far inside the ends of its own net")]
     [SerializeField] private float netEndMargin = 0.5f;
     [SerializeField] private float netArmTimeout = 0.7f;
-    [Tooltip("Robot centre to the processor wall")]
-    [SerializeField] private float processorDistance = 0.5f;
     [Tooltip("Impulses in the algae claw target's local axes")]
     [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 5.25f);
-    [SerializeField] private Vector3 processorForce = new Vector3(0f, 0f, 4f);
+    [SerializeField] private Vector3 algaeEjectForce = new Vector3(0f, 0f, 4f);
 
     [Header("Audio")]
     [SerializeField] private AudioSource rollerAudio;
@@ -140,7 +134,7 @@ public class Poseidon : ReefscapeRobotBase
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _coral;
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _algae;
     private BoxCollider _ownNet;
-    private Transform _ownProcessor;
+    private CoralStation[] _stations;
     private float _stationDropDistance;
 
     // Superstructure
@@ -159,11 +153,11 @@ public class Poseidon : ReefscapeRobotBase
     private bool _takeCoral;
     private bool _wantAlgae;
     private bool _ejecting;
+    private bool _feederOn;
     private bool _feeding;
     private bool _retreating;
     private Vector3 _retreatFrom;
     private bool _waitForRelease;
-    private float _lastFeedTime = float.NegativeInfinity;
     private float[] _wheelRoll;
 
     /// <summary>Level chosen with the level buttons, 1-4.</summary>
@@ -190,12 +184,11 @@ public class Poseidon : ReefscapeRobotBase
         _algae.intakes.Add(algaeIntake);
         HasCoralTrigger = coralClawState.stateNum;
 
+        _stations = FindObjectsByType<CoralStation>(FindObjectsSortMode.None);
         _stationDropDistance = CurrentCoralStationMode.DropDistance;
 
         foreach (var scorer in FindObjectsByType<BargeScorer>(FindObjectsSortMode.None))
             if (scorer.Alliance == Alliance) _ownNet = scorer.GetComponent<BoxCollider>();
-        foreach (var scorer in FindObjectsByType<ProcessorScorer>(FindObjectsSortMode.None))
-            if (scorer.Alliance == Alliance) _ownProcessor = scorer.transform;
 
         _goal = idle;
         _wheelRoll = new float[wheels.Length];
@@ -206,17 +199,13 @@ public class Poseidon : ReefscapeRobotBase
     {
         base.Update();
 
-        if (RobotModeToggleAction.triggered && !RightStickModifierAction.IsPressed())
-        {
-            SetRobotMode(CurrentRobotMode == ReefscapeRobotMode.Coral
-                ? ReefscapeRobotMode.Algae
-                : ReefscapeRobotMode.Coral);
-        }
-
         if (L1Action.triggered) SelectedLevel = 1;
         else if (L2Action.triggered) SelectedLevel = 2;
         else if (L3Action.triggered) SelectedLevel = 3;
         else if (L4Action.triggered) SelectedLevel = 4;
+
+        // Latches like the real feeder: one tap runs it until a coral has gone in.
+        if (AutoAlignRightAction.triggered && BaseGameManager.Instance.RobotState == RobotState.Enabled) _feederOn = true;
     }
 
     private void LateUpdate()
@@ -278,19 +267,11 @@ public class Poseidon : ReefscapeRobotBase
         }
 
         bool anyPressed = RobotSpecialAction.IsPressed() || AutoAlignLeftAction.IsPressed() ||
-                          AutoAlignRightAction.IsPressed() || OuttakeAction.IsPressed() || IntakeAction.IsPressed();
+                          OuttakeAction.IsPressed() || IntakeAction.IsPressed();
         _waitForRelease &= anyPressed;
         if (_waitForRelease) return;
 
-        if (_sequence != null && _heldBy != null)
-        {
-            // A shoulder button overrides the closest-branch pick until the coral is placed.
-            bool sideOverride = _heldBy == OuttakeAction && CoralInClaw && !_placed &&
-                                (AutoAlignLeftAction.IsPressed() || AutoAlignRightAction.IsPressed());
-            if (sideOverride) _sequence = null;
-            else if (!_heldBy.IsPressed()) EndSequence();
-        }
-
+        if (_sequence != null && _heldBy != null && !_heldBy.IsPressed()) EndSequence();
         if (_sequence == null) StartSequence();
         if (_sequence != null && !_sequence.MoveNext() && _heldBy == null) _sequence = null; // handoff finished
     }
@@ -303,29 +284,17 @@ public class Poseidon : ReefscapeRobotBase
         {
             Begin(ForceEject(), RobotSpecialAction);
         }
-        else if (CoralInClaw && AutoAlignLeftAction.IsPressed())
-        {
-            Begin(ScoreCoral(true, true), AutoAlignLeftAction);
-        }
-        else if (CoralInClaw && AutoAlignRightAction.IsPressed())
-        {
-            Begin(ScoreCoral(true, false), AutoAlignRightAction);
-        }
         else if (CoralInClaw && OuttakeAction.IsPressed())
         {
-            Begin(ScoreCoral(false, false), OuttakeAction);
+            Begin(ScoreCoral(), OuttakeAction);
         }
-        else if (HasAlgae && OuttakeAction.IsPressed())
+        else if (HasAlgae && IntakeAction.IsPressed())
         {
-            bool useNet = SelectedLevel == 4 || SelectedLevel != 1 && NetIsCloser();
-            Begin(useNet ? ScoreNet() : ScoreProcessor(), OuttakeAction);
+            Begin(ScoreNet(), IntakeAction);
         }
-        else if (CurrentRobotMode == ReefscapeRobotMode.Algae && IntakeAction.IsPressed() && !HasAlgae && !ClawHasCoral())
+        else if (AutoAlignLeftAction.IsPressed() && !HasAlgae && !ClawHasCoral())
         {
-            Vector3 reef = GetReef().transform.position;
-            bool nearReef = FlatDistance(transform.position, reef) <= reefAlgaeRange
-                            && Vector3.Dot(transform.forward, reef - transform.position) > 0f;
-            Begin(nearReef ? ReefAlgae() : Lollipop(), IntakeAction);
+            Begin(ReefAlgae(), AutoAlignLeftAction);
         }
         else if (_coral.currentStateNum == coralFeederState.stateNum && _coral.atTarget && !HasAlgae && !_retreating)
         {
@@ -351,7 +320,7 @@ public class Poseidon : ReefscapeRobotBase
         if (_sequence == null) return;
 
         _sequence = null;
-        if (_goal == handoff || _goal == lollipop || _goal == idle)
+        if (_goal == handoff || _goal == idle)
         {
             _goal = HasAlgae ? idleAlgae : idle;
             return;
@@ -381,28 +350,17 @@ public class Poseidon : ReefscapeRobotBase
         while (!AtSetpoint()) yield return null;
     }
 
-    /// <param name="chosenSide">True: go to the given side of the nearest face and wait for Place.</param>
-    private IEnumerator ScoreCoral(bool chosenSide, bool alignLeft)
+    private IEnumerator ScoreCoral()
     {
         PoseidonCoralLevel level = null;
-        AlignNode face;
-        bool leftNode;
-        if (chosenSide)
-        {
-            face = align.ClosestFace(GetReef());
-            leftNode = PoseidonAutoAlign.IsLeftNode(face, alignLeft, PerspectiveAutoAlign, GetActiveCamera().Value);
-        }
-        else
-        {
-            face = align.ClosestBranch(GetReef(), SelectedLevel, out leftNode);
-        }
+        AlignNode face = align.ClosestBranch(GetReef(), SelectedLevel, out bool leftNode);
 
         // The branch stays locked, but the driver can still change the level until the coral is placed.
         var reef = GetReef();
         float distance = 0f;
         bool square = false;
         while (level != coralLevels[SelectedLevel - 1] || _goal != level.score || !AtSetpoint() ||
-               _coralPitch != level.coralPitch || !align.AtTarget || chosenSide && !OuttakeAction.IsPressed())
+               _coralPitch != level.coralPitch || !align.AtTarget)
         {
             bool changed = level != coralLevels[SelectedLevel - 1];
             level = coralLevels[SelectedLevel - 1];
@@ -468,14 +426,6 @@ public class Poseidon : ReefscapeRobotBase
         align.Stop();
     }
 
-    private IEnumerator Lollipop()
-    {
-        _goal = lollipop;
-        _wantAlgae = true;
-        while (!HasAlgae) yield return null;
-        _wantAlgae = false;
-    }
-
     private IEnumerator ScoreNet()
     {
         // The back of the robot faces the net and the arm throws over it.
@@ -498,21 +448,12 @@ public class Poseidon : ReefscapeRobotBase
         align.Stop();
     }
 
-    private IEnumerator ScoreProcessor()
-    {
-        _goal = processor;
-        align.SetTarget(ProcessorPosition(), -_ownProcessor.forward, true);
-        while (!AtSetpoint() || !align.AtTarget) yield return null;
-        ReleaseAlgae(processorForce);
-        align.Stop();
-    }
-
     private IEnumerator ForceEject()
     {
         var level = coralLevels[0];
         _goal = level.score;
         while (!AtSetpoint()) yield return null;
-        if (HasAlgae) ReleaseAlgae(processorForce);
+        if (HasAlgae) ReleaseAlgae(algaeEjectForce);
         else if (CoralInClaw) ReleaseCoral(level);
     }
 
@@ -545,14 +486,16 @@ public class Poseidon : ReefscapeRobotBase
         return OwnSide() * netDistance + Vector3.forward * z;
     }
 
-    private Vector3 ProcessorPosition()
+    private bool BackedUpToStation()
     {
-        return _ownProcessor.position + _ownProcessor.forward * processorDistance;
-    }
+        CoralStation closest = null;
+        foreach (var station in _stations)
+        {
+            if (closest == null || FlatDistance(transform.position, station.transform.position) <
+                FlatDistance(transform.position, closest.transform.position)) closest = station;
+        }
 
-    private bool NetIsCloser()
-    {
-        return FlatDistance(transform.position, NetPosition()) < FlatDistance(transform.position, ProcessorPosition());
+        return closest != null && Vector3.Angle(transform.forward, -closest.transform.forward) < stationAngle;
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b)
@@ -678,7 +621,6 @@ public class Poseidon : ReefscapeRobotBase
     private void UpdateGamePieces(bool robotEnabled)
     {
         bool hasCoral = _coral.HasPiece();
-        bool coralMode = CurrentRobotMode == ReefscapeRobotMode.Coral;
 
         // Hopper to feeder happens by itself; the claw only takes the coral during the handoff.
         if (!hasCoral) _coral.SetTargetState(coralHopperState);
@@ -686,13 +628,14 @@ public class Poseidon : ReefscapeRobotBase
         else _coral.SetTargetState(coralFeederState);
         _algae.SetTargetState(algaeClawState);
 
-        if (robotEnabled && coralMode && IntakeAction.IsPressed()) _lastFeedTime = Time.time;
-        _feeding = robotEnabled && !hasCoral && Time.time - _lastFeedTime < feederRunOn;
+        if (hasCoral && !ClawHasCoral()) _feederOn = false;
+        _feeding = robotEnabled && _feederOn && !hasCoral;
         _coral.RequestIntake(coralIntake, _feeding);
         _algae.RequestIntake(algaeIntake, robotEnabled && _wantAlgae && !HasAlgae);
 
-        // The station drops for any held Intake button, so keep it out of range when we can't take a coral.
-        CurrentCoralStationMode.DropDistance = coralMode && !hasCoral ? _stationDropDistance : 0f;
+        // The station's own Intake button check is off (RequireIntaking), so its range decides when it drops. The feeder
+        // stays on while driving around, so like a human player it waits for the hopper.
+        CurrentCoralStationMode.DropDistance = _feeding && BackedUpToStation() ? _stationDropDistance : 0f;
     }
 
     private void SpinRollers()
@@ -720,10 +663,8 @@ public class Poseidon : ReefscapeRobotBase
 
     private void UpdateStatus(bool robotEnabled)
     {
-        if (_wantAlgae && !align.Active || _feeding) Status = RobotStatus.Intaking;
-        else if (align.Active && !_placed) Status = CurrentRobotMode == ReefscapeRobotMode.Algae && !HasAlgae && !ClawHasCoral()
-            ? RobotStatus.AlgaeLineUp
-            : RobotStatus.LiningUp;
+        if (align.Active && !_placed) Status = _heldBy == AutoAlignLeftAction ? RobotStatus.AlgaeLineUp : RobotStatus.LiningUp;
+        else if (_feeding) Status = RobotStatus.Intaking;
         else if (_retreating || _placed) Status = RobotStatus.Resetting;
         else if (ClawHasCoral() || HasAlgae) Status = RobotStatus.Holding;
         else Status = RobotStatus.Idle;

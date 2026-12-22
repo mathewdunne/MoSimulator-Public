@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// Drives to whatever field pose Poseidon asks for. ReefscapeAutoAlign can only target a branch while a shoulder button
-/// is held; the real robot also aligns to reef faces, the net and the processor.
+/// is held; the real robot also aligns to reef faces and the net.
 /// </summary>
 public class PoseidonAutoAlign : AutoAlign
 {
@@ -114,14 +114,6 @@ public class PoseidonAutoAlign : AutoAlign
         }
 
         return closest;
-    }
-
-    /// <summary>Which node a left/right button means. Same rule as ReefscapeAutoAlign, including perspective mode.</summary>
-    public static bool IsLeftNode(AlignNode face, bool alignLeft, bool perspective, GameObject camera)
-    {
-        if (!perspective || camera == null) return alignLeft;
-        bool farSide = Vector3.Dot(camera.transform.forward, face.transform.forward) > 0f;
-        return alignLeft != farSide;
     }
 
     private Vector3 Pipe(AlignNode face, bool leftNode)

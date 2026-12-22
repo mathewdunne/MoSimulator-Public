@@ -121,8 +121,9 @@ hopper (1) → feeder (2) → claw (3). Algae has one state.
 - `smoothHandoff` is on for hopper and feeder, off for the final states. State names must be lowercase copies of the field names.
 - `Coral.prefab` is 0.302 m long along its **local Z**, 1.5 kg. Algae is also 1.5 kg.
 - One coral node means one tracked coral. A second one that falls in is loose. The script stops the station (`DropDistance` 0) once a coral is
-  held or in Algae mode. It drops every 1 s, so capture has to be faster than that.
-- Station mode (9496): type Station, distance 1.45, strength 10, no variance, Vertical, requires Intake held.
+  held, while the feeder is off, or while the robot's back is over 30 deg (`stationAngle`) from facing the station. It drops every 1 s, so capture has to be faster than that.
+- Station mode (9496): type Station, distance 1.45, strength 10, no variance, Vertical. `RequireIntaking` is off on Poseidon,
+  because that check reads the Intake action (LT) and our feeder is a latch on RB. `Poseidon.cs` gates the drop through `DropDistance` instead.
   `TargetTransform` can point at the hopper to aim the drop.
 
 **Claw targets**, in `Arm` local space (at rest the claw is towards -Y):
@@ -150,13 +151,13 @@ L1 counts any coral inside the trough trigger.
 ## Behaviour to expect
 - One sequence runs per held button and stays current until release. Release always cancels.
 - After a sequence the pose holds until the robot is 0.5 m from where it was **at release**, then goes to Idle (or IdleAlgae with algae).
-  Handoff and lollipop skip the wait. Stow (dpad down) skips it, and blocks held buttons until they are let go.
+  Handoff skips the wait. Stow (dpad down) skips it, and blocks held buttons until they are let go.
 - Interlocks replace the robot's state graph (MODEL.md "Interference"). They always apply, whether or not a piece is held:
   - Arm below -60 deg (`hopperClearAngle`): it only swings with the carriage at idle height or above. So Handoff leaves through Idle, and Idle to L3 passes the
     L1 pose at 0.1 m without stopping there. This also clears the front cradle.
   - Carriage above 0.15 m (`braceHeight`): the arm stays at or above -78 deg (`braceClearAngle`), going up and coming down. This clears the top cross brace.
   - Held algae is never sent to Idle (-90), only to IdleAlgae. Every other algae pose is -55 or higher.
-- Disabling the match cancels the sequence and holds the pose. A reset respawns the robot, so all state starts fresh (level 4, Coral mode, coral in claw).
+- Disabling the match cancels the sequence and holds the pose. A reset respawns the robot, so all state starts fresh (level 4, feeder off, coral in claw).
 - The disabled stock state machine also handled intake mode, `FacingReef`, climb and `CurrentSetpoint`. None are needed. **`CurrentSetpoint` stays at Stow**,
   so the stock `LedStripController` would not show Poseidon's state properly. Don't add it.
 - Auto-align overrides the sticks completely, as in the stock component.
@@ -166,10 +167,10 @@ L1 counts any coral inside the trough trigger.
 |---|---|
 | L2-L4 lateral 0.164 m, not 0.1524 | Measured pipe spacing on the sim reef |
 | Net z kept within 0.5 m of the ends of our own net | The sim only scores our half |
-| Processor aligns to 0.5 m from the wall and ejects | Lead's ruling. The real robot only held heading |
 | Reef algae with nothing caught goes to Idle, not IdleAlgae | Leaves the claw free for a handoff |
 | Force eject waits for the L1 pose before releasing | At -90 the piece would be fired into the hopper |
-| Feeder keeps catching for 1.5 s after release | The real feeder latches |
+| Station waits for the hopper to face it | With a latched feeder the sim station throws coral every second at a robot facing any way |
+| No processor, no lollipop, closest branch on either side | There is no operator panel. LT is always the net, LB always the reef |
 | Net cancelled early goes straight to idle | The real one flicks to 108 deg first, a side effect of the graph search |
 
 ## Menu, spawn and release
@@ -187,14 +188,15 @@ Differences from the Rebuilt recipe in `CLAUDE.md`:
    whose first spawn has finished, and it resets the match.
 3. Controls are `InputAction` properties on **`ReefscapeRobotBase`**, not `MoSimInput`. Reflect the property on that type (private setter) and assign an enabled
    `InputAction` bound to `pad.<control>.path`. Do it a moment after spawning: `DelayedStart` looks the actions up again.
-   - Place = `OuttakeAction`, RT. LT intake, LB/RB align, A/B/X/Y = L1/L2/L3/L4, dpad up mode, down stow, right eject.
+   - Place = `OuttakeAction`, RT. RB (`AutoAlignRightAction`) feeder, LT (`IntakeAction`) net, LB (`AutoAlignLeftAction`) reef algae, A/B/X/Y = L1/L2/L3/L4, dpad down stow, right eject.
+   - The game's first spawn can come from an installed build of the pack, not the project prefab. Always do step 2, or prefab changes are missing.
    - `triggered` lasts one frame. Queue a release between presses, and re-queue held state every frame.
    - Remove old test pads first.
 4. Check `BaseGameManager.Instance.RobotState` is `Enabled`. Nothing moves otherwise.
 5. Read `SelectedLevel`, `Status` and `AtSetpoint()` from the robot, and `currentStateNum` / `atTarget` from the "Coral" and "Algae" nodes.
    `Reef.Scored()` gives `[pipe][L4, L3, L2]`.
 
-Suggested order: elevator and arm settle at every setpoint, handoff, station load, align error at each level, L1-L4 release, algae low and high, net, processor, then
+Suggested order: elevator and arm settle at every setpoint, handoff, station load, align error at each level, L1-L4 release, algae low and high, net, then
 cancel, stow and disable part way through each.
 
 Field, Unity coordinates (blue is +X, red mirrors through the origin):

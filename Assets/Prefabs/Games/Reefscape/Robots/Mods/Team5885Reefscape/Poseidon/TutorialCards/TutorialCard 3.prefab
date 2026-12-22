@@ -21,7 +21,7 @@ PrefabInstance:
     - target: {fileID: 6000603204863370303, guid: 4f6390b7332e92b43aee0cf7f4734f72,
         type: 3}
       propertyPath: m_text
-      value: 'Dpad up (;): algae mode. Hold LT to grab, then RT for net or processor.'
+      value: Hold LB (Q) to take algae off the reef, then LT (Shift) for the net.
       objectReference: {fileID: 0}
     - target: {fileID: 6718568964111546190, guid: 4f6390b7332e92b43aee0cf7f4734f72,
         type: 3}

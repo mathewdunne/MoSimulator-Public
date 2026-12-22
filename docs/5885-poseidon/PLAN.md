@@ -27,14 +27,14 @@ The real robot had a second driver on a touch panel choosing the branch and leve
 | Action | Behaviour |
 |---|---|
 | L1/L2/L3/L4 (A/B/X/Y) | **Select** the target level. It latches like the operator panel and moves nothing. Default L4. Nothing on the robot shows it (the LEDs follow the real robot) |
-| Place, hold (RT), coral in claw | Auto-score at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
-| AutoAlignLeft / Right, hold (LB/RB) | Same alignment and raise on that side of the nearest face, but wait for Place to score. Overrides the closest-branch pick |
-| Intake, hold (LT), Coral mode | Run the feeder. The station drops coral into the hopper, handoff to the claw is automatic |
-| Intake, hold (LT), Algae mode | Near the reef: auto reef-algae pickup at the nearest face (L2/L3 height chosen by face), lift, back out. Elsewhere: lollipop pickup |
-| Place, hold (RT), algae in claw | L4 selected = net. L1 selected = processor. Otherwise whichever is nearer |
-| RobotModeToggle (dpad up) | Coral / Algae mode |
+| Place, hold (RT) | Auto-score coral at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
+| AutoAlignRight, tap (RB) | Start the feeder. It latches until a coral has gone in. The station drops once the robot's back faces it; handoff to the claw is automatic |
+| Intake, hold (LT) | Score algae in the net: align, raise, throw |
+| AutoAlignLeft, hold (LB) | Reef algae at the nearest face, from any distance (L2/L3 height chosen by face): line up, drive in, back out, lift |
 | Stow (dpad down) | Cancel to idle |
 | RobotSpecial (dpad right) | Force eject the claw (the real robot's B) |
+RT, RB, LT and LB match the real driver controller. The operator switches are left out: LT is always the net (no processor) and LB always the
+reef (no lollipop), so there is no Coral / Algae mode. The operator's left / right choice is replaced by the closest-branch pick.
 After scoring, the superstructure stays up until the robot is 0.5 m clear, as `ResetSuperStructureCommand` does.
 Why not the dpad for heights: MoSim already uses it for stow/climb, mode and special, and players can rebind L1-L4.
 Any driver stick input during alignment should not fight the auto-align (match what stock auto-align does).

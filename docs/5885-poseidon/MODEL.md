@@ -51,12 +51,12 @@ All four objects are static, have their origin at (0, 0, 0), and use one emissiv
 
 | Object | What it is | UV |
 |---|---|---|
-| `LED_Trident` | diffuser behind the front panel's cut-outs | U once round the perimeter, clockwise seen from the front, 0 at the bottom corner on the robot's right |
-| `LED_Back` | diffuser behind the rear X window | U once round the perimeter, clockwise seen from behind, 0 at the bottom corner on the robot's left |
+| `LED_Trident` | diffuser behind the front panel's cut-outs | U once round the perimeter, clockwise seen from the front, 0 at the bottom corner on the robot's right. V inward from the edge |
+| `LED_Back` | diffuser behind the rear X window | U once round the perimeter, clockwise seen from behind, 0 at the bottom corner on the robot's left. V inward from the edge |
 | `LED_Letters_L` / `_R` | diffuser behind POSEIDON on the robot's left / right side plate | U from P to N on each |
 
-The real strips run round the edge of the trident and back X, so those two meshes are fans from the centre and a pattern along U spins like a loading circle.
-Their texture must wrap (`Repeat`). Wiring: hue = `U * k + time` gives a scrolling rainbow. The `led_*` renders predate the perimeter UVs.
+The real strips run round the edge of the trident and back X, so only the border lights up and the glow fades toward the middle. A pattern along U spins like a loading circle. V is the distance in from the edge of the
+visible window (1 = 0.1 m), and `PoseidonLEDs.GlowFade` sets how far the glow reaches. Their texture must wrap in U (`Repeat`) and clamp in V. Wiring: hue = `U * k + time` gives a scrolling rainbow. The `led_*` renders predate the perimeter UVs.
 The LEDs do not show the scoring level.
 
 ## Cable chain

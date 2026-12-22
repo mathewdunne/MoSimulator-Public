@@ -4,8 +4,9 @@ using UnityEngine;
 
 /// <summary>
 /// The LED patterns of LEDSubsystem in the robot code. The robot has two strips: "Poseidon" (the letters on both side
-/// plates) and "square" (the perimeter of the trident and of the back X). Each is a one-pixel-high texture along the
-/// panels' U axis. On the square panels U runs once around the edge, clockwise, so patterns spin.
+/// plates) and "square" (the perimeter of the trident and of the back X). Each is a texture along the panels' U axis.
+/// On the square panels U runs once around the edge, clockwise, so patterns spin, and V is the distance in from the
+/// edge (1 = 0.1 m), so only the border lights up and its glow fades toward the middle.
 /// </summary>
 [RequireComponent(typeof(Poseidon))]
 public class PoseidonLEDs : MonoBehaviour
@@ -18,6 +19,8 @@ public class PoseidonLEDs : MonoBehaviour
 
     private const int PoseidonLength = 33;
     private const int SquareLength = 46;
+    private const int GlowRows = 32;
+    private const float GlowFade = 0.02f; // metres for the glow to fall to 37 %
     private const float ScrollSpeed = 0.25f; // strips per second
     private const float AutoLength = 15f;
     private const float FlashDistance = 1.5f;
@@ -48,8 +51,8 @@ public class PoseidonLEDs : MonoBehaviour
     private void Awake()
     {
         _robot = GetComponent<Poseidon>();
-        _poseidon = MakeStrip(PoseidonLength, TextureWrapMode.Clamp, poseidonPanels);
-        _square = MakeStrip(SquareLength, TextureWrapMode.Repeat, squarePanels);
+        _poseidon = MakeStrip(PoseidonLength, 1, TextureWrapMode.Clamp, poseidonPanels);
+        _square = MakeStrip(SquareLength, GlowRows, TextureWrapMode.Repeat, squarePanels);
     }
 
     private void OnDestroy()
@@ -73,7 +76,11 @@ public class PoseidonLEDs : MonoBehaviour
         for (int i = 0; i < PoseidonLength; i++)
             _poseidon.SetPixel(i, 0, auto ? AutoCountdown(i) : Pattern(robotEnabled, i, PoseidonLength));
         for (int i = 0; i < SquareLength; i++)
-            _square.SetPixel(i, 0, auto ? AutoSquare() : Pattern(robotEnabled, i, SquareLength));
+        {
+            Color color = auto ? AutoSquare() : Pattern(robotEnabled, i, SquareLength);
+            for (int row = 0; row < GlowRows; row++)
+                _square.SetPixel(i, row, color * Mathf.Exp(-0.1f * row / GlowRows / GlowFade));
+        }
         _poseidon.Apply(false);
         _square.Apply(false);
     }
@@ -114,12 +121,13 @@ public class PoseidonLEDs : MonoBehaviour
         return Vector2.Distance(position, StationPosition) < FlashDistance;
     }
 
-    private Texture2D MakeStrip(int length, TextureWrapMode wrap, Renderer[] panels)
+    private Texture2D MakeStrip(int length, int rows, TextureWrapMode wrap, Renderer[] panels)
     {
-        var strip = new Texture2D(length, 1, TextureFormat.RGBA32, false)
+        var strip = new Texture2D(length, rows, TextureFormat.RGBA32, false)
         {
             filterMode = FilterMode.Bilinear,
-            wrapMode = wrap
+            wrapModeU = wrap,
+            wrapModeV = TextureWrapMode.Clamp
         };
 
         var block = new MaterialPropertyBlock();

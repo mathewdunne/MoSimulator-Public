@@ -85,7 +85,7 @@ Hard hits (over 1 m/s change in one physics step) per ball per second, 60 -> 50 
 
 Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets stuck on the ledge by `FrontFoamR` at (0.187, 0.28, 0.337)), rounder flap tops (locks the rotor), flap friction and drag in the drum (little effect), dragging balls round with the rotor (strands balls).
 
-- Not yet rebuilt or installed as a mod build.
+- Built and installed locally on 2026-12-22. Not yet driven or uploaded to the Workshop.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.

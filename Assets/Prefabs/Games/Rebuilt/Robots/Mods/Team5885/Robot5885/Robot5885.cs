@@ -100,7 +100,7 @@ public class Robot5885 : RebuiltTurretRobot
     [SerializeField] private ConfigurableJoint spindexerJoint;
     [Tooltip("Rotor speed while feeding, rpm. Positive = clockwise seen from above, which carries fuel " +
              "front -> right -> back to the kicker opening.")]
-    [SerializeField] private float spindexerSpinRpm = 50f;
+    [SerializeField] private float spindexerSpinRpm = 60f;
     [Tooltip("+1 / -1: maps a positive spin onto the joint's target angular velocity.")]
     [SerializeField] private float spindexerJointSign = 1f;
 

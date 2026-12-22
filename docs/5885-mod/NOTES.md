@@ -77,15 +77,26 @@ A/B over the same 16 overfilled runs (first 6 s of shooting), runs with more tha
 
 The driver saw balls ping-pong off the flaps. Logging every sudden velocity change of each ball in the hopper showed the flaps' rounded top edges were the largest direct striker; in fuller loads most hits are ball on ball. Changes:
 
-- `spindexerSpinRpm` 60 -> 50. The ceiling is now 4.2 balls/s.
+- `spindexerSpinRpm` 60 -> 50 (ceiling 4.2 balls/s). **Set back to 60 the same day at the user's request**, see the retest below.
 - `Spindexer/Rotor` angular YZ drive max force 50 -> 120. Stowing on a full hopper and then shooting stalled the rotor at 60 rpm too (3 of 8 runs over 0.3 s, worst 1.0 s), and longer at 50 rpm (up to 4.6 s). At 50 rpm and 120: 0 of 48 stow runs (all ramp lengths).
-- `Physics/DrumFill/RearRampInner` extended 4 cm towards the turret (size x 0.162, center x -0.02). At 50 rpm the perched ball stayed in 29 of 56 full runs (2 of 19 at 60, where harder hits shook it loose). With the longer ramp: 0 of 30. 2 cm still left one, and 7 cm stranded one elsewhere. The hood clears it over its whole 45-80 deg range at every turret yaw.
+- `Physics/DrumFill/RearRampInner` extended 4 cm towards the turret (size x 0.162, center x -0.02). At 50 rpm the perched ball stayed in 29 of 56 full runs (2 of 19 at 60, where harder hits shook it loose). With the longer ramp: 0 of 30. 2 cm still left one. The hood clears it over its whole 45-80 deg range at every turret yaw.
 
 Hard hits (over 1 m/s change in one physics step) per ball per second, 60 -> 50 rpm: 8 balls 1.9 -> 1.2, 16 balls 2.1 -> 1.6, 24 balls 2.0 -> 1.7, 38+ balls unchanged (the packed pile jostles itself). First-6 s fire rate: about the same up to 24 balls, 3.1-3.4 -> 2.8-2.9 balls/s when full. Hub accuracy 95-100% in normal shooting. After stowing it was 92% over 16 runs against 97% over 8 with the short ramp.
 
 Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets stuck on the ledge by `FrontFoamR` at (0.187, 0.28, 0.337)), rounder flap tops (locks the rotor), flap friction and drag in the drum (little effect), dragging balls round with the rotor (strands balls).
 
-- Built and installed locally on 2026-12-22. Not yet driven or uploaded to the Workshop.
+**Retest at 60 rpm with the 120 N m limit and the longer ramp** (same loads for both speeds at 38 and 46 sent, 6 runs each):
+
+| Sent | First 6 s, 60 / 50 rpm (balls/s) | Hard hits, 60 / 50 rpm |
+|---|---|---|
+| 38 | 3.2 / 3.0 | 3.1 / 2.2 |
+| 46 | 3.1 / 3.1 | 2.8 / 2.6 |
+
+- So the full-hopper fire rate loss at 50 rpm reported above did not hold up. Run-to-run scatter is about that size.
+- At 60 rpm: no stall over 0.3 s in 24 normal runs, 1 in 16 after stowing (0.40 s). Hard hits at 8, 16 and 24 balls: 1.9, 2.5, 2.6. Hub accuracy 91-98%, 92% after stowing.
+- The turret-side perch did not come back at either speed. A different, rare one showed up at (-0.053, 0.607, 0.046): 1 of 28 full runs at 60 rpm, 1 of 12 at 50. Not fixed.
+
+- The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). The 60 rpm version is not yet built or installed. Neither is on the Workshop.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.

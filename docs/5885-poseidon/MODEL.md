@@ -4,12 +4,12 @@ Made 2026-12-22 from the AdvantageScope GLBs in `2025-Poseidon/.advantagescope/u
 
 - Blender source: `ModSource/5885-poseidon/Poseidon_2025.blend` (robot frame: +X forward, +Y left, +Z up, metres)
 - Game model: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/Poseidon/Model/Poseidon.fbx`
-- Latest export, with the LEDs and photo details: `ModSource/5885-poseidon/Poseidon.fbx`. Copy it over the game model to swap it in.
+- The export script's default output is `ModSource/5885-poseidon/Poseidon.fbx`. Copy it over the game model (keep the `.meta`), then check material slots and rebuild the menu and spawn prefabs.
 - Renders: `docs/5885-poseidon/renders/` (`led_*` are lit with a test rainbow)
 
 **All coordinates below are the Unity robot frame**: x right, y up, z forward, metres, origin on the floor at robot centre.
 From Blender (X, Y, Z): Unity = (-Y, Z, X). `_L` is the robot's left, so Unity -x.
-Unity import itself has not been tested. The FBX was re-imported into an empty Blender and its raw transforms were read.
+Names, pivots and material slots were checked in Unity after import.
 
 ## Source assembly
 - `model.glb` = chassis, fixed elevator tubes, feeder, hopper and bumpers.

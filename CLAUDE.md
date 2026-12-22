@@ -3,6 +3,11 @@
 This checkout of the MoSimulator public repo is being used to build a **robot mod for FRC team 5885's
 2026 "Rebuilt" robot**. Work happens on branch `mod/5885`.
 
+There is also a mod of 5885's **2025 Reefscape robot, Poseidon**, on branch `mod/5885-poseidon`. It is a separate modpack
+because a pack belongs to one game: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/`. Its docs are in
+`docs/5885-poseidon/` (start with `PLAN.md`; `FRAMEWORK.md` has the play-test recipe, `TESTING.md` the known problems) and its
+model source in `ModSource/5885-poseidon/`. Everything below is about the 2026 robot unless it says otherwise.
+
 ## Where things are
 | What | Path |
 |---|---|

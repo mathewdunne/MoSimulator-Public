@@ -4,7 +4,20 @@ Run in `Assets/Scenes/Reefscape/Reefscape.unity` with a virtual gamepad on the r
 The robot was teleported to each start pose, then driven with sticks and buttons. A place, net or processor shot
 passes only if the game's own scoring counts it. The match timer was held for most tests.
 
-Counts are for the current prefab (arm torque limit 50 N m) unless a row says otherwise.
+Counts are for arm torque limit 50 N m unless a row says otherwise, on the model before the LED panels were added.
+
+## Recheck on the final model
+Run after the new model, real LED patterns, cable chain and elevator lock went in. Physics colliders did not change.
+
+| Test | Blue | Red |
+|---|---|---|
+| L1 / L2 / L3 / L4, algae removed | 3/3, 4/4, 4/4, 4/4 | - , 1/1, 1/1, 1/1 |
+| Station load, up to 0.2 m off centre | 5/5 | 1/1 |
+| Reef algae low / high, net, processor | 2/2, 1/1, 2/2, 1/1 | not run |
+| Disabled mid-score, then enabled | not run | 1/1 |
+
+Largest lift 0.1 mm, pitch 0.04 deg. The elevator now holds still while disabled (0 mm, before up to 295 mm, which took it below its bottom stop).
+LED patterns seen in play mode: disabled, auto countdown, idle, holding, line-up, placing. Not looked at: intake blink, algae line-up cyan, station green flash.
 
 ## Results
 
@@ -70,7 +83,7 @@ uses the lollipop pickup when facing away from the reef.
    works on high-algae faces.
 2. **Far off centre at the station.** Four of 12 Blue loads at 0.55 m failed: one got no coral, and three tipped the
    robot 10 to 13.5 deg (coral still loaded). In the attempt that was traced, it had driven onto a loose coral.
-3. **The elevator sags while disabled**, by 18 to 295 mm in 3 s.
+3. Fixed: the elevator sagged while disabled.
 4. **Two of 13 Blue net shots missed.** Same start poses scored on Red. Cause not found.
 5. **One Red processor attempt got stuck**, tilted 14 deg, after starting 1.3 m from the processor. Starts at 1.5 to
    1.7 m all worked. Cause not confirmed.
@@ -92,7 +105,6 @@ These are tester faults, not counted above:
 - A full match, including the end of the match.
 - Reef algae still in place for most L2 and L3 tests (it was removed first), and for any Red coral test.
 - Other robots on the field, multiplayer, and the built modpack.
-- Menu, spawn-select and tutorial prefabs, which do not exist yet.
-- The new LED model.
+- Menu, spawn-select and tutorial prefabs inside the game's own menus.
 
-Pictures are in `screenshots/`. The Red ones were checked by eye; the Blue ones were saved but not reviewed.
+Pictures of the final model are in `screenshots/`.

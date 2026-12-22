@@ -26,7 +26,7 @@ Polish comes after the driver has tested it.
 The real robot had a second driver on a touch panel choosing the branch and level, and the driver held RT to do the whole score.
 | Action | Behaviour |
 |---|---|
-| L1/L2/L3/L4 (A/B/X/Y) | **Select** the target level. It latches like the operator panel and moves nothing. Default L4. LEDs show it |
+| L1/L2/L3/L4 (A/B/X/Y) | **Select** the target level. It latches like the operator panel and moves nothing. Default L4. Nothing on the robot shows it (the LEDs follow the real robot) |
 | Place, hold (RT), coral in claw | Auto-score at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
 | AutoAlignLeft / Right, hold (LB/RB) | Same alignment and raise on that side of the nearest face, but wait for Place to score. Overrides the closest-branch pick |
 | Intake, hold (LT), Coral mode | Run the feeder. The station drops coral into the hopper, handoff to the claw is automatic |

@@ -10,7 +10,7 @@ Paths are relative to `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefsc
 |---|---|
 | `Poseidon/Poseidon.cs` | Robot: controls, sequences, superstructure, game pieces |
 | `Poseidon/PoseidonAutoAlign.cs` | `AutoAlign` that drives to any pose, plus branch and face picking |
-| `Poseidon/PoseidonLEDs.cs` | Status colours and selected level |
+| `Poseidon/PoseidonLEDs.cs` | The real robot's LED patterns on its four panels |
 | `Poseidon/PoseidonSetpoint.cs`, `PoseidonCoralLevel.cs` | ScriptableObjects; assets in `Poseidon/Setpoints/` |
 
 **Never define a `[Serializable]` struct or class in the mod** and serialize it on the robot. `Assets/Editor/RobotTemplates/README.md`
@@ -49,7 +49,9 @@ actions). On `Poseidon.prefab` those were replaced. The root now has, in this or
 | Elsewhere | Wire to |
 |---|---|
 | `GenericElevator.stages` | The `Carriage` joint only |
-| `PoseidonLEDs.statusLeds`, `levelLeds` | Renderers. `levelLeds` = 4, bottom to top. Material needs `_BaseColor` and emission enabled |
+| `PoseidonLEDs.poseidonPanels`, `squarePanels` | `LED_Letters_L/R`, and `LED_Trident` + `LED_Back`. Material `LEDPoseidon` (black, emission on); the script supplies the emission map |
+| `Poseidon.cableChain` | `CableChain_Bend`, `CableChain_Low_1`, `CableChain_Low_2`, in that order |
+| `Carriage` joint `lockJointOnDisable` | On, or the elevator sinks through its bottom stop while disabled |
 | Root `BoxCollider` (trigger) | Bumper outline, 0.9525 x 0.9525 m. Used by the push-penalty scorer |
 | `Drivetrain/Wheels/*` | ±0.308 m in x and z (24.25 in track) |
 

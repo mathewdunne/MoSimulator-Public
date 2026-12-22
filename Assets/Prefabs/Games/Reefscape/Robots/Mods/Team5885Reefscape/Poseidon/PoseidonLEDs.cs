@@ -4,7 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// The LED patterns of LEDSubsystem in the robot code. The robot has two strips: "Poseidon" (the letters on both side
-/// plates) and "square" (the trident and the back X). Each is a one-pixel-high texture along the panels' U axis.
+/// plates) and "square" (the perimeter of the trident and of the back X). Each is a one-pixel-high texture along the
+/// panels' U axis. On the square panels U runs once around the edge, clockwise, so patterns spin.
 /// </summary>
 [RequireComponent(typeof(Poseidon))]
 public class PoseidonLEDs : MonoBehaviour
@@ -47,8 +48,8 @@ public class PoseidonLEDs : MonoBehaviour
     private void Awake()
     {
         _robot = GetComponent<Poseidon>();
-        _poseidon = MakeStrip(PoseidonLength, poseidonPanels);
-        _square = MakeStrip(SquareLength, squarePanels);
+        _poseidon = MakeStrip(PoseidonLength, TextureWrapMode.Clamp, poseidonPanels);
+        _square = MakeStrip(SquareLength, TextureWrapMode.Repeat, squarePanels);
     }
 
     private void OnDestroy()
@@ -113,12 +114,12 @@ public class PoseidonLEDs : MonoBehaviour
         return Vector2.Distance(position, StationPosition) < FlashDistance;
     }
 
-    private Texture2D MakeStrip(int length, Renderer[] panels)
+    private Texture2D MakeStrip(int length, TextureWrapMode wrap, Renderer[] panels)
     {
         var strip = new Texture2D(length, 1, TextureFormat.RGBA32, false)
         {
             filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
+            wrapMode = wrap
         };
 
         var block = new MaterialPropertyBlock();

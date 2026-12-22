@@ -2672,6 +2672,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: edef3cff467d32740ab3b24062b07b82, type: 2}
   coralIntake: {fileID: 5036239714634009364}
   algaeIntake: {fileID: 6238645591233723545}
+  stationAngle: 30
   coralHopperState:
     name: coralhopperstate
     stateNum: 1
@@ -2989,6 +2990,11 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 250986125936358388, guid: 3c9ec19dc9665884c8d9b5aa2e77d9fe,
+        type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 451344082945699629, guid: 3c9ec19dc9665884c8d9b5aa2e77d9fe,
         type: 3}
       propertyPath: m_Layer
       value: 6

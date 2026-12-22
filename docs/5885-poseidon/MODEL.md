@@ -20,7 +20,7 @@ Names, pivots and material slots were checked in Unity after import.
 - The CAD axle is at (0, 1.0373, 0.238). The robot code's logged arm root is (0, 1.039, 0.2413). The model uses the CAD axle, 2-3 mm off the code.
 
 ## Objects
-Total: **95,295 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
+Total before the battery: **95,295 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
 
 | Object | Parent | Pivot (world, rest) | Motion | Tris |
 |---|---|---|---|---|
@@ -51,11 +51,12 @@ All four objects are static, have their origin at (0, 0, 0), and use one emissiv
 
 | Object | What it is | UV |
 |---|---|---|
-| `LED_Trident` | diffuser behind the front panel's cut-outs | U upward, V from robot right (0) to left (1) |
-| `LED_Back` | diffuser behind the rear X window | U left to right, seen from behind. V upward |
+| `LED_Trident` | diffuser behind the front panel's cut-outs | U once round the perimeter, clockwise seen from the front, 0 at the bottom corner on the robot's right |
+| `LED_Back` | diffuser behind the rear X window | U once round the perimeter, clockwise seen from behind, 0 at the bottom corner on the robot's left |
 | `LED_Letters_L` / `_R` | diffuser behind POSEIDON on the robot's left / right side plate | U from P to N on each |
 
-Wiring: hue = `U * k + time` gives a scrolling rainbow. The photo's trident also changes hue sideways, which needs V in the hue.
+The real strips run round the edge of the trident and back X, so those two meshes are fans from the centre and a pattern along U spins like a loading circle.
+Their texture must wrap (`Repeat`). Wiring: hue = `U * k + time` gives a scrolling rainbow. The `led_*` renders predate the perimeter UVs.
 The LEDs do not show the scoring level.
 
 ## Cable chain
@@ -74,8 +75,13 @@ With `h` = elevator height in metres (0 to 0.78):
 The bottom of the bend goes from y 0.405 to 0.795. Checked every 0.02 m from 0 to 0.78: no gaps, and nothing hangs below the bend.
 
 ## RSL
-`RSL` is static at (-0.205, 0.0991, 0.135), on the belly pan at the robot's left. Slots: `RSLLens`, `RSLBase`.
-It is not in the CAD. The place is estimated from two photos.
+`RSL` is static at (-0.248, 0.0991, 0.188), on the belly pan at the robot's left, between the front swerve module and the battery. Slots: `RSLLens`, `RSLBase`.
+It is not in the CAD. The place is estimated from two photos, then moved forward so the battery does not hide it.
+
+## Battery
+`Battery` is Pharaoh's battery, cut from the `Drive` mesh in `ModSource/5885/5885_2026.blend` (642 faces, slot `MotorBlack`). It is static, stands in the tray
+on the robot's left, and is centred at (-0.310, 0.038) in x and z, y 0.019 to 0.186. It touches no other part and has no collider.
+The menu and spawn prefabs hold unpacked copies of the model, so new objects and moved pivots must be added to them by hand.
 
 ## Drive and frame
 - Wheel radius 0.0498 in the model. The robot code uses 0.0494 (1.944 in). Module centres ±0.308 (24.25 in track and wheelbase).

@@ -1,13 +1,14 @@
 # Pharaoh: FRC 5885 Wiredcats MoSim Mod
-Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots on the move.
+Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots on the move. Playable in [MoSim](https://mosimulator.com/), the FRC robot simulator. The model comes from the real robot, and the controls and automation are based on its competition code.
 
 **[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535)**
 
 [![Watch the demo video](https://img.youtube.com/vi/IbjINBiA9js/maxresdefault.jpg)](https://www.youtube.com/watch?v=IbjINBiA9js)
 
-| Intake | Shooting |
-|---|---|
-| ![Pharaoh with its intake down](docs/5885-mod/renders/workshop_front_intake_blue.jpg) | ![Pharaoh shooting into the red hub](docs/5885-mod/renders/workshop_shooting_red.jpg) |
+<p>
+  <img src="docs/5885-mod/renders/workshop_front_intake_blue.jpg" width="49%" alt="Pharaoh with its intake down">
+  <img src="docs/5885-mod/renders/workshop_shooting_red.jpg" width="49%" alt="Pharaoh shooting into the red hub">
+</p>
 
 ## Controls
 | Action | Controller | Keyboard |

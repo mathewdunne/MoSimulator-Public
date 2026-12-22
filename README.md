@@ -3,7 +3,9 @@ Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots on the mov
 
 **[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535)**
 
-[![Watch the demo video](https://img.youtube.com/vi/IbjINBiA9js/maxresdefault.jpg)](https://www.youtube.com/watch?v=IbjINBiA9js)
+https://github.com/user-attachments/assets/19da52d0-50bb-43cd-98a2-98c6321c89dd
+
+[Watch on YouTube](https://www.youtube.com/watch?v=IbjINBiA9js)
 
 <p>
   <img src="docs/5885-mod/renders/workshop_front_intake_blue.jpg" width="49%" alt="Pharaoh with its intake down">

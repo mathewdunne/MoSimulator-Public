@@ -96,7 +96,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - At 60 rpm: no stall over 0.3 s in 24 normal runs, 1 in 16 after stowing (0.40 s). Hard hits at 8, 16 and 24 balls: 1.9, 2.5, 2.6. Hub accuracy 91-98%, 92% after stowing.
 - The turret-side perch did not come back at either speed. A different, rare one showed up at (-0.053, 0.607, 0.046): 1 of 28 full runs at 60 rpm, 1 of 12 at 50. Not fixed.
 
-- The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). It is the version to publish. Not yet on the Workshop.
+- The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). Published to the Workshop the same day as modpack 26.0.1, with the item now Public.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.

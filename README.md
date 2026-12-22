@@ -1,3 +1,27 @@
+# Pharaoh: FRC 5885 Wiredcats MoSim Mod
+Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots on the move.
+
+**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535)**
+
+[![Watch the demo video](https://img.youtube.com/vi/IbjINBiA9js/maxresdefault.jpg)](https://www.youtube.com/watch?v=IbjINBiA9js)
+
+| Intake | Shooting |
+|---|---|
+| ![Pharaoh with its intake down](docs/5885-mod/renders/workshop_front_intake_blue.jpg) | ![Pharaoh shooting into the red hub](docs/5885-mod/renders/workshop_shooting_red.jpg) |
+
+## Controls
+| Action | Controller | Keyboard |
+|---|---|---|
+| Shoot / pass | RT | K |
+| Intake | LT | Shift |
+| Stow intake | LB | Q |
+| Outtake | B | O |
+| Sprint (drive assist off) | RB | E |
+
+The mod is in [`Assets/Prefabs/Games/Rebuilt/Robots/Mods/Team5885`](Assets/Prefabs/Games/Rebuilt/Robots/Mods/Team5885), with development notes in [`docs/5885-mod/NOTES.md`](docs/5885-mod/NOTES.md).
+
+---
+
 # MoSimulator Public Repository
 Welcome to the official repository for the public release of the MoSimulator source code. This source code will allow you to get started on building your first robot mod. For more information, please visit the [MoSim Website](https://mosimulator.com/).
 

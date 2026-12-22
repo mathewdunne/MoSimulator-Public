@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4ed4604e840cc74f811e1ac854577a1, type: 3}
+  m_Name: LevelL4
+  m_EditorClassIdentifier: 
+  score: {fileID: 11400000, guid: 92121fa4ba856bc44903d3ed8181b140, type: 2}
+  scored: {fileID: 11400000, guid: 21ebfa3a84e5b35469dfde38bb7dfdc7, type: 2}
+  reefDistance: 1.561
+  lateralOffset: 0.164
+  releaseDelay: 0.1
+  releaseForce: {x: 0, y: 0, z: 6}
+  releaseTime: 0.15
+  releaseMaxSpeed: 0.6

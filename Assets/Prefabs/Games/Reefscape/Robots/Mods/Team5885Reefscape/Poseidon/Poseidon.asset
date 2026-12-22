@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aff2b59de2c4a0c96d6b848990b46af, type: 3}
+  m_Name: Poseidon
+  m_EditorClassIdentifier: 
+  teamNumber: 5885
+  teamName: Wiredcats
+  robotImage: {fileID: 0}
+  mainRobot:
+    displayName: Poseidon
+    robotPrefab: {fileID: 3323192929246798830, guid: 61bd5f834d6384e4cb6a247f710e7301,
+      type: 3}
+    mainMenuPrefab: {fileID: 5779870166894594323, guid: 141156cc161d5954aa3fea8d3ac4056a,
+      type: 3}
+    spawnSelectionPrefab: {fileID: 8709915146478947325, guid: ce83c230542e6ab44b7797770910b2cb,
+      type: 3}
+    preloadGamePiece: {fileID: 2185987706872048638, guid: 970bdf84a203d9a4b8dc602974341a07,
+      type: 3}
+    tutorialCards:
+    - {fileID: 4332497615922536984, guid: a30116f0799a537408d2f3c4b8a18e4c, type: 3}
+    - {fileID: 3044698683644513292, guid: ece81a85961beb3418f5caceedc1e9de, type: 3}
+    - {fileID: 3069582273713517854, guid: cddc653be7fca7b49800a59bd1874bbe, type: 3}
+  alternateRobots: []
+  autoClimbs: 0

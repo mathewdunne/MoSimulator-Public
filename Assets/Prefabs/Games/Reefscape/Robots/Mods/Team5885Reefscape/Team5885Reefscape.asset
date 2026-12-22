@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 713155721937481dbf0332a6dcf52567, type: 3}
+  m_Name: Team5885Reefscape
+  m_EditorClassIdentifier: 
+  modpackName: Team5885Reefscape
+  modpackVersion: 1.0.0
+  authorName: FRC 5885 Wiredcats
+  description: 
+  thumbnail: {fileID: 0}
+  robots:
+  - {fileID: 11400000, guid: 66f81064ec145c240908610e315906c8, type: 2}

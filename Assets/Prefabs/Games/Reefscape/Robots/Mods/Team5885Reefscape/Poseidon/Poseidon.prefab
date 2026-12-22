@@ -1,0 +1,591 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1739816785843824986
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_Actions
+      value: 
+      objectReference: {fileID: -944628639613478452, guid: d99e77d3d754db043acdb76855d13bf1,
+        type: 3}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_DefaultControlScheme
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.size
+      value: 23
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_ActionId
+      value: d855a0cd-5f58-4413-9f95-8d3ddfd33668
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[3].m_ActionId
+      value: 59bb5694-e7f5-4a90-be52-35fc23b0d04e
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[4].m_ActionId
+      value: bee10e9a-92da-4a8e-b845-83402506e590
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[6].m_ActionId
+      value: 16a3d8d8-73d7-4123-8b29-a7800f53e576
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[10].m_ActionId
+      value: 67c4581d-fb13-48c8-9afd-49adcedc64ad
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[11].m_ActionId
+      value: 51c54788-b86d-4f31-b0e2-565ae37eb850
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[12].m_ActionId
+      value: 9be10be1-a478-4db5-9edd-af5c984094d3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[17].m_ActionId
+      value: 36fd964a-dab1-4bb1-8267-0261ec4724f3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[20].m_ActionId
+      value: 6d5f6ded-fd91-441a-bafb-815f592af230
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[21].m_ActionId
+      value: cb9e9595-2922-40f7-ae9c-571dbab36690
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[22].m_ActionId
+      value: 272f6a01-ba06-4a0f-a131-7876d326cce9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_ActionName
+      value: 'Robot/Translate[/XInputControllerWindows/leftStick,/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[1].m_ActionName
+      value: 'Robot/Rotate[/XInputControllerWindows/rightStick/x,/Keyboard/l,/Keyboard/j]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_ActionName
+      value: 'Robot/AutoAlignLeft[/XInputControllerWindows/leftShoulder,/Keyboard/q]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[3].m_ActionName
+      value: 'Robot/AutoAlignRight[/XInputControllerWindows/rightShoulder,/Keyboard/e]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[4].m_ActionName
+      value: 'Robot/Intake[/XInputControllerWindows/leftTrigger,/Keyboard/shift]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[5].m_ActionName
+      value: 'Robot/Place[/XInputControllerWindows/rightTrigger,/Keyboard/k]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[6].m_ActionName
+      value: 'Robot/L4[/XInputControllerWindows/buttonNorth,/Keyboard/p]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[7].m_ActionName
+      value: 'Robot/L3[/XInputControllerWindows/buttonWest,/Keyboard/o]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[8].m_ActionName
+      value: 'Robot/L2[/XInputControllerWindows/buttonEast,/Keyboard/i]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[9].m_ActionName
+      value: 'Robot/L1[/XInputControllerWindows/buttonSouth,/Keyboard/u]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[10].m_ActionName
+      value: 'Robot/Stow[/XInputControllerWindows/dpad/down,/Keyboard/z]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[11].m_ActionName
+      value: 'Robot/Climb[/XInputControllerWindows/dpad/down,/Keyboard/c]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[12].m_ActionName
+      value: 'Robot/RobotModeToggle[/XInputControllerWindows/dpad/up,/Keyboard/semicolon]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[13].m_ActionName
+      value: 'Robot/IntakeModeToggle[/XInputControllerWindows/dpad/left,/Keyboard/quote]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[14].m_ActionName
+      value: 'Robot/RobotSpecial[/XInputControllerWindows/dpad/right,/Keyboard/v]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[15].m_ActionName
+      value: 'Robot/Restart[/XInputControllerWindows/start,/Keyboard/r]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[16].m_ActionName
+      value: 'Robot/Pause[/XInputControllerWindows/select,/Keyboard/escape]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[17].m_ActionName
+      value: 'Robot/SwapCamera[/XInputControllerWindows/rightStickPress,/Keyboard/space]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[18].m_ActionName
+      value: 'Robot/DriverStationMovement[/Keyboard/upArrow,/Keyboard/downArrow,/Keyboard/leftArrow,/Keyboard/rightArrow,/XInputControllerWindows/dpad]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3888925088906475285, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_ActionName
+      value: 'Robot/RightStickModifier[/XInputControllerWindows/rightStickPress]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_Name
+      value: Poseidon
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705159093392549457, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: gearRatio
+      value: 6.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: biteFactor
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: audioMixerGroup
+      value: 
+      objectReference: {fileID: 4093094553572483033, guid: ed4b10d8b69fb1240aaf15a3cba9d0bd,
+        type: 2}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: motor.motorType
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: motor.config.K_p
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: motor.config.K_v
+      value: 0.136
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: gearAudioResource
+      value: 
+      objectReference: {fileID: 8300000, guid: affe685e481d252409ce6efa8d637caa, type: 3}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: realWorldWeightLbs
+      value: 130
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: treadAudioResource
+      value: 
+      objectReference: {fileID: 8300000, guid: a678915028b06f14a96455d7b29c3fab, type: 3}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: wheelDiameterInches
+      value: 3.888
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: motor.config.StatorLimit
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: motor.config.SupplyLimit
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: maxVelocity._encryptedValue
+      value: 1674209326
+      objectReference: {fileID: 0}
+    - target: {fileID: 8555372738434930653, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      propertyPath: maxVelocity._obfuscationKey
+      value: 598478408
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 5734830547325406276, guid: fac5411432a8c96498487f1fffc06c74, type: 3}
+    - {fileID: 2851069128628411190, guid: fac5411432a8c96498487f1fffc06c74, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4546155655199399091}
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8829456064813479115}
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3004566966273696445}
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1591974893866396894}
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 242008935695141636}
+  m_SourcePrefab: {fileID: 100100000, guid: fac5411432a8c96498487f1fffc06c74, type: 3}
+--- !u!1 &3323192929246798830 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+    type: 3}
+  m_PrefabInstance: {fileID: 1739816785843824986}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4546155655199399091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20cb3794f26a4d04dab8b954d1f65ffa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stages: []
+  elevatorType: 1
+  pidConstants:
+    kP: 15
+    kI: 0
+    kD: 0.1
+    Max: 3
+    Isaturation: 0
+  stagesPidConstants:
+    kP: 0
+    kI: 0
+    kD: 0
+    Max: 0
+    Isaturation: 0
+  elevatorAxis: 1
+  flipped: 0
+  setStageOverrides: []
+  stageHeight: 0
+  stageOverlap: 0
+  carriageHeight: 0
+  elevatorSound: {fileID: 0}
+  elevatorClip: {fileID: 0}
+  minSpeed: 1
+  maxSpeed: 60
+  soundPitchRange: {x: 0.8, y: 1.2}
+  soundVolumeRange: {x: 0.3, y: 1}
+  stageClickClip: {fileID: 0}
+  clickVolume: 0.1
+  clickSoundCooldown: 0.2
+  topClickOffset: 0.5
+  bottomClickOffset: 0.5
+  referenceTransform: {fileID: 0}
+--- !u!114 &8829456064813479115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 141a64a3911ecd7428fb184b9a871317, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  alliance: 0
+  useCustomDefaultSpawn: 0
+  defaultSpawn:
+    position: {x: 0, y: 0}
+    rotation: 0
+  bumpers:
+    bumperMeshes: []
+    materialIndex: 0
+    blueBumperMaterial: {fileID: 2100000, guid: 593dd39015683cb438aeedbbde183e47,
+      type: 2}
+    redBumperMaterial: {fileID: 2100000, guid: beac88e7f65263148b5008196ff949be, type: 2}
+    Vanity:
+      AllowVanity: 0
+      VanityType: 0
+      VanityColor: {r: 0, g: 0, b: 0, a: 0}
+      VanityMaterial: {fileID: 0}
+      DisableOnVanity: []
+      EnableOnVanity: []
+  RSLSettings:
+    RSLMesh: {fileID: 0}
+    materialIndex: 0
+    rslOnMaterial: {fileID: 0}
+    rslOffMaterial: {fileID: 0}
+  RobotAngle: {x: 0, y: 0, z: 0}
+  GyroRelativity: 0
+  useVanity: 0
+  gamePieceCollisionIgnoreExclusions: []
+  <CurrentCoralStationMode>k__BackingField:
+    <DropType>k__BackingField: 1
+    <DropDistance>k__BackingField: 1.45
+    <DropStrength>k__BackingField: 10
+    <DropForceVariance>k__BackingField: 0
+    <RotationVariance>k__BackingField: 0
+    <DropOrientation>k__BackingField: 1
+    <RequireIntaking>k__BackingField: 1
+    <TargetTransform>k__BackingField: {fileID: 0}
+    <DrawDebugLines>k__BackingField: 0
+  superCycler: 0
+  bumperCollider: {fileID: 0}
+  elevator: {fileID: 4546155655199399091}
+  arm: {fileID: 0}
+  armPid:
+    kP: 2
+    kI: 0
+    kD: 0
+    Max: 8
+    Isaturation: 1
+  armZeroAngle: -90
+  elevatorVelocity: 1.02
+  elevatorAcceleration: 3.62
+  armVelocity: 401
+  armAcceleration: 2005
+  elevatorTolerance: 0.015
+  armTolerance: 5
+  hopperClearAngle: -60
+  braceHeight: 0.15
+  braceClearAngle: -78
+  idle: {fileID: 11400000, guid: c296b692f33d545428b28f16b752cb0c, type: 2}
+  handoff: {fileID: 11400000, guid: 447132cf66da11e49814d266b5f13ee2, type: 2}
+  idleAlgae: {fileID: 11400000, guid: b5222f61c6f10834a847a6ee12694298, type: 2}
+  algaeL2: {fileID: 11400000, guid: f74263411ddafd74c9e0ee01ad054604, type: 2}
+  afterAlgaeL2: {fileID: 11400000, guid: 1c542797698f3dc49af7c006c8c84eef, type: 2}
+  algaeL3: {fileID: 11400000, guid: 42a6269348e4ee64d8ba4e737b63dbd3, type: 2}
+  afterAlgaeL3: {fileID: 11400000, guid: d34fc9a9f3bcad644bbd52ca90f7f5fc, type: 2}
+  lollipop: {fileID: 11400000, guid: 036836c6880a2aa4694e82a9e080a6e0, type: 2}
+  beforeNet: {fileID: 11400000, guid: 2e22ec124e7310c4f9e62600f907a09f, type: 2}
+  net: {fileID: 11400000, guid: b1c022563bebc04438cbf2e7865f1691, type: 2}
+  processor: {fileID: 11400000, guid: eb4b7d5581ac70743ae58e223ba47a1a, type: 2}
+  coralLevels:
+  - {fileID: 11400000, guid: 5d3cfe5372dd47149813c702e0a0354d, type: 2}
+  - {fileID: 11400000, guid: 257726adb8663a44b905124ef290dabb, type: 2}
+  - {fileID: 11400000, guid: 5189b9f2a840cba4b8c141dcd877a9e4, type: 2}
+  - {fileID: 11400000, guid: edef3cff467d32740ab3b24062b07b82, type: 2}
+  coralIntake: {fileID: 0}
+  algaeIntake: {fileID: 0}
+  feederRunOn: 1.5
+  coralHopperState:
+    name: coralhopperstate
+    stateNum: 1
+    stateMoveSpeed: 60
+    stateTarget: {fileID: 0}
+    smoothHandoff: 1
+    angularSpeed: 360
+  coralFeederState:
+    name: coralfeederstate
+    stateNum: 2
+    stateMoveSpeed: 60
+    stateTarget: {fileID: 0}
+    smoothHandoff: 1
+    angularSpeed: 360
+  coralClawState:
+    name: coralclawstate
+    stateNum: 3
+    stateMoveSpeed: 60
+    stateTarget: {fileID: 0}
+    smoothHandoff: 0
+    angularSpeed: 360
+  algaeClawState:
+    name: algaeclawstate
+    stateNum: 1
+    stateMoveSpeed: 60
+    stateTarget: {fileID: 0}
+    smoothHandoff: 0
+    angularSpeed: 360
+  align: {fileID: 1591974893866396894}
+  retreatDistance: 0.5
+  reefAlgaeRange: 2.2
+  reefAlgaeLineUpDistance: 1.782
+  reefAlgaeContactDistance: 1.3
+  reefAlgaeSpeed: 1
+  reefAlgaeTimeout: 2
+  reefAlgaeLiftTimeout: 0.5
+  reefAlgaeBackOut: 1
+  netDistance: 0.474
+  netEndMargin: 0.5
+  netArmTimeout: 0.7
+  processorDistance: 0.5
+  netForce: {x: 0, y: 0, z: 8}
+  processorForce: {x: 0, y: 0, z: 4}
+  rollerAudio: {fileID: 0}
+--- !u!114 &3004566966273696445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abc605c990df445aa1e4023538cc900d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gamePieceNodes: []
+--- !u!114 &1591974893866396894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3337af3f74566e40b9fec7854aef44e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rotationReference: {fileID: 0}
+  debugEnabled: 0
+  K_p: 0
+  K_i: 0
+  K_d: 0
+  PIDMax: 0
+  I_zone: 0
+  integratorRange: 0
+  maxOmega: 280
+  maxAlpha: 0
+  maxAlphaDot: 16000
+  rotationApproachTime: 0.15
+  rotationPredictionTime: 0.06
+  alignControl: 2
+  positionK_p: 5
+  positionK_i: 0
+  positionK_d: 0.85
+  positionPIDMax: 4
+  positionI_zone: 0
+  positionIntegratorRange: 0
+  maxVelocity: 0
+  maxDeceleration: 10
+  maxJerk: 480
+  positionApproachTime: 0.1
+  positionPredictionTime: 0.06
+  positionBrakingSafetyFactor: 0.7
+  recoveryThreshold: 4
+  aimControl: 2
+  positionTolerance: 0.02
+  rotationTolerance: 1.5
+  loosePositionTolerance: 0.06
+  looseRotationTolerance: 4.5
+  settleTime: 0.1
+  pipeOffset: 0.164
+--- !u!114 &242008935695141636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 432bc8d845aa5fe4e8a20dd0256901cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  statusLeds: []
+  levelLeds: []
+  levelColor: {r: 1, g: 1, b: 1, a: 1}
+  emission: 4

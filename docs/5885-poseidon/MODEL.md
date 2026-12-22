@@ -20,7 +20,7 @@ Unity import itself has not been tested. The FBX was re-imported into an empty B
 - The CAD axle is at (0, 1.0373, 0.238). The robot code's logged arm root is (0, 1.039, 0.2413). The model uses the CAD axle, 2-3 mm off the code.
 
 ## Objects
-Total: **95,551 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
+Total: **95,295 triangles** (Pharaoh's blend is about 72k plus its RSL). The source GLBs were 3.64 M.
 
 | Object | Parent | Pivot (world, rest) | Motion | Tris |
 |---|---|---|---|---|
@@ -46,16 +46,17 @@ Signs (derived from Unity's axis convention, check once in the editor):
 - **Feeder forward**: `_L` rollers -Y, `_R` rollers +Y.
 
 ## LEDs
-All are static, have their origin at (0, 0, 0), and use one material slot, `LED`. U is continuous, so a hue of `U * k + time` scrolls smoothly.
+The real robot has four LED sections: the trident, the back X and the two POSEIDON panels. The glow on the uprights in photos is spill light.
+All four objects are static, have their origin at (0, 0, 0), and use one emissive material slot, `LED`.
 
-| Object | What it is | U (0 to 1) |
+| Object | What it is | UV |
 |---|---|---|
-| `LED_Upright_1` to `_4` | strips on the inside of both uprights, cut in four bands bottom to top (y 0.168 to 0.918) | upward over the whole strip: band 1 is 0 to 0.25, band 4 is 0.75 to 1 |
-| `LED_Trident` | diffuser behind the front panel's cut-outs | upward |
-| `LED_Letters` | diffusers behind POSEIDON on both side plates | P to N on both sides |
-| `LED_Back` | diffuser behind the rear X window | left to right, seen from behind |
+| `LED_Trident` | diffuser behind the front panel's cut-outs | U upward, V from robot right (0) to left (1) |
+| `LED_Back` | diffuser behind the rear X window | U left to right, seen from behind. V upward |
+| `LED_Letters_L` / `_R` | diffuser behind POSEIDON on the robot's left / right side plate | U from P to N on each |
 
-V runs across each strip. On `LED_Trident` V goes from robot right (0) to left (1). The photo's panel also changes hue sideways, which needs V in the hue.
+Wiring: hue = `U * k + time` gives a scrolling rainbow. The photo's trident also changes hue sideways, which needs V in the hue.
+The LEDs do not show the scoring level.
 
 ## Cable chain
 The chain hangs beside the robot's right upright. The front run is fixed at the top of the upright, the rear run hangs from the carriage,

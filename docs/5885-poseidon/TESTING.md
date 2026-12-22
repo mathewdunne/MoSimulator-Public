@@ -23,6 +23,15 @@ below used the old buttons, and their processor, lollipop and LB/RB line-up rows
 
 Attempts on a face with no algae, or with two, are not counted.
 
+## Face buttons and dpad
+Blue, virtual gamepad, one run each. All passed: dpad down/right/left/up picks L1 to L4 and is ignored with the right stick pressed; A does nothing with
+the arm down and places after RT is let go short of the target; B ejects while RT is still held; X cancels RT and stops the feeder; Y hands off a coral
+that was waiting for the robot to back away. On the installed build: A places while RT is still held, and B ejects held algae.
+
+## Level readout
+The text matched the selected level for all four dpad presses and sits clear of the scoreboard and FPS counter at 1193x729. The split-screen corner choice
+was checked by calling it with a second robot spawned; a real two-player match was not played.
+
 ## Recheck on the final model
 Run after the new model, real LED patterns, cable chain and elevator lock went in. Physics colliders did not change.
 

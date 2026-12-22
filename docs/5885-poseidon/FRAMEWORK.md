@@ -151,7 +151,7 @@ L1 counts any coral inside the trough trigger.
 ## Behaviour to expect
 - One sequence runs per held button and stays current until release. Release always cancels.
 - After a sequence the pose holds until the robot is 0.5 m from where it was **at release**, then goes to Idle (or IdleAlgae with algae).
-  Handoff skips the wait. Stow (dpad down) skips it, and blocks held buttons until they are let go.
+  Handoff skips the wait. X skips it, and blocks held buttons until they are let go.
 - Interlocks replace the robot's state graph (MODEL.md "Interference"). They always apply, whether or not a piece is held:
   - Arm below -60 deg (`hopperClearAngle`): it only swings with the carriage at idle height or above. So Handoff leaves through Idle, and Idle to L3 passes the
     L1 pose at 0.1 m without stopping there. This also clears the front cradle.
@@ -188,7 +188,7 @@ Differences from the Rebuilt recipe in `CLAUDE.md`:
    whose first spawn has finished, and it resets the match.
 3. Controls are `InputAction` properties on **`ReefscapeRobotBase`**, not `MoSimInput`. Reflect the property on that type (private setter) and assign an enabled
    `InputAction` bound to `pad.<control>.path`. Do it a moment after spawning: `DelayedStart` looks the actions up again.
-   - Place = `OuttakeAction`, RT. RB (`AutoAlignRightAction`) feeder, LT (`IntakeAction`) net, LB (`AutoAlignLeftAction`) reef algae, A/B/X/Y = L1/L2/L3/L4, dpad down stow, right eject.
+   - Place = `OuttakeAction`, RT. RB (`AutoAlignRightAction`) feeder, LT (`IntakeAction`) net, LB (`AutoAlignLeftAction`) reef algae, A/B/X/Y (`L1Action`-`L4Action`) = place now, eject, idle, handoff. Dpad picks the level.
    - The game's first spawn can come from an installed build of the pack, not the project prefab. Always do step 2, or prefab changes are missing.
    - `triggered` lasts one frame. Queue a release between presses, and re-queue held state every frame.
    - Remove old test pads first.

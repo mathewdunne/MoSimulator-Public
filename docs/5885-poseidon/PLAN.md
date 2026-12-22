@@ -26,17 +26,20 @@ Polish comes after the driver has tested it.
 The real robot had a second driver on a touch panel choosing the branch and level, and the driver held RT to do the whole score.
 | Action | Behaviour |
 |---|---|
-| L1/L2/L3/L4 (A/B/X/Y) | **Select** the target level. It latches like the operator panel and moves nothing. Default L4. Nothing on the robot shows it (the LEDs follow the real robot) |
+| Dpad down / right / left / up (framework Stow, RobotSpecial, IntakeModeToggle, RobotModeToggle) | **Select** L1 / L2 / L3 / L4. It latches like the operator panel and moves nothing. Default L4. Ignored while the right stick is pressed (camera). `PoseidonLevelHud` shows it in the bottom corner of the screen. MoSim's docs don't cover on-screen UI and tell modders to assume anything undocumented is unsupported, so **ask the MoSim team before publishing with it** (to drop it, remove the component from the prefab) |
 | Place, hold (RT) | Auto-score coral at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
 | AutoAlignRight, tap (RB) | Start the feeder. It latches until a coral has gone in. The station drops once the robot's back faces it; handoff to the claw is automatic |
 | Intake, hold (LT) | Score algae in the net: align, raise, throw |
 | AutoAlignLeft, hold (LB) | Reef algae at the nearest face, from any distance (L2/L3 height chosen by face): line up, drive in, back out, lift |
-| Stow (dpad down) | Cancel to idle |
-| RobotSpecial (dpad right) | Force eject the claw (the real robot's B) |
+| L1, hold (A) | Place now, without aligning. Only while the arm is at or moving to a scoring pose. Takes over from RT |
+| L2, hold (B) | Force eject the claw from the L1 pose. Takes over from anything |
+| L3 (X) | Cancel to idle at once, and stop the feeder (the stop is ours; the real feeder has no stop button) |
+| L4 (Y) | Hand off a waiting coral without backing away first |
+The framework names A/B/X/Y after levels, so its controls menu shows those names. Not included: Start (force feed; the game restarts the match),
+right stick click (face the reef; the game swaps cameras) and the operator panel switches.
 RT, RB, LT and LB match the real driver controller. The operator switches are left out: LT is always the net (no processor) and LB always the
 reef (no lollipop), so there is no Coral / Algae mode. The operator's left / right choice is replaced by the closest-branch pick.
 After scoring, the superstructure stays up until the robot is 0.5 m clear, as `ResetSuperStructureCommand` does.
-Why not the dpad for heights: MoSim already uses it for stow/climb, mode and special, and players can rebind L1-L4.
 Any driver stick input during alignment should not fight the auto-align (match what stock auto-align does).
 
 ## Rules for everyone

@@ -2505,6 +2505,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 242008935695141636}
+    - targetCorrespondingSourceObject: {fileID: 3907796793276222132, guid: fac5411432a8c96498487f1fffc06c74,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8873235647465081736}
   m_SourcePrefab: {fileID: 100100000, guid: fac5411432a8c96498487f1fffc06c74, type: 3}
 --- !u!146 &951774425522353974 stripped
 WheelCollider:
@@ -2824,6 +2828,22 @@ MonoBehaviour:
   - {fileID: 8994952151390239849}
   - {fileID: 5301868588937078925}
   emission: 2
+--- !u!114 &8873235647465081736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3323192929246798830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b92c0e61d1a764dbd5afedc783b25e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  font: {fileID: 11400000, guid: 239ba7782d5cbc94e9bb18c11ccbef4e, type: 2}
+  size: 120
+  margin: {x: 30, y: 30}
+  panelColor: {r: 0.13, g: 0.11, b: 0.13, a: 1}
 --- !u!146 &7179624580424344671 stripped
 WheelCollider:
   m_CorrespondingSourceObject: {fileID: 8900859585387072773, guid: fac5411432a8c96498487f1fffc06c74,

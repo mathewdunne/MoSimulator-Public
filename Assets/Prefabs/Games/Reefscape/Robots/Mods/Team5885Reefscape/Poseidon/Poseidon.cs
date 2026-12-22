@@ -16,8 +16,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// FRC 5885's 2025 robot, Poseidon. Behaviour follows docs/5885-poseidon/robot-behaviour-spec.md and the control table in
-/// PLAN.md: RT scores coral, RB starts the feeder, LT scores algae in the net and LB takes algae off the reef. The stock
-/// state machine moves the superstructure from the level buttons, so it is disabled: here they only select.
+/// PLAN.md: RT scores coral, RB starts the feeder, LT scores algae in the net and LB takes algae off the reef. A, B, X
+/// and Y are the real overrides, so the dpad selects the level. The stock state machine is disabled: it gives all of
+/// these buttons other jobs.
 /// </summary>
 public class Poseidon : ReefscapeRobotBase
 {
@@ -160,12 +161,19 @@ public class Poseidon : ReefscapeRobotBase
     private bool _waitForRelease;
     private float[] _wheelRoll;
 
-    /// <summary>Level chosen with the level buttons, 1-4.</summary>
+    /// <summary>Level chosen with the dpad, 1-4.</summary>
     public int SelectedLevel { get; private set; } = 4;
     public RobotStatus Status { get; private set; }
 
     private bool CoralInClaw => _coral.currentStateNum == coralClawState.stateNum && _coral.atTarget;
+    private bool CoralInFeeder => _coral.currentStateNum == coralFeederState.stateNum && _coral.atTarget;
     private bool HasAlgae => _algae.HasPiece();
+
+    // The driver's override buttons. The framework names A, B, X and Y after the levels it expects on them.
+    private InputAction PlaceNowAction => L1Action;
+    private InputAction ForceEjectAction => L2Action;
+    private InputAction IdleAction => L3Action;
+    private InputAction ForceHandoffAction => L4Action;
 
     protected override void Start()
     {
@@ -199,10 +207,14 @@ public class Poseidon : ReefscapeRobotBase
     {
         base.Update();
 
-        if (L1Action.triggered) SelectedLevel = 1;
-        else if (L2Action.triggered) SelectedLevel = 2;
-        else if (L3Action.triggered) SelectedLevel = 3;
-        else if (L4Action.triggered) SelectedLevel = 4;
+        // Dpad down, right, left and up. With the right stick pressed the dpad moves the camera.
+        if (!RightStickModifierAction.IsPressed())
+        {
+            if (StowAction.triggered) SelectedLevel = 1;
+            else if (RobotSpecialAction.triggered) SelectedLevel = 2;
+            else if (IntakeModeToggleAction.triggered) SelectedLevel = 3;
+            else if (RobotModeToggleAction.triggered) SelectedLevel = 4;
+        }
 
         // Latches like the real feeder: one tap runs it until a coral has gone in.
         if (AutoAlignRightAction.triggered && BaseGameManager.Instance.RobotState == RobotState.Enabled) _feederOn = true;
@@ -257,21 +269,31 @@ public class Poseidon : ReefscapeRobotBase
 
     private void UpdateSequence()
     {
-        if (StowAction.IsPressed() && !RightStickModifierAction.IsPressed())
+        if (IdleAction.IsPressed())
         {
             EndSequence();
             _retreating = false;
+            _feederOn = false;
             _goal = HasAlgae ? idleAlgae : idle;
             _waitForRelease = true;
             return;
         }
 
-        bool anyPressed = RobotSpecialAction.IsPressed() || AutoAlignLeftAction.IsPressed() ||
-                          OuttakeAction.IsPressed() || IntakeAction.IsPressed();
+        bool anyPressed = PlaceNowAction.IsPressed() || ForceEjectAction.IsPressed() ||
+                          AutoAlignLeftAction.IsPressed() || OuttakeAction.IsPressed() || IntakeAction.IsPressed();
         _waitForRelease &= anyPressed;
         if (_waitForRelease) return;
 
         if (_sequence != null && _heldBy != null && !_heldBy.IsPressed()) EndSequence();
+        // These two take over from whatever is running.
+        var raised = RaisedLevel();
+        if (ForceEjectAction.IsPressed()) TakeOver(ForceEject(), ForceEjectAction);
+        else if (PlaceNowAction.IsPressed() && raised != null && CoralInClaw && !_placed)
+            TakeOver(PlaceCoral(raised), PlaceNowAction);
+
+        // A waiting coral is normally handed off once the robot has backed away.
+        if (ForceHandoffAction.IsPressed() && CoralInFeeder) _retreating = false;
+
         if (_sequence == null) StartSequence();
         if (_sequence != null && !_sequence.MoveNext() && _heldBy == null) _sequence = null; // handoff finished
     }
@@ -280,11 +302,7 @@ public class Poseidon : ReefscapeRobotBase
     {
         _placed = false;
 
-        if (RobotSpecialAction.IsPressed())
-        {
-            Begin(ForceEject(), RobotSpecialAction);
-        }
-        else if (CoralInClaw && OuttakeAction.IsPressed())
+        if (CoralInClaw && OuttakeAction.IsPressed())
         {
             Begin(ScoreCoral(), OuttakeAction);
         }
@@ -296,10 +314,26 @@ public class Poseidon : ReefscapeRobotBase
         {
             Begin(ReefAlgae(), AutoAlignLeftAction);
         }
-        else if (_coral.currentStateNum == coralFeederState.stateNum && _coral.atTarget && !HasAlgae && !_retreating)
+        else if (CoralInFeeder && !HasAlgae && !_retreating)
         {
             Begin(Handoff(), null);
         }
+    }
+
+    private void TakeOver(IEnumerator sequence, InputAction heldBy)
+    {
+        if (_sequence != null && _heldBy == heldBy) return;
+        EndSequence();
+        _placed = false;
+        Begin(sequence, heldBy);
+    }
+
+    /// <summary>The level whose scoring pose the superstructure is at or moving to, or null.</summary>
+    private PoseidonCoralLevel RaisedLevel()
+    {
+        foreach (var level in coralLevels)
+            if (_goal == level.score) return level;
+        return null;
     }
 
     private void Begin(IEnumerator sequence, InputAction heldBy)
@@ -384,6 +418,12 @@ public class Poseidon : ReefscapeRobotBase
             yield return null;
         }
 
+        var place = PlaceCoral(level);
+        while (place.MoveNext()) yield return null;
+    }
+
+    private IEnumerator PlaceCoral(PoseidonCoralLevel level)
+    {
         _placed = true;
         _goal = level.scored;
         float start = Time.time;

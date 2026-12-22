@@ -58,6 +58,8 @@ All four objects are static, have their origin at (0, 0, 0), and use one emissiv
 The real strips run round the edge of the trident and back X, so only the border lights up and the glow fades toward the middle. A pattern along U spins like a loading circle. V is the distance in from the edge of the
 visible window (1 = 0.1 m), and `PoseidonLEDs.GlowFade` sets how far the glow reaches. Their texture must wrap in U (`Repeat`) and clamp in V. Wiring: hue = `U * k + time` gives a scrolling rainbow. The `led_*` renders predate the perimeter UVs.
 The LEDs do not show the scoring level.
+The diffusers are white on the real robot. `LEDPoseidon.mat` uses grey (`_BaseColor` 0.5) because at 0.8 the white idle chase, the trident and the letters
+blend into the aluminium. `PoseidonLEDs` darkens the grey under lit LEDs so the colours don't wash out.
 
 ## Cable chain
 The chain hangs beside the robot's right upright. The front run is fixed at the top of the upright, the rear run hangs from the carriage,

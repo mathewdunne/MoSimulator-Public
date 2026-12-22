@@ -49,7 +49,7 @@ actions). On `Poseidon.prefab` those were replaced. The root now has, in this or
 | Elsewhere | Wire to |
 |---|---|
 | `GenericElevator.stages` | The `Carriage` joint only |
-| `PoseidonLEDs.poseidonPanels`, `squarePanels` | `LED_Letters_L/R`, and `LED_Trident` + `LED_Back`. Material `LEDPoseidon` (black, emission on); the script supplies the emission map |
+| `PoseidonLEDs.poseidonPanels`, `squarePanels` | `LED_Letters_L/R`, and `LED_Trident` + `LED_Back`. Material `LEDPoseidon` (grey, emission on); the script supplies the base and emission maps |
 | `Poseidon.cableChain` | `CableChain_Bend`, `CableChain_Low_1`, `CableChain_Low_2`, in that order |
 | `Carriage` joint `lockJointOnDisable` | On, or the elevator sinks through its bottom stop while disabled |
 | Root `BoxCollider` (trigger) | Bumper outline, 0.9525 x 0.9525 m. Used by the push-penalty scorer |

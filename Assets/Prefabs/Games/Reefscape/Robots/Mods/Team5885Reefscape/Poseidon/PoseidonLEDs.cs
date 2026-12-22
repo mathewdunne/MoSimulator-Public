@@ -7,6 +7,7 @@ using UnityEngine;
 /// plates) and "square" (the perimeter of the trident and of the back X). Each is a texture along the panels' U axis.
 /// On the square panels U runs once around the edge, clockwise, so patterns spin, and V is the distance in from the
 /// edge (1 = 0.1 m), so only the border lights up and its glow fades toward the middle.
+/// Unlit parts show the material's light grey. A second texture darkens it under lit LEDs, or it would wash them out.
 /// </summary>
 [RequireComponent(typeof(Poseidon))]
 public class PoseidonLEDs : MonoBehaviour
@@ -34,6 +35,7 @@ public class PoseidonLEDs : MonoBehaviour
         Color.red, Color.red, Color.red, Color.red, Yellow, Yellow, Yellow, Green, Green, Green, Green
     };
 
+    private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
     private static readonly int EmissionMap = Shader.PropertyToID("_EmissionMap");
     private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
@@ -43,6 +45,8 @@ public class PoseidonLEDs : MonoBehaviour
     private Poseidon _robot;
     private Texture2D _poseidon;
     private Texture2D _square;
+    private Texture2D _poseidonBase;
+    private Texture2D _squareBase;
     private float _autoStart;
     private bool _wasAuto;
     private bool _wasNearStation;
@@ -51,14 +55,20 @@ public class PoseidonLEDs : MonoBehaviour
     private void Awake()
     {
         _robot = GetComponent<Poseidon>();
-        _poseidon = MakeStrip(PoseidonLength, 1, TextureWrapMode.Clamp, poseidonPanels);
-        _square = MakeStrip(SquareLength, GlowRows, TextureWrapMode.Repeat, squarePanels);
+        _poseidon = MakeStrip(PoseidonLength, 1, TextureWrapMode.Clamp);
+        _poseidonBase = MakeStrip(PoseidonLength, 1, TextureWrapMode.Clamp);
+        _square = MakeStrip(SquareLength, GlowRows, TextureWrapMode.Repeat);
+        _squareBase = MakeStrip(SquareLength, GlowRows, TextureWrapMode.Repeat);
+        Apply(poseidonPanels, _poseidon, _poseidonBase);
+        Apply(squarePanels, _square, _squareBase);
     }
 
     private void OnDestroy()
     {
         Destroy(_poseidon);
         Destroy(_square);
+        Destroy(_poseidonBase);
+        Destroy(_squareBase);
     }
 
     private void Update()
@@ -74,15 +84,23 @@ public class PoseidonLEDs : MonoBehaviour
         _wasNearStation = nearStation;
 
         for (int i = 0; i < PoseidonLength; i++)
-            _poseidon.SetPixel(i, 0, auto ? AutoCountdown(i) : Pattern(robotEnabled, i, PoseidonLength));
+            SetLed(_poseidon, _poseidonBase, i, 0, auto ? AutoCountdown(i) : Pattern(robotEnabled, i, PoseidonLength));
         for (int i = 0; i < SquareLength; i++)
         {
             Color color = auto ? AutoSquare() : Pattern(robotEnabled, i, SquareLength);
             for (int row = 0; row < GlowRows; row++)
-                _square.SetPixel(i, row, color * Mathf.Exp(-0.1f * row / GlowRows / GlowFade));
+                SetLed(_square, _squareBase, i, row, color * Mathf.Exp(-0.1f * row / GlowRows / GlowFade));
         }
         _poseidon.Apply(false);
         _square.Apply(false);
+        _poseidonBase.Apply(false);
+        _squareBase.Apply(false);
+    }
+
+    private static void SetLed(Texture2D strip, Texture2D stripBase, int x, int y, Color color)
+    {
+        strip.SetPixel(x, y, color);
+        stripBase.SetPixel(x, y, Color.white * (1f - color.maxColorComponent));
     }
 
     private Color Pattern(bool robotEnabled, int led, int length)
@@ -121,19 +139,22 @@ public class PoseidonLEDs : MonoBehaviour
         return Vector2.Distance(position, StationPosition) < FlashDistance;
     }
 
-    private Texture2D MakeStrip(int length, int rows, TextureWrapMode wrap, Renderer[] panels)
+    private static Texture2D MakeStrip(int length, int rows, TextureWrapMode wrap)
     {
-        var strip = new Texture2D(length, rows, TextureFormat.RGBA32, false)
+        return new Texture2D(length, rows, TextureFormat.RGBA32, false)
         {
             filterMode = FilterMode.Bilinear,
             wrapModeU = wrap,
             wrapModeV = TextureWrapMode.Clamp
         };
+    }
 
+    private void Apply(Renderer[] panels, Texture2D strip, Texture2D stripBase)
+    {
         var block = new MaterialPropertyBlock();
+        block.SetTexture(BaseMap, stripBase);
         block.SetTexture(EmissionMap, strip);
         block.SetColor(EmissionColor, Color.white * emission);
         foreach (var panel in panels) panel.SetPropertyBlock(block);
-        return strip;
     }
 }

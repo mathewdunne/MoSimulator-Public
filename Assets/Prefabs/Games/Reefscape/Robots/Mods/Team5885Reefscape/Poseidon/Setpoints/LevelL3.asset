@@ -16,7 +16,8 @@ MonoBehaviour:
   scored: {fileID: 11400000, guid: 3ee8c8840dbcf4340abd65a16011da02, type: 2}
   reefDistance: 1.531
   lateralOffset: 0.164
-  releaseDelay: 0.1
+  coralPitch: 0
+  releaseDelay: 0.13
   releaseForce: {x: 0, y: 0, z: 6}
   releaseTime: 0.15
   releaseMaxSpeed: 0.6

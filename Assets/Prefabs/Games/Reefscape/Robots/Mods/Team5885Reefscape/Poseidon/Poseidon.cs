@@ -49,6 +49,8 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private float armAcceleration = 2005f;
     [SerializeField] private float elevatorTolerance = 0.015f;
     [SerializeField] private float armTolerance = 5f;
+    [Tooltip("Newton metres. An arm of unlimited strength lifts the whole robot when it swings onto a branch or algae")]
+    [SerializeField] private float armMaxTorque = 50f;
     [Tooltip("Below this angle the claw is over the hopper: the arm only swings with the carriage at idle height or above")]
     [SerializeField] private float hopperClearAngle = -60f;
     [Tooltip("A held coral hits the top cross brace above this height (metres) if the arm is below this angle")]
@@ -67,6 +69,8 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private PoseidonSetpoint beforeNet;
     [SerializeField] private PoseidonSetpoint net;
     [SerializeField] private PoseidonSetpoint processor;
+    [Tooltip("deg/s, see PitchCoral")]
+    [SerializeField] private float coralPitchSpeed = 200f;
     [Tooltip("L1, L2, L3, L4")]
     [SerializeField] private PoseidonCoralLevel[] coralLevels;
 
@@ -86,30 +90,50 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private PoseidonAutoAlign align;
     [Tooltip("Metres the robot moves after a sequence ends before the superstructure comes down")]
     [SerializeField] private float retreatDistance = 0.5f;
+    [Tooltip("Robot centre to reef centre while the arm swings past the branches")]
+    [SerializeField] private float armSwingDistance = 1.9f;
+    [Tooltip("The robot moves in once the arm is within this many degrees of its goal")]
+    [SerializeField] private float armSwingMargin = 20f;
+    [Tooltip("The robot stops this many metres short of the reef until it is within this many degrees of square")]
+    [SerializeField] private float squareUpDistance = 0.08f;
+    [SerializeField] private float squareUpAngle = 1.4f;
 
     [Header("Algae")]
-    [Tooltip("Reef pickup is used within this distance of the reef centre, lollipop pickup beyond it")]
+    [Tooltip("Reef pickup is used within this distance of the reef centre when facing it, lollipop pickup otherwise")]
     [SerializeField] private float reefAlgaeRange = 2.2f;
     [Tooltip("Robot centre to reef centre: line-up, and as far in as it pushes")]
     [SerializeField] private float reefAlgaeLineUpDistance = 1.782f;
     [SerializeField] private float reefAlgaeContactDistance = 1.3f;
     [SerializeField] private float reefAlgaeSpeed = 1f;
     [SerializeField] private float reefAlgaeTimeout = 2f;
-    [SerializeField] private float reefAlgaeLiftTimeout = 0.5f;
+    [Tooltip("Metres the robot backs out before lifting the algae")]
+    [SerializeField] private float reefAlgaeLiftDistance = 0.4f;
     [SerializeField] private float reefAlgaeBackOut = 1f;
     [Tooltip("Robot centre to the field centre line when scoring in the net")]
     [SerializeField] private float netDistance = 0.474f;
+    [Tooltip("The robot turns at this distance from the centre line until its back is within this many degrees of the net")]
+    [SerializeField] private float netTurnDistance = 1.7f;
+    [SerializeField] private float netTurnAngle = 60f;
     [Tooltip("Keeps the robot this far inside the ends of its own net")]
     [SerializeField] private float netEndMargin = 0.5f;
     [SerializeField] private float netArmTimeout = 0.7f;
     [Tooltip("Robot centre to the processor wall")]
     [SerializeField] private float processorDistance = 0.5f;
     [Tooltip("Impulses in the algae claw target's local axes")]
-    [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 8f);
+    [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 5.25f);
     [SerializeField] private Vector3 processorForce = new Vector3(0f, 0f, 4f);
 
     [Header("Audio")]
     [SerializeField] private AudioSource rollerAudio;
+
+    [Header("Animation")]
+    [SerializeField] private GenericAnimationJoint[] clawRollers;
+    [SerializeField] private GenericAnimationJoint[] feederRollers;
+    [Tooltip("deg/s")]
+    [SerializeField] private float rollerSpeed = 900f;
+    [SerializeField] private WheelCollider[] wheels;
+    [Tooltip("Same order as wheels")]
+    [SerializeField] private Transform[] wheelModels;
 
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _coral;
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _algae;
@@ -119,6 +143,8 @@ public class Poseidon : ReefscapeRobotBase
 
     // Superstructure
     private PoseidonSetpoint _goal;
+    private float _coralPitch;
+    private ConfigurableJoint _armJoint;
     private float _elevatorPosition;
     private float _elevatorSpeed;
     private float _armPosition;
@@ -136,6 +162,7 @@ public class Poseidon : ReefscapeRobotBase
     private Vector3 _retreatFrom;
     private bool _waitForRelease;
     private float _lastFeedTime = float.NegativeInfinity;
+    private float[] _wheelRoll;
 
     /// <summary>Level chosen with the level buttons, 1-4.</summary>
     public int SelectedLevel { get; private set; } = 4;
@@ -150,6 +177,7 @@ public class Poseidon : ReefscapeRobotBase
         DisableStateMachine(); // base.Start() turns it on
 
         arm.SetPid(armPid);
+        _armJoint = arm.GetComponent<ConfigurableJoint>();
 
         RobotGamePieceController.SetPreload(coralClawState);
         _coral = RobotGamePieceController.GetPieceByName(ReefscapeGamePieceType.Coral.ToString());
@@ -168,6 +196,7 @@ public class Poseidon : ReefscapeRobotBase
             if (scorer.Alliance == Alliance) _ownProcessor = scorer.transform;
 
         _goal = idle;
+        _wheelRoll = new float[wheels.Length];
         ReadSuperstructure();
     }
 
@@ -191,6 +220,12 @@ public class Poseidon : ReefscapeRobotBase
     private void LateUpdate()
     {
         arm.UpdatePid(armPid);
+
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            _wheelRoll[i] = Mathf.Repeat(_wheelRoll[i] + wheels[i].rpm * 6f * Time.deltaTime, 360f);
+            wheelModels[i].localRotation = Quaternion.Euler(_wheelRoll[i], wheels[i].steerAngle, 0f);
+        }
     }
 
     private void FixedUpdate()
@@ -202,6 +237,7 @@ public class Poseidon : ReefscapeRobotBase
             UpdateSequence();
             UpdateRetreat();
             MoveSuperstructure();
+            PitchCoral();
         }
         else
         {
@@ -211,6 +247,7 @@ public class Poseidon : ReefscapeRobotBase
 
         UpdateGamePieces(robotEnabled);
         UpdateStatus(robotEnabled);
+        SpinRollers();
     }
 
     public override bool AtSetpoint()
@@ -277,7 +314,9 @@ public class Poseidon : ReefscapeRobotBase
         }
         else if (CurrentRobotMode == ReefscapeRobotMode.Algae && IntakeAction.IsPressed() && !HasAlgae && !ClawHasCoral())
         {
-            bool nearReef = FlatDistance(transform.position, GetReef().transform.position) <= reefAlgaeRange;
+            Vector3 reef = GetReef().transform.position;
+            bool nearReef = FlatDistance(transform.position, reef) <= reefAlgaeRange
+                            && Vector3.Dot(transform.forward, reef - transform.position) > 0f;
             Begin(nearReef ? ReefAlgae() : Lollipop(), IntakeAction);
         }
         else if (_coral.currentStateNum == coralFeederState.stateNum && _coral.atTarget && !HasAlgae && !_retreating)
@@ -337,8 +376,7 @@ public class Poseidon : ReefscapeRobotBase
     /// <param name="chosenSide">True: go to the given side of the nearest face and wait for Place.</param>
     private IEnumerator ScoreCoral(bool chosenSide, bool alignLeft)
     {
-        var level = coralLevels[SelectedLevel - 1];
-
+        PoseidonCoralLevel level = null;
         AlignNode face;
         bool leftNode;
         if (chosenSide)
@@ -351,14 +389,39 @@ public class Poseidon : ReefscapeRobotBase
             face = align.ClosestBranch(GetReef(), SelectedLevel, out leftNode);
         }
 
-        align.SetReefTarget(GetReef(), face, level.reefDistance, leftNode ? level.lateralOffset : -level.lateralOffset);
-        _goal = level.score;
-        while (!AtSetpoint() || !align.AtTarget || chosenSide && !OuttakeAction.IsPressed()) yield return null;
+        // The branch stays locked, but the driver can still change the level until the coral is placed.
+        var reef = GetReef();
+        float distance = 0f;
+        bool square = false;
+        while (level != coralLevels[SelectedLevel - 1] || _goal != level.score || !AtSetpoint() ||
+               _coralPitch != level.coralPitch || !align.AtTarget || chosenSide && !OuttakeAction.IsPressed())
+        {
+            bool changed = level != coralLevels[SelectedLevel - 1];
+            level = coralLevels[SelectedLevel - 1];
+
+            // A big arm swing sweeps past the branches: back off first, swing, then drive in.
+            bool swinging = Mathf.Abs(ArmAngle() - level.score.armAngle) > armSwingMargin;
+            float fromReef = Vector3.Dot(transform.position - reef.transform.position, face.transform.forward);
+            if (!swinging || fromReef > armSwingDistance - 0.1f) _goal = level.score;
+
+            // Up against the reef a crooked robot wedges a bumper corner and can't turn, so square up just short of it.
+            square |= Vector3.Angle(transform.forward, -face.transform.forward) < squareUpAngle;
+            float wanted = level.reefDistance;
+            if (swinging) wanted = Mathf.Max(wanted, armSwingDistance);
+            else if (!square) wanted += squareUpDistance;
+            if (changed || wanted != distance)
+            {
+                distance = wanted;
+                align.SetReefTarget(reef, face, distance, leftNode ? level.lateralOffset : -level.lateralOffset);
+            }
+
+            yield return null;
+        }
 
         _placed = true;
         _goal = level.scored;
         float start = Time.time;
-        while (Time.time - start < level.releaseDelay) yield return null;
+        while (Time.time - start < level.releaseDelay || !CoralInClaw) yield return null;
         ReleaseCoral(level);
         while (!AtSetpoint()) yield return null;
         align.Stop();
@@ -383,14 +446,13 @@ public class Poseidon : ReefscapeRobotBase
         }
 
         _wantAlgae = false;
-        _goal = face.LowAlgae ? afterAlgaeL2 : afterAlgaeL3;
-        start = Time.time;
-        while (!AtSetpoint() && Time.time - start < reefAlgaeLiftTimeout) yield return null;
 
-        float backedOut = distance + reefAlgaeBackOut;
-        while (distance < backedOut)
+        // Lifting straight away would jam a held algae against the branches above it.
+        float grabbed = distance;
+        while (distance < grabbed + reefAlgaeBackOut)
         {
-            distance = Mathf.MoveTowards(distance, backedOut, reefAlgaeSpeed * Time.fixedDeltaTime);
+            if (distance > grabbed + reefAlgaeLiftDistance) _goal = face.LowAlgae ? afterAlgaeL2 : afterAlgaeL3;
+            distance = Mathf.MoveTowards(distance, grabbed + reefAlgaeBackOut, reefAlgaeSpeed * Time.fixedDeltaTime);
             align.SetReefTarget(reef, face, distance, 0f, true);
             yield return null;
         }
@@ -409,6 +471,14 @@ public class Poseidon : ReefscapeRobotBase
     private IEnumerator ScoreNet()
     {
         // The back of the robot faces the net and the arm throws over it.
+        // Turn around first: the arm would hit the barge if it went up while facing it.
+        Vector3 turnPosition = NetPosition() + OwnSide() * (netTurnDistance - netDistance);
+        while (Vector3.Angle(transform.forward, OwnSide()) > netTurnAngle)
+        {
+            align.SetTarget(turnPosition, OwnSide(), true);
+            yield return null;
+        }
+
         _goal = beforeNet;
         align.SetTarget(NetPosition(), OwnSide(), true);
         while (!AtSetpoint() || !align.AtTarget) yield return null;
@@ -514,6 +584,25 @@ public class Poseidon : ReefscapeRobotBase
         StepProfiles(ElevatorHeight(), ArmAngle());
         elevator.SetTarget(_elevatorPosition * InchesPerMetre);
         arm.SetTargetAngle(_armPosition - armZeroAngle).withAxis(JointAxis.X).flipDirection();
+
+        // GenericJoint sets this to infinity every time the robot is enabled.
+        var drive = _armJoint.angularXDrive;
+        drive.maximumForce = armMaxTorque;
+        _armJoint.angularXDrive = drive;
+    }
+
+    /// <summary>
+    /// The claw holds coral between side wheels, so on the real robot the branch turns it as it goes on. A held piece is
+    /// rigid here, so the claw target turns instead.
+    /// </summary>
+    private void PitchCoral()
+    {
+        float pitch = 0f;
+        foreach (var level in coralLevels)
+            if (_goal == level.score || _goal == level.scored) pitch = level.coralPitch;
+
+        _coralPitch = Mathf.MoveTowards(_coralPitch, pitch, coralPitchSpeed * Time.fixedDeltaTime);
+        coralClawState.stateTarget.localRotation = Quaternion.Euler(180f + _coralPitch, 0f, 0f);
     }
 
     /// <summary>
@@ -596,6 +685,22 @@ public class Poseidon : ReefscapeRobotBase
 
         // The station drops for any held Intake button, so keep it out of range when we can't take a coral.
         CurrentCoralStationMode.DropDistance = coralMode && !hasCoral ? _stationDropDistance : 0f;
+    }
+
+    private void SpinRollers()
+    {
+        // Left and right rollers turn opposite ways, both pulling the piece in.
+        float clawSpeed = _ejecting ? -rollerSpeed : _takeCoral || _wantAlgae || HasAlgae ? rollerSpeed : 0f;
+        foreach (var roller in clawRollers)
+            Spin(roller, JointAxis.Z, -Mathf.Sign(roller.transform.localPosition.x) * clawSpeed);
+        foreach (var roller in feederRollers)
+            Spin(roller, JointAxis.Y, Mathf.Sign(roller.transform.localPosition.x) * (_feeding ? rollerSpeed : 0f));
+    }
+
+    private static void Spin(GenericAnimationJoint roller, JointAxis axis, float speed)
+    {
+        roller.rollerAxis = axis;
+        roller.VelocityRoller(speed);
     }
 
     private void UpdateStatus(bool robotEnabled)

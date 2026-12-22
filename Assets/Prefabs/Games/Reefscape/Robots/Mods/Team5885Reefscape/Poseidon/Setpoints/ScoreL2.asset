@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bde5c9bbc49c864cad09258532ac2fc, type: 3}
   m_Name: ScoreL2
   m_EditorClassIdentifier: 
-  elevatorHeight: 0.28
-  armAngle: -70
+  elevatorHeight: 0.366
+  armAngle: -71.5

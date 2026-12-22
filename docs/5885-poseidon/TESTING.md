@@ -1,0 +1,98 @@
+# Poseidon play-mode tests
+
+Run in `Assets/Scenes/Reefscape/Reefscape.unity` with a virtual gamepad on the robot's normal input actions.
+The robot was teleported to each start pose, then driven with sticks and buttons. A place, net or processor shot
+passes only if the game's own scoring counts it. The match timer was held for most tests.
+
+Counts are for the current prefab (arm torque limit 50 N m) unless a row says otherwise.
+
+## Results
+
+| Test | Blue | Red | Notes |
+|---|---|---|---|
+| L1, hold RT | 8/8 | 3/3 | reef algae removed first |
+| L2, hold RT | 18/18 | 7/7 | same |
+| L3, hold RT | 18/18 | 7/7 | same |
+| L4, hold RT | 18/18 | 7/7 | same |
+| LB/RB then RT, live L4 to L2, cancel by release, Stow with RT held, force eject | 6/6 | 6/6 | one run of each per alliance |
+| Station load, up to 0.3 m off centre, up to 15 deg | 25/25 | 18/18 | one coral each, about 0.75 s from hopper to claw |
+| Station load, 0.55 m off centre | 8/12 | 2/2 | see problem 2 |
+| Reef algae | 12/12 | 18/18 | low and high faces, tilt 0.9 deg or less |
+| Processor | 6/6 | 9/9 | plus one failure on Red, see problem 5 |
+| Net | 11/13 | 22/22 | final net code, see problem 4 |
+| Lollipop | 5/5 | 7/7 | valid attempts only, see "Discarded results" |
+| Load and score, 5 in a row | 5/5, 4/5 | 5/5 | see problem 6 |
+| Full-speed retreat and spin from the L4 pose | 2/2 | 1/1 | no tilt |
+| Match reset | 1/1 | 3/3 | preload back in the claw; the Blue run was before the torque limit |
+| Disabled at the end of auto mid-score, then enabled | 1/1 | 1/1 | scores L4 after enabling |
+
+Every setpoint settles within 1.05 s. After settling, the largest drift was 0.8 mm (elevator) and 1.9 deg (arm,
+while pushing on algae).
+
+## Coral placement lifting the robot
+
+The held coral's colliders belong to the arm, so a coral pushed onto a branch by an arm of unlimited strength levers
+up the chassis. Lift and pitch are measured every physics step.
+
+| Case | Lift | Pitch |
+|---|---|---|
+| Before, L3, release 0.17 s / 0.21 s after the slam starts | 17 / 218 mm | 3.2 / 24.9 deg |
+| Before, L4, release 0.28 s | 136 mm | 10.3 deg |
+| Before, L2 or L3 blocked by reef algae | 32 to 54 mm | 3.7 to 10 deg |
+| Now, L2, L3 and L4 (9 measured places each on Blue, both sides) | 0.2 mm or less | 0.04 deg or less |
+| Now, L2 or L3 blocked by reef algae (3 places) | 1.7 mm or less | 0.16 deg or less |
+
+The "before" L3 and L4 rows come from a sweep of the release time, not from one fixed old setting. The fix is earlier
+release plus an arm torque limit. The arm speed and acceleration limits are unchanged.
+
+## Changed values
+
+| Value | Old | New | Why |
+|---|---|---|---|
+| Score L2 / Scored L2 elevator | 0.28 m (real) | 0.366 m | coral lines up with the branch |
+| Score L2 / Scored L2 arm | -70 / -35 deg (real) | -71.5 / -50 deg | same |
+| L2 coral pitch in the claw | none | 53 deg | a held coral is rigid here; on the robot the branch turns it |
+| L2 release | 0.1 s, +6 | 0 s, -2, 1.5 m/s cap, 0.3 s | the old push flung the coral |
+| L3 / L4 release delay | 0.1 s | 0.13 / 0.18 s | 0.1 s often missed, later lifts the robot |
+| L1 distance / lateral offset | 1.311 / 0.279 m | 1.321 / 0.30 m | claw caught on a branch |
+| Arm torque limit | none | 50 N m | stops the arm lifting the robot |
+| Net throw | 8 | 5.25 | 8 threw over the net; 4.5 to 6 scored |
+| Coral and algae intake pull | strong | weak, larger reach | the reaction force tipped the robot |
+
+All other setpoints match the robot code. Script changes: the robot backs off before a large arm swing, squares up
+before the last 8 cm, backs out before lifting reef algae, turns clear of the barge before raising for the net, and
+uses the lollipop pickup when facing away from the reef.
+
+## Known problems
+
+1. **L3 fails while the face still has its algae.** L2 fails too on low-algae faces. The arm stops against the algae,
+   or the game rejects a coral that touches it. The robot waits until RT is released. L4 works on every face, and L2
+   works on high-algae faces.
+2. **Far off centre at the station.** Four of 12 Blue loads at 0.55 m failed: one got no coral, and three tipped the
+   robot 10 to 13.5 deg (coral still loaded). In the attempt that was traced, it had driven onto a loose coral.
+3. **The elevator sags while disabled**, by 18 to 295 mm in 3 s.
+4. **Two of 13 Blue net shots missed.** Same start poses scored on Red. Cause not found.
+5. **One Red processor attempt got stuck**, tilted 14 deg, after starting 1.3 m from the processor. Starts at 1.5 to
+   1.7 m all worked. Cause not confirmed.
+6. **One L4 in a Blue 5-in-a-row did not count.** Earlier tests had probably filled both L4 branches on that face.
+   Not confirmed.
+
+## Discarded results
+
+These are tester faults, not counted above:
+
+- Seven Blue loads (and what followed them) after the game's 60 coral per alliance ran out.
+- Red runs where the game had only built Blue coral.
+- Two Red 5-in-a-row runs where the tester drove straight into the reef on the way to a station.
+- Lollipop attempts after the tester had knocked that algae away, and pickups that started with algae already held.
+
+## Not tested
+
+- A person driving with a real controller.
+- A full match, including the end of the match.
+- Reef algae still in place for most L2 and L3 tests (it was removed first), and for any Red coral test.
+- Other robots on the field, multiplayer, and the built modpack.
+- Menu, spawn-select and tutorial prefabs, which do not exist yet.
+- The new LED model.
+
+Pictures are in `screenshots/`. The Red ones were checked by eye; the Blue ones were saved but not reviewed.

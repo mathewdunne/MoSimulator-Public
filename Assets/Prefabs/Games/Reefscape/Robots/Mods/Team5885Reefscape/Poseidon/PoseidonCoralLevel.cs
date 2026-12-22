@@ -12,6 +12,8 @@ public class PoseidonCoralLevel : ScriptableObject
     public float reefDistance;
     [Tooltip("Robot centre to face centreline, metres")]
     public float lateralOffset;
+    [Tooltip("Degrees the coral turns about the claw wheels so it lines up with the branch")]
+    public float coralPitch;
 
     [Tooltip("Seconds between starting the placing move and releasing the coral")]
     public float releaseDelay;

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   score: {fileID: 11400000, guid: ab25ef147c8bc3e48b46504f8e1eaf19, type: 2}
   scored: {fileID: 11400000, guid: ab25ef147c8bc3e48b46504f8e1eaf19, type: 2}
-  reefDistance: 1.311
-  lateralOffset: 0.2794
+  reefDistance: 1.321
+  lateralOffset: 0.3
+  coralPitch: 0
   releaseDelay: 0
   releaseForce: {x: 0, y: 0.5, z: 0}
   releaseTime: 0.15

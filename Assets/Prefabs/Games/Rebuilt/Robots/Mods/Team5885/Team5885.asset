@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Team5885
   m_EditorClassIdentifier: 
   modpackName: Wiredcats5885
-  modpackVersion: 26.0.0
+  modpackVersion: 26.0.1
   authorName: FRC 5885 Wiredcats
-  description: 'Pharaoh, the Wiredcats'' 2026 Rebuilt robot, with a turret that
-    shoots on the move.'
+  description: Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots
+    on the move.
   thumbnail: {fileID: 21300000, guid: 27a009c10c965bf46afd7e95f5901f9c, type: 3}
   robots:
   - {fileID: 11400000, guid: ab7bb7bc08412f0409cef542a4541ea0, type: 2}

@@ -32,6 +32,9 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - Unity MCP: Unity is 2023.2.22f1; the MCP-for-Unity bridge sometimes needs "Start Session" pressed in
   Window > MCP for Unity. `execute_code` uses CodeDom (C# 6: no switch expressions, no `?.` on Unity objects).
 - Commit often on `mod/5885`; never commit the user's unrelated local changes (.vscode, Packages, ProjectSettings).
+  `.vscode/settings.json`, `Packages/manifest.json` and `packages-lock.json` are hidden locally with
+  `git update-index --skip-worktree` (local solution name, Unity MCP package). After a modpack build, `git restore`
+  the `.meta` files the build stamps with `assetBundleName` instead of committing them.
 
 ## Framework gotchas (learned the hard way)
 - `GenericJoint` / turret PID output (Max) is a target angular velocity in **rad/s**: keep it at 2–15.

@@ -81,6 +81,7 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
   - Workshop page images (2026-12-21): `renders/workshop_front_intake_blue` (neutral zone, intake down) and `renders/workshop_shooting_red` (red zone, shot frozen mid-air, fuel in the hopper). Each is saved as a 1920×1080 PNG and a JPG under 1 MB, so either JPG also works as the main preview. They were rendered in play mode with a temporary URP camera copied from `BlueMainCamera`, post-processing on.
     - For red bumpers in play mode, call `RobotBase.SetAlliance(Red)` and then the private `ApplyAllianceVisuals()`. Also null the turret's private `defaultMap`. Otherwise the turret keeps the blue hub it cached at spawn, and from the red zone `UpdateTarget()` treats the shot as a pass.
     - To move fuel by hand, set `transform.position`. `Physics.SyncTransforms()` overwrites a bare `rb.position` with the old transform.
+  - Every build stamps `assetBundleName: rebuilt_wiredcats5885_assets` into about 50 `.meta` files, some of them shared assets that belong to other mods' bundles. Don't commit them. `git restore` them after building, since the build sets the names again each time.
   - After subscribing on Steam, remove the hand-installed copy from `LocalLow\CascadeStudios\MoSim\Mods`. Otherwise the game finds the mod twice.
 
 ## Four-bar intake (added 2026-12-20)

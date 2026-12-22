@@ -3,58 +3,128 @@ using MoSimCore.Enums;
 using UnityEngine;
 
 /// <summary>
-/// LED status colours after LEDSubsystem in the robot code, plus the selected level (which the real robot showed on its
-/// operator panel instead). The stock Reefscape LedStripController can't show a level, so this replaces it.
-/// Materials need _BaseColor and an enabled _EmissionColor.
+/// The LED patterns of LEDSubsystem in the robot code. The robot has two strips: "Poseidon" (the letters on both side
+/// plates) and "square" (the trident and the back X). Each is a one-pixel-high texture along the panels' U axis.
 /// </summary>
 [RequireComponent(typeof(Poseidon))]
 public class PoseidonLEDs : MonoBehaviour
 {
-    [SerializeField] private Renderer[] statusLeds;
-    [Tooltip("Bottom to top. The first one lights for L1, all four for L4")]
-    [SerializeField] private Renderer[] levelLeds;
-    [SerializeField] private Color levelColor = Color.white;
-    [SerializeField] private float emission = 4f;
+    [Tooltip("LED_Letters_L and LED_Letters_R")]
+    [SerializeField] private Renderer[] poseidonPanels;
+    [Tooltip("LED_Trident and LED_Back")]
+    [SerializeField] private Renderer[] squarePanels;
+    [SerializeField] private float emission = 2f;
 
-    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private const int PoseidonLength = 33;
+    private const int SquareLength = 46;
+    private const float ScrollSpeed = 0.25f; // strips per second
+    private const float AutoLength = 15f;
+    private const float FlashDistance = 1.5f;
+    private const float FlashTime = 0.5f;
+
+    // Coral station poses in the robot code, relative to the field centre. All four are mirrors of this one.
+    private static readonly Vector2 StationPosition = new Vector2(7.52f, 3.02f);
+
+    private static readonly Color[] AutoGradient =
+    {
+        Color.red, Color.red, Color.red, Color.red, Yellow, Yellow, Yellow, Green, Green, Green, Green
+    };
+
+    private static readonly int EmissionMap = Shader.PropertyToID("_EmissionMap");
     private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
+    private static Color Yellow => new Color(1f, 1f, 0f);
+    private static Color Green => new Color(0f, 0.5f, 0f); // WPILib's kGreen
+
     private Poseidon _robot;
-    private MaterialPropertyBlock _block;
+    private Texture2D _poseidon;
+    private Texture2D _square;
+    private float _autoStart;
+    private bool _wasAuto;
+    private bool _wasNearStation;
+    private float _flashStart = float.NegativeInfinity;
 
     private void Awake()
     {
         _robot = GetComponent<Poseidon>();
-        _block = new MaterialPropertyBlock();
+        _poseidon = MakeStrip(PoseidonLength, poseidonPanels);
+        _square = MakeStrip(SquareLength, squarePanels);
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(_poseidon);
+        Destroy(_square);
     }
 
     private void Update()
     {
-        bool disabled = BaseGameManager.Instance == null ||
-                        BaseGameManager.Instance.RobotState == RobotState.Disabled;
-        var status = disabled ? Color.HSVToRGB(Mathf.Repeat(Time.time * 0.25f, 1f), 1f, 1f) : StatusColor();
+        var game = BaseGameManager.Instance;
+        bool robotEnabled = game != null && game.RobotState == RobotState.Enabled;
+        bool auto = robotEnabled && game.GameState == GameState.Auto;
+        if (auto && !_wasAuto) _autoStart = Time.time;
+        _wasAuto = auto;
 
-        foreach (var led in statusLeds) Set(led, status);
-        for (int i = 0; i < levelLeds.Length; i++) Set(levelLeds[i], i < _robot.SelectedLevel ? levelColor : Color.black);
+        bool nearStation = NearStation();
+        if (auto && nearStation && !_wasNearStation) _flashStart = Time.time;
+        _wasNearStation = nearStation;
+
+        for (int i = 0; i < PoseidonLength; i++)
+            _poseidon.SetPixel(i, 0, auto ? AutoCountdown(i) : Pattern(robotEnabled, i, PoseidonLength));
+        for (int i = 0; i < SquareLength; i++)
+            _square.SetPixel(i, 0, auto ? AutoSquare() : Pattern(robotEnabled, i, SquareLength));
+        _poseidon.Apply(false);
+        _square.Apply(false);
     }
 
-    private Color StatusColor()
+    private Color Pattern(bool robotEnabled, int led, int length)
     {
+        float scrolled = Mathf.Repeat((float)led / length - Time.time * ScrollSpeed, 1f);
+        if (!robotEnabled) return Color.HSVToRGB(scrolled, 1f, 1f);
+
         switch (_robot.Status)
         {
-            case Poseidon.RobotStatus.Intaking: return Mathf.Repeat(Time.time, 0.2f) < 0.1f ? Color.yellow : Color.black;
-            case Poseidon.RobotStatus.Holding: return Color.green;
+            case Poseidon.RobotStatus.Intaking: return Mathf.Repeat(Time.time, 0.2f) < 0.1f ? Yellow : Color.black;
+            case Poseidon.RobotStatus.Holding: return Green;
             case Poseidon.RobotStatus.LiningUp: return Color.blue;
             case Poseidon.RobotStatus.AlgaeLineUp: return Color.cyan;
             case Poseidon.RobotStatus.Resetting: return Color.red * (0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI));
-            default: return Color.white;
+            default: return scrolled >= 0.5f ? Color.white : Color.black;
         }
     }
 
-    private void Set(Renderer led, Color color)
+    /// <summary>Red, yellow and green blocks that run out over the 15 seconds of auto.</summary>
+    private Color AutoCountdown(int led)
     {
-        _block.SetColor(BaseColor, color);
-        _block.SetColor(EmissionColor, color * emission);
-        led.SetPropertyBlock(_block);
+        float remaining = 1f - (Time.time - _autoStart) / AutoLength;
+        return led < remaining * PoseidonLength
+            ? AutoGradient[led * AutoGradient.Length / PoseidonLength]
+            : Color.black;
+    }
+
+    private Color AutoSquare()
+    {
+        return Time.time - _flashStart < FlashTime ? Green : Color.red;
+    }
+
+    private bool NearStation()
+    {
+        var position = new Vector2(Mathf.Abs(transform.position.x), Mathf.Abs(transform.position.z));
+        return Vector2.Distance(position, StationPosition) < FlashDistance;
+    }
+
+    private Texture2D MakeStrip(int length, Renderer[] panels)
+    {
+        var strip = new Texture2D(length, 1, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        var block = new MaterialPropertyBlock();
+        block.SetTexture(EmissionMap, strip);
+        block.SetColor(EmissionColor, Color.white * emission);
+        foreach (var panel in panels) panel.SetPropertyBlock(block);
+        return strip;
     }
 }

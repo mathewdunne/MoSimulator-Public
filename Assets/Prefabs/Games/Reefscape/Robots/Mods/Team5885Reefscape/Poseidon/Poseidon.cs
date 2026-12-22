@@ -134,6 +134,8 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private WheelCollider[] wheels;
     [Tooltip("Same order as wheels")]
     [SerializeField] private Transform[] wheelModels;
+    [Tooltip("The bend, then the lower and upper sliding links")]
+    [SerializeField] private Transform[] cableChain;
 
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _coral;
     private RobotGamePieceController<ReefscapeGamePiece, ReefscapeGamePieceData>.GamePieceControllerNode _algae;
@@ -226,6 +228,12 @@ public class Poseidon : ReefscapeRobotBase
             _wheelRoll[i] = Mathf.Repeat(_wheelRoll[i] + wheels[i].rpm * 6f * Time.deltaTime, 360f);
             wheelModels[i].localRotation = Quaternion.Euler(_wheelRoll[i], wheels[i].steerAngle, 0f);
         }
+
+        // The bend of a hanging chain travels at half the carriage speed and picks up the links above it. See MODEL.md.
+        float bend = 0.5f * ElevatorHeight();
+        SetHeight(cableChain[0], 0.4545f + bend);
+        SetHeight(cableChain[1], 0.5845f + Mathf.Max(0f, bend - 0.13f));
+        SetHeight(cableChain[2], 0.7145f + Mathf.Max(0f, bend - 0.26f));
     }
 
     private void FixedUpdate()
@@ -697,6 +705,13 @@ public class Poseidon : ReefscapeRobotBase
             Spin(roller, JointAxis.Y, Mathf.Sign(roller.transform.localPosition.x) * (_feeding ? rollerSpeed : 0f));
     }
 
+    private static void SetHeight(Transform link, float height)
+    {
+        var position = link.localPosition;
+        position.y = height;
+        link.localPosition = position;
+    }
+
     private static void Spin(GenericAnimationJoint roller, JointAxis axis, float speed)
     {
         roller.rollerAxis = axis;
@@ -706,7 +721,7 @@ public class Poseidon : ReefscapeRobotBase
     private void UpdateStatus(bool robotEnabled)
     {
         if (_wantAlgae && !align.Active || _feeding) Status = RobotStatus.Intaking;
-        else if (align.Active) Status = CurrentRobotMode == ReefscapeRobotMode.Algae && !HasAlgae && !ClawHasCoral()
+        else if (align.Active && !_placed) Status = CurrentRobotMode == ReefscapeRobotMode.Algae && !HasAlgae && !ClawHasCoral()
             ? RobotStatus.AlgaeLineUp
             : RobotStatus.LiningUp;
         else if (_retreating || _placed) Status = RobotStatus.Resetting;

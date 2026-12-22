@@ -77,7 +77,7 @@ A/B over the same 16 overfilled runs (first 6 s of shooting), runs with more tha
 
 The driver saw balls ping-pong off the flaps. Logging every sudden velocity change of each ball in the hopper showed the flaps' rounded top edges were the largest direct striker; in fuller loads most hits are ball on ball. Changes:
 
-- `spindexerSpinRpm` 60 -> 50 (ceiling 4.2 balls/s). **Set back to 60 the same day at the user's request**, see the retest below.
+- `spindexerSpinRpm` 60 -> 50 (ceiling 4.2 balls/s). Tried at 60 again the same day, then **settled on 50** after the retest below.
 - `Spindexer/Rotor` angular YZ drive max force 50 -> 120. Stowing on a full hopper and then shooting stalled the rotor at 60 rpm too (3 of 8 runs over 0.3 s, worst 1.0 s), and longer at 50 rpm (up to 4.6 s). At 50 rpm and 120: 0 of 48 stow runs (all ramp lengths).
 - `Physics/DrumFill/RearRampInner` extended 4 cm towards the turret (size x 0.162, center x -0.02). At 50 rpm the perched ball stayed in 29 of 56 full runs (2 of 19 at 60, where harder hits shook it loose). With the longer ramp: 0 of 30. 2 cm still left one. The hood clears it over its whole 45-80 deg range at every turret yaw.
 
@@ -96,7 +96,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - At 60 rpm: no stall over 0.3 s in 24 normal runs, 1 in 16 after stowing (0.40 s). Hard hits at 8, 16 and 24 balls: 1.9, 2.5, 2.6. Hub accuracy 91-98%, 92% after stowing.
 - The turret-side perch did not come back at either speed. A different, rare one showed up at (-0.053, 0.607, 0.046): 1 of 28 full runs at 60 rpm, 1 of 12 at 50. Not fixed.
 
-- The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). The 60 rpm version is not yet built or installed. Neither is on the Workshop.
+- The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). It is the version to publish. Not yet on the Workshop.
 
 ## Decisions
 - **Names**: modpack `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.

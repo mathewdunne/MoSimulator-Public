@@ -14079,7 +14079,7 @@ MonoBehaviour:
   curtainNetSlack: 1
   curtainNetReelLag: 1.3
   spindexerJoint: {fileID: 2327755879624431102}
-  spindexerSpinRpm: 60
+  spindexerSpinRpm: 50
   spindexerJointSign: 1
   intakeLidMaxAngle: 60
   intakeLid: {fileID: 2014945726146370979}

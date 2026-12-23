@@ -26,7 +26,7 @@ Polish comes after the driver has tested it.
 The real robot had a second driver on a touch panel choosing the branch and level, and the driver held RT to do the whole score.
 | Action | Behaviour |
 |---|---|
-| Dpad down / right / left / up (framework Stow, RobotSpecial, IntakeModeToggle, RobotModeToggle) | **Select** L1 / L2 / L3 / L4. It latches like the operator panel and moves nothing. Default L4. Ignored while the right stick is pressed (camera). `PoseidonLevelHud` shows it in the bottom corner of the screen. MoSim's docs don't cover on-screen UI and tell modders to assume anything undocumented is unsupported, so **ask the MoSim team before publishing with it** (to drop it, remove the component from the prefab) |
+| Dpad down / left / right / up (framework Stow, IntakeModeToggle, RobotSpecial, RobotModeToggle) | **Select** L1 / L2 / L3 / L4. It latches like the operator panel and moves nothing. Default L4. Ignored while the right stick is pressed (camera). `PoseidonLevelHud` shows it in the bottom corner of the screen. MoSim's docs don't cover on-screen UI and tell modders to assume anything undocumented is unsupported, so **ask the MoSim team before publishing with it** (to drop it, remove the component from the prefab) |
 | Place, hold (RT) | Auto-score coral at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
 | AutoAlignRight, tap (RB) | Start the feeder. It latches until a coral has gone in. The station drops once the robot's back faces it; handoff to the claw is automatic |
 | Intake, hold (LT) | Score algae in the net: align, raise, throw |

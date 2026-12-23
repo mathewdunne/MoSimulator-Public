@@ -207,12 +207,12 @@ public class Poseidon : ReefscapeRobotBase
     {
         base.Update();
 
-        // Dpad down, right, left and up. With the right stick pressed the dpad moves the camera.
+        // Dpad down, left, right and up. With the right stick pressed the dpad moves the camera.
         if (!RightStickModifierAction.IsPressed())
         {
             if (StowAction.triggered) SelectedLevel = 1;
-            else if (RobotSpecialAction.triggered) SelectedLevel = 2;
-            else if (IntakeModeToggleAction.triggered) SelectedLevel = 3;
+            else if (IntakeModeToggleAction.triggered) SelectedLevel = 2;
+            else if (RobotSpecialAction.triggered) SelectedLevel = 3;
             else if (RobotModeToggleAction.triggered) SelectedLevel = 4;
         }
 

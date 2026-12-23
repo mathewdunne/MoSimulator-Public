@@ -38,7 +38,7 @@ Shots were spread along both nets, 0.66 to 3.33 m from the field centre. None fe
 releasing (problem 7), two that followed a jam and tracked the wrong algae, and one where the tester failed to load an algae.
 
 ## Face buttons and dpad
-Blue, virtual gamepad, one run each. All passed: dpad down/right/left/up picks L1 to L4 and is ignored with the right stick pressed; A does nothing with
+Blue, virtual gamepad, one run each. All passed: dpad down/right/left/up picks L1 to L4 (L2 and L3 have since been swapped: left is L2, right is L3; not rerun) and is ignored with the right stick pressed; A does nothing with
 the arm down and places after RT is let go short of the target; B ejects while RT is still held; X cancels RT and stops the feeder; Y hands off a coral
 that was waiting for the robot to back away. On the installed build: A places while RT is still held, and B ejects held algae.
 

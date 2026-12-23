@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="27.2" data-width="1920" data-height="1080">
+      <video id="v1" class="clip" src="assets/footage/V1_c0.mp4" data-start="0" data-duration="1.733" data-media-start="0.9" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v2" class="clip" src="assets/footage/V1_c2.mp4" data-start="1.733" data-duration="1.3" data-media-start="1.2" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v3" class="clip" src="assets/footage/V2b_c1.mp4" data-start="3.033" data-duration="1.3" data-media-start="0.65" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v4" class="clip" src="assets/footage/H3_c2.mp4" data-start="4.333" data-duration="2.2" data-media-start="0" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v5" class="clip" src="assets/footage/H4_c0.mp4" data-start="6.533" data-duration="0.867" data-media-start="1.35" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v6" class="clip" src="assets/footage/H3_c0.mp4" data-start="7.4" data-duration="1.733" data-media-start="0" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v7" class="clip" src="assets/footage/L1_c1.mp4" data-start="9.133" data-duration="0.867" data-media-start="0.95" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v8" class="clip" src="assets/footage/L2_c1.mp4" data-start="10" data-duration="0.867" data-media-start="0.95" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v9" class="clip" src="assets/footage/L3_c1.mp4" data-start="10.867" data-duration="0.867" data-media-start="1.05" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v10" class="clip" src="assets/footage/L4b_c0.mp4" data-start="11.733" data-duration="0.867" data-media-start="0.95" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v11" class="clip" src="assets/footage/L4b_c1.mp4" data-start="12.6" data-duration="0.867" data-media-start="1.4" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v12" class="clip" src="assets/footage/AL_c1.mp4" data-start="13.467" data-duration="0.867" data-media-start="1" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v13" class="clip" src="assets/footage/AH_c0.mp4" data-start="14.333" data-duration="1.333" data-media-start="0.95" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v14" class="clip" src="assets/footage/NT3_c0.mp4" data-start="15.667" data-duration="2.167" data-media-start="0.9" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v15" class="clip" src="assets/footage/NT3_c1.mp4" data-start="17.833" data-duration="0.867" data-media-start="1.9" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v16" class="clip" src="assets/footage/DR5_c0.mp4" data-start="18.7" data-duration="0.433" data-media-start="1.2" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v17" class="clip" src="assets/footage/VS_c0.mp4" data-start="19.133" data-duration="0.433" data-media-start="0.9" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v18" class="clip" src="assets/footage/VS_c0.mp4" data-start="19.567" data-duration="0.433" data-media-start="1.6" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v19" class="clip" src="assets/footage/V2_c2.mp4" data-start="20" data-duration="0.867" data-media-start="1.4" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v20" class="clip" src="assets/footage/VL_c2.mp4" data-start="20.867" data-duration="1.3" data-media-start="1" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v21" class="clip" src="assets/footage/VL_c0.mp4" data-start="22.167" data-duration="1.3" data-media-start="1.6" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <video id="v22" class="clip" src="assets/footage/VE2_c1.mp4" data-start="23.467" data-duration="3.733" data-media-start="0" data-track-index="1" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0"
+        data-duration="27.2" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"
+        style="z-index:5"></div>
+      <audio id="music" class="clip" src="assets/audio/breakbeat-brunoxe.m4a" data-start="0" data-duration="27.2"
+        data-track-index="3" data-volume="0.78" data-fade-out="1.6"></audio>
+      <audio id="sfx-impact" class="clip" src="assets/sfx/impact.mp3" data-start="2.362" data-duration="2.6"
+        data-track-index="4" data-volume="0.624"></audio>
+      <audio id="sfx-whoosh" class="clip" src="assets/sfx/whoosh.mp3" data-start="18.67" data-duration="0.6"
+        data-track-index="4" data-volume="0.702"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

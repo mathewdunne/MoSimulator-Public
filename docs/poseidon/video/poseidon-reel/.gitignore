@@ -1,0 +1,9 @@
+# Large media stays out of git. Keep the graded clips backed up somewhere else.
+assets/footage/
+assets/audio/
+assets/sfx/
+renders/
+# HyperFrames caches: check reports, snapshots and the media ledger
+.hyperframes/
+.media/
+node_modules/

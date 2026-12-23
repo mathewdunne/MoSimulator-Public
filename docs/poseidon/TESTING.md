@@ -136,6 +136,7 @@ net.
 2. **Far off centre at the station.** Four of 12 Blue loads at 0.55 m failed: one got no coral, and three tipped the
    robot 10 to 13.5 deg (coral still loaded). In the attempt that was traced, it had driven onto a loose coral.
 3. Fixed: the elevator sagged while disabled.
+   Also fixed: it shot up 0.8 m and came back down when the robot was first enabled. Now 3/3 spawns (one enabled, two match resets) only rise the 0.1 m to idle.
 4. Probably fixed: two of 13 Blue net shots missed. See "Net release after the arm stops".
 5. **One Red processor attempt got stuck**, tilted 14 deg, after starting 1.3 m from the processor. Starts at 1.5 to
    1.7 m all worked. Cause not confirmed.

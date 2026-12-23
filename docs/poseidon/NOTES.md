@@ -66,13 +66,13 @@ Poseidon                 tag BlueRobot, layer Robot (every child too)
   Bumpers*, BumperNumbers*   four box colliders on Bumpers, not triggers, y 0.029 to 0.146
   Hopper                 CoralIntake (BoxCollider trigger + ReefscapeGamePieceIntake), HopperTarget, FeederTarget
   Feeder*                FeederRoller_*. Keep its X = -15 deg
-  Elevator               empty offset parent at (0, 1.0373, 0.238)
-    Carriage*            local position 0. Rigidbody + ConfigurableJoint + GenericJoint, connected to the root Rigidbody
-      Arm*               local position 0. Same three components, connected to the Carriage Rigidbody
-        ClawRoller_L/R*, CoralTarget, AlgaeTarget, AlgaeIntake
+  Carriage*              local position (0, 1.0373, 0.238). Rigidbody + ConfigurableJoint + GenericJoint, connected to the root Rigidbody
+    Arm*                 local position 0. Same three components, connected to the Carriage Rigidbody
+      ClawRoller_L/R*, CoralTarget, AlgaeTarget, AlgaeIntake
 ```
-The `Elevator` parent matters: `GenericElevator` reads the stage's local position as its height, and in the FBX `Carriage` sits at y 1.0373, which would
-read as 40.8 in. `Arm` needs no offset parent, because its pivot is the `Carriage` origin.
+`GenericElevator` reads the stage's local position as its height, so `Carriage` uses the starting offset (`useStartingOffset` in `setStageOverrides`).
+`SetPid` clears that flag and the first `SetTarget` puts it back; until then the height reads 1.0373 m too high. `Poseidon.cs` therefore calls
+`SetTarget` once before its first reading, in the first `FixedUpdate`, because the order of the two `Start` methods varies.
 
 Layers: `Robot` is 6, `Coral` 7, `Algae` 8. Colliders on the robot are `Robot` and **untagged**, except the root (118, 2910, 9496).
 `RobotBase` adds the interpolation, joint stabiliser and RSL components itself, and `ReefscapeRobotBase` adds the push-penalty scorer. Bumper colliders are

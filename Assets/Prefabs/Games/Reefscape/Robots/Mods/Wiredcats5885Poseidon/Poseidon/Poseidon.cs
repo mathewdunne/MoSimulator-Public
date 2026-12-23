@@ -162,6 +162,7 @@ public class Poseidon : ReefscapeRobotBase
     private Vector3 _retreatFrom;
     private bool _waitForRelease;
     private float[] _wheelRoll;
+    private bool _superstructureRead;
 
     /// <summary>Level chosen with the dpad, 1-4.</summary>
     public int SelectedLevel { get; private set; } = 4;
@@ -202,7 +203,6 @@ public class Poseidon : ReefscapeRobotBase
 
         _goal = idle;
         _wheelRoll = new float[wheels.Length];
-        ReadSuperstructure();
     }
 
     protected override void Update()
@@ -242,6 +242,15 @@ public class Poseidon : ReefscapeRobotBase
     private void FixedUpdate()
     {
         bool robotEnabled = BaseGameManager.Instance.RobotState == RobotState.Enabled;
+
+        if (!_superstructureRead)
+        {
+            // Until its first target the elevator reads 1.04 m too high, and the carriage would jump up to match.
+            // Not in Start: the elevator's own Start may not have run yet.
+            elevator.SetTarget(0f);
+            ReadSuperstructure();
+            _superstructureRead = true;
+        }
 
         if (robotEnabled)
         {

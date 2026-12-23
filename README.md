@@ -7,7 +7,7 @@ the controls and automation are based on their competition code.
 | [<img src="docs/pharaoh/renders/thumbnail.png" alt="Pharaoh, 2026 Rebuilt">](#pharaoh-2026-rebuilt) | [<img src="docs/poseidon/renders/thumbnail.jpg" alt="Poseidon, 2025 Reefscape">](#poseidon-2025-reefscape) |
 | 2026 Rebuilt | 2025 Reefscape |
 | Turret that shoots on the move | One-button coral scoring on the closest branch |
-| **[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535)** | Not yet public on the Steam Workshop |
+| **[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535)** | **[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861746469)** |
 
 To play, subscribe to a robot on the Workshop, then start MoSim and pick it in that robot's game.
 
@@ -37,6 +37,8 @@ https://github.com/user-attachments/assets/19da52d0-50bb-43cd-98a2-98c6321c89dd
 
 https://github.com/user-attachments/assets/4efcec22-b96d-417c-9905-4d261416c58c
 
+[Watch on YouTube](https://www.youtube.com/watch?v=csJ4-CH0sEg)
+
 - Hold one button to line up on the closest branch, raise and score on L1 to L4.
 - Lines up by itself to take algae off the reef and score it in the net.
 - The coral station drops a coral once the robot's back faces it.
@@ -65,10 +67,6 @@ Algae left on the reef can block L2 and L3, so take it off first. L4 always work
 | Notes | [`docs/pharaoh`](docs/pharaoh/NOTES.md) | [`docs/poseidon`](docs/poseidon/NOTES.md) |
 
 All docs are listed in [`docs/README.md`](docs/README.md). Building and releasing is in [`docs/RELEASING.md`](docs/RELEASING.md).
-
-## Credits
-- Pharaoh video music: "Machine Paradigm" by DEgITx, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened.
-- Poseidon video music: ["Qvimera ft BXe - BreakBeat"](https://www.jamendo.com/track/19869) by BrunoXe, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), shortened.
 
 ---
 

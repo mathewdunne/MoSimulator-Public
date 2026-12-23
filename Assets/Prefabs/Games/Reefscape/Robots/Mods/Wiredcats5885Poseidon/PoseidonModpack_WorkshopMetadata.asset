@@ -18,6 +18,6 @@ MonoBehaviour:
     four levels and algae in the net.
   previewImage: {fileID: 2800000, guid: 01ce46ed48dc7b54894898bfd466a11c, type: 3}
   tags: []
-  visibility: 2
+  visibility: 0
   publishedFileId: 3861746469
   autoBumpPatchOnBuild: 0

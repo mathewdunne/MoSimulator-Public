@@ -26,7 +26,7 @@
 ## Release a pack
 1. Be on `main` with a clean tree. Play-test the robot.
 2. `Tools > Modding > Steam Workshop Uploader`, with Steam running on the account that owns the item. Pick the modpack asset.
-3. Delete the pack's folders under `BuiltMods/` and `BuiltMods/_Staging/` (builds don't clear them, so a renamed DLL would ship beside the new one). Bump the version (26.0.2 and 25.0.1 are already set for the next uploads), then **Build All Platforms + Stage** (needs the Mac and Linux Mono build modules).
+3. Delete the pack's folders under `BuiltMods/` and `BuiltMods/_Staging/` (builds don't clear them, so a renamed DLL would ship beside the new one). Bump the version, then **Build All Platforms + Stage** (needs the Mac and Linux Mono build modules).
 4. Check visibility: every upload sends it. Add a change note and **Upload Staged Build to Steam**.
 5. `git restore` the `.meta` files the build stamped with `assetBundleName`. Commit the version and metadata assets, then tag.
 6. To test the Workshop copy, subscribe and first remove hand-installed copies from `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods`,
@@ -40,7 +40,7 @@ them as zips: the license (section 2) allows distribution only through MoSim's o
 - Upload, then **commit the `publishedFileId`** Steam writes into the metadata. Without it the next upload creates a duplicate item.
 - Subscribe and test. Then set visibility to Public in the metadata and upload again. Add the pack to the README.
 
-### Before making Poseidon public
+### Open for Poseidon (public since 2026-12-23)
 - Ask the MoSim team about `PoseidonLevelHud`. On-screen UI is not in the modding docs, and undocumented features are unsupported
   under the license. To ship without it, remove the component from `Poseidon.prefab`.
 - Work through "Not tested" in `docs/poseidon/TESTING.md`.

@@ -67,7 +67,8 @@ Algae left on the reef can block L2 and L3, so take it off first. L4 always work
 All docs are listed in [`docs/README.md`](docs/README.md). Building and releasing is in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Credits
-Pharaoh video music: "Machine Paradigm" by DEgITx, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened.
+- Pharaoh video music: "Machine Paradigm" by DEgITx, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened.
+- Poseidon video music: ["Qvimera ft BXe - BreakBeat"](https://www.jamendo.com/track/19869) by BrunoXe, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), shortened.
 
 ---
 

@@ -34,7 +34,8 @@ https://github.com/user-attachments/assets/19da52d0-50bb-43cd-98a2-98c6321c89dd
 | Sprint (drive assist off) | RB | E |
 
 ## Poseidon (2025 Reefscape)
-<!-- Poseidon video: paste the GitHub upload link here on its own line, with a blank line before and after. -->
+
+https://github.com/user-attachments/assets/4efcec22-b96d-417c-9905-4d261416c58c
 
 - Hold one button to line up on the closest branch, raise and score on L1 to L4.
 - Lines up by itself to take algae off the reef and score it in the net.

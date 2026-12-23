@@ -133,11 +133,11 @@ hopper (1) → feeder (2) → claw (3). Algae has one state.
 | Coral | (0, -0.546, 0) | (180, 0, 0) | +Z along the coral, pointing down when the arm is at 0 deg; +Y outward along the arm |
 | Algae | (0, -0.770, 0) | (90, 0, 0) | +Z outward along the arm |
 
-With these, a +Z release slides coral down onto a branch and throws algae out of the claw. The Euler angles are derived, so check them with the gizmos.
+With these, a +Z release slides coral down onto a branch and pushes algae out of the claw. The Euler angles are derived, so check them with the gizmos.
 
 **Release.** Forces are impulses in the holding target's local axes.
 - Coral uses `ReleaseGamePieceWithContinuedForce(force, time, maxSpeed)`: a push each step until `time`, only below `maxSpeed`. Time 0 just lets go.
-- Algae uses `ReleaseGamePieceWithForce`, a single impulse.
+- Algae uses `ReleaseGamePieceWithForce`, a single impulse. The net uses 1, just enough to roll it out of the claw.
 
 | Stock coral release | L1 | L2 | L3 | L4 |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ Same recipe as Pharaoh ("Release prep" in `docs/5885-mod/NOTES.md`). Rebuild bot
 - 9496 tags both roots `BlueRobot`; ours are untagged. Check whether that matters.
 - Three tutorial cards exist as template copies. They need images and text.
 - `Team5885Reefscape_WorkshopMetadata.asset` is ready for a first, Private upload. `publishedFileId` stays 0 until Steam sets it. See `docs/RELEASING.md`.
-- Workshop page images: `renders/workshop_L4_blue` (scoring on L4) and `renders/workshop_net_red` (algae thrown at the net), as 1920x1080 PNG and JPG.
+- Workshop page images: `renders/workshop_L4_blue` (scoring on L4) and `renders/workshop_net_red` (algae rolling out of the claw into the net), as 1920x1080 PNG and JPG.
   The pack's `WorkshopPreview.jpg` is the first one. Both are frozen play-mode frames from a temporary camera, as for Pharaoh.
   The LEDs were set back to the line-up pattern, because the state changes at the moment of release.
 

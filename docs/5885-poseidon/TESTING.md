@@ -23,6 +23,20 @@ below used the old buttons, and their processor, lollipop and LB/RB line-up rows
 
 Attempts on a face with no algae, or with two, are not counted.
 
+## Gentler net release
+`netForce` went from 5.25 to 1, so the algae rolls out of the claw into the net instead of being lobbed. Peak rise is measured from the
+algae centre at release. "Scored" means the game's own net scorer holds the algae 2.3 s later.
+
+| `netForce` | Peak height | Rise | Scored |
+|---|---|---|---|
+| 5.25 (before) | 3.09 m | 0.50 to 0.52 m | 4/4 |
+| 1 (now), Blue | 2.59 m | 0.02 m | 6/6 |
+| 1 (now), Red | 2.59 m | 0.02 m | 12/12 |
+
+Shots were spread along both nets, 0.66 to 3.33 m from the field centre. None fell back on the robot. In a separate sweep on Blue, every value from
+0 to 3.5 scored, and 1 also scored with the robot 6 cm too close and 10 cm too far. Not counted: three tries where the robot jammed before
+releasing (problem 7), two that followed a jam and tracked the wrong algae, and one where the tester failed to load an algae.
+
 ## Face buttons and dpad
 Blue, virtual gamepad, one run each. All passed: dpad down/right/left/up picks L1 to L4 and is ignored with the right stick pressed; A does nothing with
 the arm down and places after RT is let go short of the target; B ejects while RT is still held; X cancels RT and stops the feeder; Y hands off a coral
@@ -95,7 +109,7 @@ release plus an arm torque limit. The arm speed and acceleration limits are unch
 | L3 / L4 release delay | 0.1 s | 0.13 / 0.18 s | 0.1 s often missed, later lifts the robot |
 | L1 distance / lateral offset | 1.311 / 0.279 m | 1.321 / 0.30 m | claw caught on a branch |
 | Arm torque limit | none | 50 N m | stops the arm lifting the robot |
-| Net throw | 8 | 5.25 | 8 threw over the net; 4.5 to 6 scored |
+| Net release | 8 | 1 | 8 threw over the net. 5.25 scored but lobbed the algae; at 1 it rolls out like on the real robot, see "Gentler net release" |
 | Coral and algae intake pull | strong | weak, larger reach | the reaction force tipped the robot |
 
 All other setpoints match the robot code. Script changes: the robot backs off before a large arm swing, squares up
@@ -115,6 +129,9 @@ net.
    1.7 m all worked. Cause not confirmed.
 6. **One L4 in a Blue 5-in-a-row did not count.** Earlier tests had probably filled both L4 branches on that face.
    Not confirmed.
+7. **Net line-up can jam on the centre post.** Three of four LT presses with the robot almost level with the centre post (x 2.3, z 0.3) wedged a
+   bumper corner on the barge's centre post, about 14 deg off square in the one that was measured. The robot never releases, and waits until LT is
+   let go. Starts at 0.7 m or more worked.
 
 ## Discarded results
 

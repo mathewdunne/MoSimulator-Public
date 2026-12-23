@@ -2722,7 +2722,7 @@ MonoBehaviour:
   netTurnAngle: 60
   netEndMargin: 0.5
   netArmTimeout: 0.7
-  netForce: {x: 0, y: 0, z: 5.25}
+  netForce: {x: 0, y: 0, z: 1}
   algaeEjectForce: {x: 0, y: 0, z: 4}
   rollerAudio: {fileID: 5926671776860000815}
   clawRollers:

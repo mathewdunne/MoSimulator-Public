@@ -115,7 +115,7 @@ public class Poseidon : ReefscapeRobotBase
     [SerializeField] private float netEndMargin = 0.5f;
     [SerializeField] private float netArmTimeout = 0.7f;
     [Tooltip("Impulses in the algae claw target's local axes")]
-    [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 5.25f);
+    [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 1f);
     [SerializeField] private Vector3 algaeEjectForce = new Vector3(0f, 0f, 4f);
 
     [Header("Audio")]
@@ -468,7 +468,7 @@ public class Poseidon : ReefscapeRobotBase
 
     private IEnumerator ScoreNet()
     {
-        // The back of the robot faces the net and the arm throws over it.
+        // The back of the robot faces the net and the algae rolls out of the claw over it.
         // Turn around first: the arm would hit the barge if it went up while facing it.
         Vector3 turnPosition = NetPosition() + OwnSide() * (netTurnDistance - netDistance);
         while (Vector3.Angle(transform.forward, OwnSide()) > netTurnAngle)

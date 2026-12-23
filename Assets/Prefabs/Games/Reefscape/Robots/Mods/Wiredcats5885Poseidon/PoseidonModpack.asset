@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PoseidonModpack
   m_EditorClassIdentifier: 
   modpackName: Wiredcats5885 Poseidon
-  modpackVersion: 25.0.1
+  modpackVersion: 25.0.2
   authorName: FRC 5885 Wiredcats
   description: Poseidon, the Wiredcats' 2025 Reefscape robot. Scores coral on all
     four levels and algae in the net.

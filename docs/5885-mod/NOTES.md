@@ -99,7 +99,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). Published to the Workshop the same day as modpack 26.0.1, with the item now Public.
 
 ## Decisions
-- **Names**: modpack `WiredCats5885 Pharaoh` (renamed from `Wiredcats5885` on 2026-12-23, see `docs/RELEASING.md`), asset `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
+- **Names**: modpack `Wiredcats5885 Pharaoh` (renamed from `Wiredcats5885` on 2026-12-23, see `docs/RELEASING.md`), asset `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
 - **Model source**: AdvantageScope GLBs, not CAD (Inventor licence gone). Fasteners/bearings stripped, decimated.
 - **Rest pose** of the prefab: intake stowed (116°), hood 80°, turret 0°. Joint targets are offsets from that.
 - **Controls mapping** (real driver, `RobotContainer.configureButtonBindings` → MoSim Rebuilt input). The mod can't rebind the game's input map, so it reads whichever action sits on the real button. Operator controller, operator panel and manual mode are left out on purpose.

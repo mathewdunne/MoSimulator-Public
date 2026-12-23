@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Team5885_WorkshopMetadata
   m_EditorClassIdentifier: 
   modpack: {fileID: 11400000, guid: 08c174495c363ef45ad041b653f959c4, type: 2}
-  title: WiredCats5885 Pharaoh
+  title: Wiredcats5885 Pharaoh
   description: Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots
     on the move.
   previewImage: {fileID: 2800000, guid: eb9b9f78ef7b7604fb289325463d8dcc, type: 3}

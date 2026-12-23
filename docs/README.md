@@ -9,4 +9,4 @@
 | Model | in the notes | [MODEL.md](poseidon/MODEL.md) |
 | Play-mode results | in the notes | [TESTING.md](poseidon/TESTING.md) |
 | Images | [renders](pharaoh/renders/) | [renders](poseidon/renders/), [screenshots](poseidon/screenshots/) |
-| Video | [pharaoh-reel](pharaoh/video/pharaoh-reel/) | |
+| Video | [pharaoh-reel](pharaoh/video/pharaoh-reel/) | [poseidon-reel](poseidon/video/poseidon-reel/) |

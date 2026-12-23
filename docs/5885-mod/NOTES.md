@@ -99,7 +99,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). Published to the Workshop the same day as modpack 26.0.1, with the item now Public.
 
 ## Decisions
-- **Names**: modpack `Wiredcats5885 Rebuilt` (renamed from `Wiredcats5885` on 2026-12-22, see `docs/RELEASING.md`), asset `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
+- **Names**: modpack `Wiredcats 5885 Pharaoh` (renamed from `Wiredcats5885` on 2026-12-23, see `docs/RELEASING.md`), asset `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
 - **Model source**: AdvantageScope GLBs, not CAD (Inventor licence gone). Fasteners/bearings stripped, decimated.
 - **Rest pose** of the prefab: intake stowed (116°), hood 80°, turret 0°. Joint targets are offsets from that.
 - **Controls mapping** (real driver, `RobotContainer.configureButtonBindings` → MoSim Rebuilt input). The mod can't rebind the game's input map, so it reads whichever action sits on the real button. Operator controller, operator panel and manual mode are left out on purpose.
@@ -128,13 +128,13 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - Local test: `Tools/Modding/Robot Variant Switcher`; build: select modpack asset → `Tools/Modding/Build Selected Modpack (Assets + Code)` → `BuiltMods/`.
 - Upload: `Tools/Modding/Steam Workshop Uploader` (needs Steam) — **left for the team to do**.
 - **Workshop upload** (metadata added 2026-12-21): `Team5885_WorkshopMetadata.asset` beside the modpack. Title and description are copied from the modpack. The preview is `WiredcatsLogo.png`, the same image as the in-game mod card (Workshop mods show their Workshop preview there). Visibility is Private for the first upload, and the only tag is the automatic `Rebuilt`.
-  - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885_rebuilt/` since the 2026-12-22 rename (older builds: `rebuilt_wiredcats5885`, `rebuilt_team5885`).
+  - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats_5885_pharaoh/` since the 2026-12-23 rename (older builds: `rebuilt_wiredcats5885`, `rebuilt_team5885`).
   - The first upload saves `publishedFileId` (now 3860723535) into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
   - Every upload also sends the asset's visibility. Once the item is public on Steam, set the asset to Public too. Otherwise the next update hides the item again.
   - Workshop page images (2026-12-21): `renders/workshop_front_intake_blue` (neutral zone, intake down) and `renders/workshop_shooting_red` (red zone, shot frozen mid-air, fuel in the hopper). Each is saved as a 1920×1080 PNG and a JPG under 1 MB, so either JPG also works as the main preview. They were rendered in play mode with a temporary URP camera copied from `BlueMainCamera`, post-processing on.
     - For red bumpers in play mode, call `RobotBase.SetAlliance(Red)` and then the private `ApplyAllianceVisuals()`. Also null the turret's private `defaultMap`. Otherwise the turret keeps the blue hub it cached at spawn, and from the red zone `UpdateTarget()` treats the shot as a pass.
     - To move fuel by hand, set `transform.position`. `Physics.SyncTransforms()` overwrites a bare `rb.position` with the old transform.
-  - Every build stamps `assetBundleName: rebuilt_wiredcats5885_rebuilt_assets` into about 50 `.meta` files, some of them shared assets that belong to other mods' bundles. Don't commit them. `git restore` them after building, since the build sets the names again each time.
+  - Every build stamps `assetBundleName: rebuilt_wiredcats_5885_pharaoh_assets` into about 50 `.meta` files, some of them shared assets that belong to other mods' bundles. Don't commit them. `git restore` them after building, since the build sets the names again each time.
   - After subscribing on Steam, remove the hand-installed copy from `LocalLow\CascadeStudios\MoSim\Mods`. Otherwise the game finds the mod twice.
 
 ## Four-bar intake (added 2026-12-20)

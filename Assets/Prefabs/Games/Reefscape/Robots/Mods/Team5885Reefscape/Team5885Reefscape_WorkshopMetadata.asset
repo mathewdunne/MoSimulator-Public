@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Team5885Reefscape_WorkshopMetadata
   m_EditorClassIdentifier: 
   modpack: {fileID: 11400000, guid: c8e72e9d9e7e4674fa1b21cf06547849, type: 2}
-  title: Wiredcats5885 Reefscape
+  title: Wiredcats 5885 Poseidon
   description: Poseidon, the Wiredcats' 2025 Reefscape robot. Scores coral on all
     four levels and algae in the net.
   previewImage: {fileID: 2800000, guid: 01ce46ed48dc7b54894898bfd466a11c, type: 3}

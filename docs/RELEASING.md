@@ -9,13 +9,13 @@
 | | 2026 Rebuilt | 2025 Reefscape |
 |---|---|---|
 | Robot | Pharaoh | Poseidon |
-| Pack name and Workshop title | Wiredcats5885 Rebuilt | Wiredcats5885 Reefscape |
+| Pack name and Workshop title | Wiredcats 5885 Pharaoh | Wiredcats 5885 Poseidon |
 | Folder under `Assets/Prefabs/Games/` | `Rebuilt/Robots/Mods/Team5885/` | `Reefscape/Robots/Mods/Team5885Reefscape/` |
 | Workshop item | [3860723535](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535) | not uploaded yet |
 | Notes | `docs/5885-mod/` | `docs/5885-poseidon/` |
 
 ## Names and versions
-- New pack: name `Wiredcats5885 <Game>`, folder and asmdef `Team5885<Game>`, docs `docs/5885-<robot>/`, source `ModSource/5885-<robot>/`.
+- New pack: name `Wiredcats 5885 <Robot>`, folder and asmdef `Team5885<Game>`, docs `docs/5885-<robot>/`, source `ModSource/5885-<robot>/`.
   Every pack needs its own asmdef name, because the game loads only one assembly per name.
 - Version is `<season year>.<minor>.<patch>`. Use Bump Minor or Bump Patch. **Bump Major would change the year.**
 - Tag releases `5885-<game>-<version>`, for example `5885-rebuilt-26.0.2`.

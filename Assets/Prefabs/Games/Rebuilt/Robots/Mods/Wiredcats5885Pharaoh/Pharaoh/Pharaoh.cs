@@ -9,7 +9,7 @@ using UnityEngine;
 
 /// <summary>
 /// FRC 5885 — 2026 Rebuilt robot.
-/// Behaviour is ported from frc5885/2026-RobotCode (see docs/5885-mod/robot-behaviour-spec.md):
+/// Behaviour is ported from frc5885/2026-RobotCode (see docs/pharaoh/behaviour-spec.md):
 ///  - Over-the-bumper four-bar intake with a small state machine (intake / deployed / agitate / auto-stow).
 ///    The robot code models it as a pivot; here the driven link is the joint and the rest is solved.
 ///  - Spindexer + kicker feed a single turret (-228..+195 deg, no continuous wrap) with a hooded flywheel.
@@ -25,7 +25,7 @@ using UnityEngine;
 // Ticks before the DriveController (order 0) so the trench lock can read the driver's input and override it
 // in the same physics step (see DriveTicksAfterRobot).
 [DefaultExecutionOrder(-10)]
-public class Robot5885 : RebuiltTurretRobot
+public class Pharaoh : RebuiltTurretRobot
 {
     private enum IntakeState { Initial, Stowed, Intaking, Deployed, WaitingToAgitate, Agitating, Ejecting }
 
@@ -923,7 +923,7 @@ public class Robot5885 : RebuiltTurretRobot
             float probe = DriveController.GetTargetWorldVelocity().magnitude;
             _driveOrder = Mathf.Abs(probe - DriveOrderProbeSpeed) < 1e-5f ? 1 : -1;
             if (_driveOrder < 0)
-                Debug.LogWarning("Robot5885: the DriveController runs before the robot script, so the trench " +
+                Debug.LogWarning("Pharaoh: the DriveController runs before the robot script, so the trench " +
                                  "lock only holds the heading.");
         }
         return _driveOrder > 0;

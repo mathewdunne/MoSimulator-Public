@@ -1,39 +1,36 @@
 # CLAUDE.md — MoSimulator-Public (FRC 5885 mod work)
 
-This fork of the MoSimulator public repo holds **FRC team 5885's robot mods**, one modpack per game, all on `main`.
+This fork of the MoSimulator public repo holds **FRC team 5885's robot mods**, one modpack per game, all on `main`:
+**Pharaoh** (2026 Rebuilt) and **Poseidon** (2025 Reefscape). Neither is the default: say which one you mean.
 Branching, naming, versions and Steam releases are in `docs/RELEASING.md`. Read it before renaming, building or publishing a pack.
 
-The first mod is the 2026 Rebuilt robot, Pharaoh. There is also a mod of 5885's **2025 Reefscape robot, Poseidon**. It is a separate modpack
-because a pack belongs to one game: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/`. Its docs are in
-`docs/5885-poseidon/` (start with `PLAN.md`; `FRAMEWORK.md` has the play-test recipe, `TESTING.md` the known problems) and its
-model source in `ModSource/5885-poseidon/`. Everything below is about the 2026 robot unless it says otherwise.
-
 ## Where things are
-| What | Path |
-|---|---|
-| Modpack (everything that ships) | `Assets/Prefabs/Games/Rebuilt/Robots/Mods/Team5885/` |
-| Robot prefab / script / metadata | `.../Team5885/Robot5885/` (`Robot5885.prefab`, `Robot5885.cs`, `Pharaoh.asset`) |
-| Menu + spawn-select prefabs | `.../Robot5885/Robot5885MainMenu.prefab`, `Robot5885SpawnSelect.prefab` |
-| Imported robot model (FBX) | `.../Robot5885/Model/5885(2026).fbx` |
-| Blender source (simplified) | `ModSource/5885/5885_2026.blend` |
-| Foam blocks and tape ramp | `ModSource/5885/HopperGuides5885.blend` → `Model/HopperGuides5885.fbx` |
-| Notes, decisions, status | `docs/5885-mod/NOTES.md` |
-| Behaviour spec from robot code | `docs/5885-mod/robot-behaviour-spec.md` |
-| Model renders | `docs/5885-mod/renders/` |
+Both mods are laid out the same way.
 
-External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (AdvantageScope GLBs in
-`.advantagescope/userAssets/Robot_2026/`), CAD `D:\Documents\GitHub\2026-Robot-Mechanical` (Inventor, unusable).
+| What | Pharaoh | Poseidon |
+|---|---|---|
+| Modpack (everything that ships) | `Assets/Prefabs/Games/Rebuilt/Robots/Mods/Wiredcats5885Pharaoh/` | `Assets/Prefabs/Games/Reefscape/Robots/Mods/Wiredcats5885Poseidon/` |
+| Robot folder (prefabs, scripts, `Model/`) | `.../Wiredcats5885Pharaoh/Pharaoh/` | `.../Wiredcats5885Poseidon/Poseidon/` |
+| Model source | `ModSource/pharaoh/` | `ModSource/poseidon/` |
+| Notes, decisions, status | `docs/pharaoh/NOTES.md` | `docs/poseidon/NOTES.md` |
+| Behaviour spec from robot code | `docs/pharaoh/behaviour-spec.md` | `docs/poseidon/behaviour-spec.md` |
+| Renders | `docs/pharaoh/renders/` | `docs/poseidon/renders/` |
+| Robot code (read-only) | `D:\Documents\GitHub\2026-RobotCode` | `D:\Documents\GitHub\2025-Poseidon` |
+| Play-mode scene | `Assets/Scenes/Rebuilt/Rebuilt.unity` | `Assets/Scenes/Reefscape/Reefscape.unity` |
+
+Poseidon also has `docs/poseidon/MODEL.md` (model build and export) and `TESTING.md` (results and known problems).
+Both robot code folders have AdvantageScope GLBs under `.advantagescope/userAssets/`. The CAD in
+`D:\Documents\GitHub\2026-Robot-Mechanical` (Inventor) is unusable.
 
 ## Rules of the road
-- Follow the official docs: https://docs.mosimulator.com/modding/ (summaries in `docs/5885-mod/NOTES.md`).
+- Follow the official docs: https://docs.mosimulator.com/modding/ (summaries in `docs/pharaoh/NOTES.md`).
   Anything undocumented is unsupported by the modding license — don't add custom game pieces/fields/rules.
-- The mod assembly (`Team5885.asmdef`) does **not** reference Unity.InputSystem: use the `MoSimInput`
-  properties from `RebuiltRobotBase`, never `InputAction` directly.
+- The mod assemblies (`Wiredcats5885Pharaoh.asmdef`, `Wiredcats5885Poseidon.asmdef`) are separate, one per pack. Shared framework code is not ours to edit.
 - Robot scripts must not add Unity `Update/FixedUpdate`; register work with `Scheduler` in `Init()`.
 - `GenericJoint` angles are the joint object's **localRotation** about its axis → a joint object must have
-  identity local rotation in its rest pose. Rest pose = intake stowed (code 116°), hood 80°, turret 0°.
+  identity local rotation in its rest pose.
 - Frame mapping robot code → Unity: robot +X fwd = Unity +Z, robot +Y left = Unity −X, robot +Z up = Unity +Y.
-  Robot-code yaw is CCW+, Unity yaw is CW+ (so turret limits are negated).
+  Robot-code yaw is CCW+, Unity yaw is CW+.
 - Unity MCP: Unity is 2023.2.22f1; the MCP-for-Unity bridge sometimes needs "Start Session" pressed in
   Window > MCP for Unity. `execute_code` uses CodeDom (C# 6: no switch expressions, no `?.` on Unity objects).
 - Commit often; never commit the user's unrelated local changes (.vscode, Packages, ProjectSettings).
@@ -49,30 +46,42 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 - `RollerGroup.GetAverage*Rpm()` returns the multiplier (framework bug), so read `InteractionRoller.realRpm`.
 - A FlywheelBehaviour roller-group entry must reference the Flywheel with IntRoller left null.
 - A collider with no PhysicMaterial gets Unity's default friction 0.6, and fuel sticks to it. Put
-  `Slick5885.physicMaterial` on every fuel guide (walls, wedges, hood, rotor).
+  the pack's Slick material (`SlickPharaoh`, `SlickPoseidon`) on every
+  game-piece guide (walls, wedges, hood, rotor).
 - An InteractionRoller's `models` entries are spun by the roller. A wrong reference spins the whole group
   (this was the spindexer "orbit" bug).
-- After changing the robot hierarchy, rebuild the menu and spawn-select prefabs (NOTES.md "Release prep").
+- After changing the robot hierarchy, rebuild the menu and spawn-select prefabs ("Release prep" in `docs/pharaoh/NOTES.md`).
+- Play-mode tests: deactivate spare fuel. Parking it kinematic in one spot stacks hundreds of overlapping
+  colliders and runs physics at ~1/7 real time. Re-queue virtual-pad state every frame, because the
+  input state can drop held buttons.
+
+## Pharaoh
+- `Wiredcats5885Pharaoh.asmdef` does **not** reference Unity.InputSystem: use the `MoSimInput`
+  properties from `RebuiltRobotBase`, never `InputAction` directly.
+- Rest pose = intake stowed (code 116°), hood 80°, turret 0°. Turret limits are negated (yaw direction).
 - Fuel has friction 0.1. Getting it over a bumper needs a game-piece-only **Grip** bumper collider,
   the way the stock CC robot does it (see NOTES.md "Four-bar intake").
 - Shots cross the shooter in 1–2 physics steps, so curved guides can't steer them. Launch elevation comes from
   the straight `Turret/Hood/Physics/HoodRamp` (elevation = hood code angle), so don't move it without re-measuring.
-  The hood wheels must match flywheel surface speed (`hoodRollerRatio` 1.6). See NOTES.md "Shooter rework".
-- Play-mode tests: deactivate spare fuel. Parking it kinematic in one spot stacks hundreds of overlapping
-  colliders and runs physics at ~1/7 real time. Re-queue virtual-pad state every frame, because the
-  input state can drop held buttons.
-- The curtain is the stock `MoSimLib.NetSolver` (XPBD cloth). Its fabric length is fixed, so `Robot5885`
+  The hood wheels must match flywheel surface speed (`hoodRollerRatio` 1.6). See `docs/pharaoh/NOTES.md` "Shooter rework".
+- The curtain is the stock `MoSimLib.NetSolver` (XPBD cloth). Its fabric length is fixed, so `Pharaoh`
   pins the rolled-up rows to the hopper roller at runtime. Don't hand-edit its `customAnchors` beyond the two
   roller rows. `Physics/IntakeFloor` follows the four-bar from the bumper to a vertical stowed wall.
-  It opens for pickup and ejection. See "Hopper guides and agitation" in NOTES.md.
-- `Body/Drive`'s mesh comes from `Model/Drive5885.fbx` (the Drive mesh alone, with the spindexer wall cut), not the main FBX.
-  Re-export it with the recipe in NOTES.md "Spindexer wall cut" and check each submesh's bounds against the old one.
+  It opens for pickup and ejection. See "Hopper guides and agitation" in `docs/pharaoh/NOTES.md`.
+- `Body/Drive`'s mesh comes from `Model/DrivePharaoh.fbx` (the Drive mesh alone, with the spindexer wall cut), not the main FBX.
+  Re-export it with the recipe in `docs/pharaoh/NOTES.md` "Spindexer wall cut" and check each submesh's bounds against the old one.
 - Deployed, the intake side-plate colliders slant forward. Anything sticking out ahead of the plate mesh rides up on
-  fuel and beaches the robot intake-first (NOTES.md "Pile beaching"). Keep them inside the mesh outline and Slick.
-- The intake is a four-bar. `Intake` is the driven link (the joint), and `Robot5885.UpdateFourBar()`
+  fuel and beaches the robot intake-first (`docs/pharaoh/NOTES.md` "Pile beaching"). Keep them inside the mesh outline and Slick.
+- The intake is a four-bar. `Intake` is the driven link (the joint), and `Pharaoh.UpdateFourBar()`
   poses `IntakeCoupler` and `IntakeFollower` from it.
 
+## Poseidon
+- Read "Units and signs" and "Hierarchy" in `docs/poseidon/NOTES.md` before touching the elevator or arm.
+- Never serialize a mod-defined `[Serializable]` struct or class on the robot: use a ScriptableObject in its own file.
+- `Poseidon` must stay above `ReefscapeRobotGamePieceController` on the prefab root.
+
 ## Testing in play mode (via Unity MCP `execute_code`)
+These steps are for Pharaoh. Poseidon differs: see "Play-mode test recipe" in `docs/poseidon/NOTES.md`.
 1. Open `Assets/Scenes/Rebuilt/Rebuilt.unity`, then set `EditorApplication.isPlaying = true`. Wait ~25 s;
    the bridge reconnects by itself, or use `refresh_unity`.
 2. Spawn the robot: reflect `RobotSpawnController.EditorTrySwitchRobot(Pharaoh.asset, 0, out err)`.

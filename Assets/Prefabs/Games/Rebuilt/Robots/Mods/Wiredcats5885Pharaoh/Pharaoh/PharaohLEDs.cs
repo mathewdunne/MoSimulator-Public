@@ -10,7 +10,7 @@ using UnityEngine;
 /// Sits next to the Rebuilt LEDStripController (which only draws; it picks no colours itself).
 /// </summary>
 [RequireComponent(typeof(LEDStripController))]
-public class Robot5885LEDs : MonoBehaviour
+public class PharaohLEDs : MonoBehaviour
 {
     [SerializeField] private float rainbowSpeed = 0.35f;
     [SerializeField] private float scrollSpeed = 12f;
@@ -22,12 +22,12 @@ public class Robot5885LEDs : MonoBehaviour
     private static readonly Color DarkGreen = new Color(0f, 0.25f, 0f);
 
     private LEDStripController _leds;
-    private Robot5885 _robot;
+    private Pharaoh _robot;
 
     private void Awake()
     {
         _leds = GetComponent<LEDStripController>();
-        _robot = GetComponent<Robot5885>();
+        _robot = GetComponent<Pharaoh>();
     }
 
     private void Update()

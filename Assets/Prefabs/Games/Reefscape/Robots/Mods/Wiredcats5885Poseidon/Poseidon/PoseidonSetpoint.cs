@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>One superstructure pose, in the robot code's units (SuperStructureState.java).</summary>
-[CreateAssetMenu(fileName = "Setpoint", menuName = "Games/Reefscape/Team5885Reefscape/PoseidonSetpoint", order = 0)]
+[CreateAssetMenu(fileName = "Setpoint", menuName = "Games/Reefscape/Wiredcats5885Poseidon/PoseidonSetpoint", order = 0)]
 public class PoseidonSetpoint : ScriptableObject
 {
     [Tooltip("Carriage height above its lowest point, metres")]

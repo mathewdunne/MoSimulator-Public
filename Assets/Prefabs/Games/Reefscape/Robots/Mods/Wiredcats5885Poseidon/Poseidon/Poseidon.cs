@@ -15,8 +15,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// FRC 5885's 2025 robot, Poseidon. Behaviour follows docs/5885-poseidon/robot-behaviour-spec.md and the control table in
-/// PLAN.md: RT scores coral, RB starts the feeder, LT scores algae in the net and LB takes algae off the reef. A, B, X
+/// FRC 5885's 2025 robot, Poseidon. Behaviour follows docs/poseidon/behaviour-spec.md and the control table in
+/// docs/poseidon/NOTES.md: RT scores coral, RB starts the feeder, LT scores algae in the net and LB takes algae off the reef. A, B, X
 /// and Y are the real overrides, so the dpad selects the level. The stock state machine is disabled: it gives all of
 /// these buttons other jobs.
 /// </summary>

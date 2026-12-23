@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>Everything that differs between coral levels. The release vector is in the coral claw target's local axes.</summary>
-[CreateAssetMenu(fileName = "CoralLevel", menuName = "Games/Reefscape/Team5885Reefscape/PoseidonCoralLevel", order = 1)]
+[CreateAssetMenu(fileName = "CoralLevel", menuName = "Games/Reefscape/Wiredcats5885Poseidon/PoseidonCoralLevel", order = 1)]
 public class PoseidonCoralLevel : ScriptableObject
 {
     public PoseidonSetpoint score;

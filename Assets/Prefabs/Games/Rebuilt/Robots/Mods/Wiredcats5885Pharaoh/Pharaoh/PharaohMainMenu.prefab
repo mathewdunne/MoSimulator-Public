@@ -6512,7 +6512,7 @@ PrefabInstance:
     - target: {fileID: 7920650252979515158, guid: f678447691fdb8249a54c2ca688f282f,
         type: 3}
       propertyPath: m_Name
-      value: Robot5885MainMenu
+      value: PharaohMainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 7920650252979515158, guid: f678447691fdb8249a54c2ca688f282f,
         type: 3}

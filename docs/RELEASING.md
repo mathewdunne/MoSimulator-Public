@@ -10,12 +10,13 @@
 |---|---|---|
 | Robot | Pharaoh | Poseidon |
 | Pack name and Workshop title | Wiredcats5885 Pharaoh | Wiredcats5885 Poseidon |
-| Folder under `Assets/Prefabs/Games/` | `Rebuilt/Robots/Mods/Team5885/` | `Reefscape/Robots/Mods/Team5885Reefscape/` |
+| Folder under `Assets/Prefabs/Games/` | `Rebuilt/Robots/Mods/Wiredcats5885Pharaoh/` | `Reefscape/Robots/Mods/Wiredcats5885Poseidon/` |
 | Workshop item | [3860723535](https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535) | [3861746469](https://steamcommunity.com/sharedfiles/filedetails/?id=3861746469) |
-| Notes | `docs/5885-mod/` | `docs/5885-poseidon/` |
+| Notes | `docs/pharaoh/` | `docs/poseidon/` |
 
 ## Names and versions
-- New pack: name `Wiredcats5885 <Robot>`, modpack asset `<Robot>Modpack`, robot asset `<Robot>`, folder and asmdef `Team5885<Game>`, docs `docs/5885-<robot>/`, source `ModSource/5885-<robot>/`.
+- Everything is named after the robot. New pack: name `Wiredcats5885 <Robot>`, mod folder and asmdef `Wiredcats5885<Robot>`, modpack asset `<Robot>Modpack`,
+  robot folder, asset, prefab and script `<Robot>`, other files `<Thing><Robot>`, docs `docs/<robot>/`, source `ModSource/<robot>/`.
   Every pack needs its own asmdef name, because the game loads only one assembly per name.
 - Version is `<season year>.<minor>.<patch>`. Use Bump Minor or Bump Patch. **Bump Major would change the year.**
 - Tag releases `5885-<game>-<version>`, for example `5885-rebuilt-26.0.2`.
@@ -25,7 +26,7 @@
 ## Release a pack
 1. Be on `main` with a clean tree. Play-test the robot.
 2. `Tools > Modding > Steam Workshop Uploader`, with Steam running on the account that owns the item. Pick the modpack asset.
-3. Bump the version (26.0.2 and 25.0.1 are already set for the next uploads), then **Build All Platforms + Stage** (needs the Mac and Linux Mono build modules).
+3. Delete the pack's folders under `BuiltMods/` and `BuiltMods/_Staging/` (builds don't clear them, so a renamed DLL would ship beside the new one). Bump the version (26.0.2 and 25.0.1 are already set for the next uploads), then **Build All Platforms + Stage** (needs the Mac and Linux Mono build modules).
 4. Check visibility: every upload sends it. Add a change note and **Upload Staged Build to Steam**.
 5. `git restore` the `.meta` files the build stamped with `assetBundleName`. Commit the version and metadata assets, then tag.
 6. To test the Workshop copy, subscribe and first remove hand-installed copies from `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods`,
@@ -42,4 +43,4 @@ them as zips: the license (section 2) allows distribution only through MoSim's o
 ### Before making Poseidon public
 - Ask the MoSim team about `PoseidonLevelHud`. On-screen UI is not in the modding docs, and undocumented features are unsupported
   under the license. To ship without it, remove the component from `Poseidon.prefab`.
-- Work through "Not tested" in `docs/5885-poseidon/TESTING.md`.
+- Work through "Not tested" in `docs/poseidon/TESTING.md`.

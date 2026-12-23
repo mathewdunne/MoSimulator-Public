@@ -1,10 +1,10 @@
-# Poseidon: framework build guide
+# Poseidon — working notes
 
-For whoever builds `Poseidon.prefab`. Values marked (118), (9496) or (2910) were read from those prefabs.
-**Nothing here has been run in play mode yet.** The scripts compile, and the superstructure path and reef targeting maths were checked in
-edit mode (see "What was checked"). Object names, pivots, panel corners and piece positions are in [MODEL.md](MODEL.md).
+How the mod is built and why. Object names, pivots, panel corners and piece positions are in [MODEL.md](MODEL.md),
+play-mode results and known problems in [TESTING.md](TESTING.md), and the real robot's behaviour in
+[behaviour-spec.md](behaviour-spec.md). Values marked (118), (9496) or (2910) were read from those stock prefabs.
 
-Paths are relative to `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/`.
+Paths are relative to `Assets/Prefabs/Games/Reefscape/Robots/Mods/Wiredcats5885Poseidon/`.
 
 | File | What |
 |---|---|
@@ -17,45 +17,45 @@ Paths are relative to `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefsc
 says nested structs don't survive the mod build. Use a ScriptableObject in its own file, as here. Framework types (`GamePieceState`,
 `PidConstants`) are fine.
 
-## Already done on the prefab
+## Decisions
+- **No climber** (none in the robot code).
+- **Game pieces:** station coral drops physically into the hopper, then an intake trigger captures it and
+  framework `GamePieceState`s move it hopper -> feeder -> claw (the handoff). Same approach as the stock Reefscape robots.
+  Coral and algae share the claw, so only one of them can be in the claw. A coral may wait in the hopper.
+- **Setpoints** come from `SuperStructureConstants.java` / `SuperStructureState.java`: elevator metres, arm degrees
+  (0 = horizontal forward, -90 = straight down, + = up). Retune in sim only where the sim reef needs it, and record each change.
+
+## Controls (framework actions, default pad binding in brackets)
+The real robot had a second driver on a touch panel choosing the branch and level, and the driver held RT to do the whole score.
+| Action | Behaviour |
+|---|---|
+| Dpad down / left / right / up (framework Stow, IntakeModeToggle, RobotSpecial, RobotModeToggle) | **Select** L1 / L2 / L3 / L4. It latches like the operator panel and moves nothing. Default L4. Ignored while the right stick is pressed (camera). `PoseidonLevelHud` shows it in the bottom corner of the screen. MoSim's docs don't cover on-screen UI and tell modders to assume anything undocumented is unsupported, so **ask the MoSim team before publishing with it** (to drop it, remove the component from the prefab) |
+| Place, hold (RT) | Auto-score coral at the **closest branch**, left or right: lock the target on press, align, raise, place on arrival. Release cancels |
+| AutoAlignRight, tap (RB) | Start the feeder. It latches until a coral has gone in. The station drops once the robot's back faces it; handoff to the claw is automatic |
+| Intake, hold (LT) | Score algae in the net: align, raise, throw |
+| AutoAlignLeft, hold (LB) | Reef algae at the nearest face, from any distance (L2/L3 height chosen by face): line up, drive in, back out, lift |
+| L1, hold (A) | Place now, without aligning. Only while the arm is at or moving to a scoring pose. Takes over from RT |
+| L2, hold (B) | Force eject the claw from the L1 pose. Takes over from anything |
+| L3 (X) | Cancel to idle at once, and stop the feeder (the stop is ours; the real feeder has no stop button) |
+| L4 (Y) | Hand off a waiting coral without backing away first |
+The framework names A/B/X/Y after levels, so its controls menu shows those names. Not included: Start (force feed; the game restarts the match),
+right stick click (face the reef; the game swaps cameras) and the operator panel switches.
+RT, RB, LT and LB match the real driver controller. The operator switches are left out: LT is always the net (no processor) and LB always the
+reef (no lollipop), so there is no Coral / Algae mode. The operator's left / right choice is replaced by the closest-branch pick.
+After scoring, the superstructure stays up until the robot is 0.5 m clear, as `ResetSuperStructureCommand` does.
+Any driver stick input during alignment should not fight the auto-align (match what stock auto-align does).
+
+## Prefab root
 `ModpackFolderSetup` builds Reefscape robots from a template wired for **Rebuilt** (its game piece controller, aim controller and input
-actions). On `Poseidon.prefab` those were replaced. The root now has, in this order:
+actions). On `Poseidon.prefab` those were replaced. The root has, in this order:
 
 `Rigidbody, DriveController, PlayerInput, BoxCollider, GenericElevator, Poseidon, ReefscapeRobotGamePieceController, PoseidonAutoAlign, PoseidonLEDs`
 
 - **Keep `Poseidon` above `ReefscapeRobotGamePieceController`.** Poseidon's `Start` fills the node states; the controller's `Start`
   reads them. All three stock robots have this order.
 - Leave the controller's node list empty. It creates "Coral" and "Algae" itself.
-- Setpoints, coral levels, state names and numbers, station mode, bumper materials and drive values are filled in.
 - `PlayerInput` is copied from 118 (`Assets/Controls/Reefscape.inputactions`).
 - `PoseidonAutoAlign` has 118's gains (Hybrid position, Predictive aim). 9496 uses Profiled for both, if 118's gains don't suit.
-- Metadata: team name, preload (`Coral.prefab`) and prefabs are set. Still needed: `robotImage`, modpack `thumbnail` and `description`.
-- The generated `PoseidonSpawnSelect` and `PoseidonMainMenu` are empty shells.
-
-## Still to wire
-| Field on `Poseidon` | Wire to |
-|---|---|
-| `arm` | `GenericJoint` on `Arm` |
-| `armZeroAngle` | Real arm angle when the arm joint's local rotation is identity. **-90, already set**: the model's `Arm` hangs down at rest |
-| `coralIntake` | `ReefscapeGamePieceIntake` in the hopper |
-| `algaeIntake` | `ReefscapeGamePieceIntake` on the claw |
-| `coralHopperState.stateTarget` | **Same transform as `coralIntake.target`** |
-| `coralFeederState.stateTarget` | Handoff pose in MODEL.md: robot space (0, 0.460, 0.238), Euler X -15. The claw seat is 31 mm above it at Handoff; the state move covers that gap |
-| `coralClawState.stateTarget` | Child of `Arm`, see "Claw targets" |
-| `algaeClawState.stateTarget` | Child of `Arm`. **Same transform as `algaeIntake.target`** |
-| `rollerAudio` | Looping `AudioSource`, Play On Awake off (118 clip `1986Rollers`). Optional |
-| `bumpers.bumperMeshes` | Bumper fabric renderers, and `materialIndex` |
-
-| Elsewhere | Wire to |
-|---|---|
-| `GenericElevator.stages` | The `Carriage` joint only |
-| `PoseidonLEDs.poseidonPanels`, `squarePanels` | `LED_Letters_L/R`, and `LED_Trident` + `LED_Back`. Material `LEDPoseidon` (grey, emission on); the script supplies the base and emission maps |
-| `Poseidon.cableChain` | `CableChain_Bend`, `CableChain_Low_1`, `CableChain_Low_2`, in that order |
-| `Carriage` joint `lockJointOnDisable` | On, or the elevator sinks through its bottom stop while disabled |
-| Root `BoxCollider` (trigger) | Bumper outline, 0.9525 x 0.9525 m. Used by the push-penalty scorer |
-| `Drivetrain/Wheels/*` | ±0.308 m in x and z (24.25 in track) |
-
-Until `arm`, the intakes and `stages` are wired, spawning the robot throws null references.
 
 ## Hierarchy
 Names in **MODEL.md** are kept; `*` marks objects from `Model/Poseidon.fbx`.
@@ -174,11 +174,10 @@ L1 counts any coral inside the trough trigger.
 | Net cancelled early goes straight to idle | The real one flicks to 108 deg first, a side effect of the graph search |
 
 ## Menu, spawn and release
-Same recipe as Pharaoh ("Release prep" in `docs/5885-mod/NOTES.md`). Rebuild both prefabs whenever the hierarchy changes.
+Same recipe as Pharaoh ("Release prep" in `docs/pharaoh/NOTES.md`). Rebuild both prefabs whenever the hierarchy changes.
 - Menu: `Animator` on the root, components stripped.
 - Spawn: `Rigidbody` 98 / 4 / 5 with centre of mass 0, stripped with colliders kept, bumper colliders tagged `Bumpers`, bumper meshes in `SpawnpointSelectionSettings`.
 - 9496 tags both roots `BlueRobot`; ours are untagged. Check whether that matters.
-- Three tutorial cards exist as template copies. They need images and text.
 - `PoseidonModpack_WorkshopMetadata.asset` holds Workshop item 3861746469, first uploaded Private on 2026-12-23. See `docs/RELEASING.md`.
 - Workshop page images: `renders/workshop_L4_blue` (scoring on L4) and `renders/workshop_net_red` (algae rolling out of the claw into the net), as 1920x1080 PNG and JPG.
   The pack's `WorkshopPreview.jpg` is the first one. Both are frozen play-mode frames from a temporary camera, as for Pharaoh.
@@ -211,16 +210,6 @@ Field, Unity coordinates (blue is +X, red mirrors through the origin):
 | Blue processor | opening at (2.787, 0, 4.037). The score trigger is well inside, at (2.20, 0.30, 4.34), so the algae has to be pushed right in |
 | Blue coral spawn | (8.10, 1.23, ±3.62) |
 | Lollipops | (7.555, 0.502, 0 and ±1.83) |
-
-## What was checked
-- **Compile**: no errors.
-- **FBX import**: scale, axes, bounds, pivots and rest rotations match MODEL.md. Triangle counts differ by a few dozen in total. Material colours were not checked.
-- **Motion profile**, stepped at the project's 4.5 ms: every single-axis move time is within 0.01 s of the spec's table.
-- **Superstructure path**, profiles only: 323 pose-to-pose moves with a 5-tick feedback lag all finish and none enter the brace or cradle zones. Nor do 4000 moves
-  interrupted at random. Idle to L4 takes 0.74 s. Real joint lag may differ.
-- **Reef targeting** on the real field, 12 approach angles per reef: each picked a pipe on the near side and lined up with it exactly. The L4 target is 36-39 mm from the
-  stock align nodes, which is the difference in stand-off.
-- **Not checked**: everything else, including sequences, joints, game pieces, "already scored" switching, left/right in perspective mode, net, processor and LEDs.
 
 ## Not implemented
 The model's separate claw rollers, feeder rollers and wheels don't spin or steer. Stock robots spin rollers with `GenericAnimationJoint.VelocityRoller`.

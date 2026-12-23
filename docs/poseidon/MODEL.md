@@ -2,10 +2,10 @@
 
 Made 2026-12-22 from the AdvantageScope GLBs in `2025-Poseidon/.advantagescope/userAssets/Robot_Poseidon`.
 
-- Blender source: `ModSource/5885-poseidon/Poseidon_2025.blend` (robot frame: +X forward, +Y left, +Z up, metres)
-- Game model: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/Poseidon/Model/Poseidon.fbx`
-- The export script's default output is `ModSource/5885-poseidon/Poseidon.fbx`. Copy it over the game model (keep the `.meta`), then check material slots and rebuild the menu and spawn prefabs.
-- Renders: `docs/5885-poseidon/renders/` (`led_*` are lit with a test rainbow)
+- Blender source: `ModSource/poseidon/Poseidon_2025.blend` (robot frame: +X forward, +Y left, +Z up, metres)
+- Game model: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Wiredcats5885Poseidon/Poseidon/Model/Poseidon.fbx`
+- The export script's default output is `ModSource/poseidon/Poseidon.fbx`. Copy it over the game model (keep the `.meta`), then check material slots and rebuild the menu and spawn prefabs.
+- Renders: `docs/poseidon/renders/` (`led_*` are lit with a test rainbow)
 
 **All coordinates below are the Unity robot frame**: x right, y up, z forward, metres, origin on the floor at robot centre.
 From Blender (X, Y, Z): Unity = (-Y, Z, X). `_L` is the robot's left, so Unity -x.
@@ -81,7 +81,7 @@ The bottom of the bend goes from y 0.405 to 0.795. Checked every 0.02 m from 0 t
 It is not in the CAD. The place is estimated from two photos, then moved forward so the battery does not hide it.
 
 ## Battery
-`Battery` is Pharaoh's battery, cut from the `Drive` mesh in `ModSource/5885/5885_2026.blend` (642 faces, slot `MotorBlack`). It is static, stands in the tray
+`Battery` is Pharaoh's battery, cut from the `Drive` mesh in `ModSource/pharaoh/Pharaoh_2026.blend` (642 faces, slot `MotorBlack`). It is static, stands in the tray
 on the robot's left, and is centred at (-0.310, 0.038) in x and z, y 0.019 to 0.186. It touches no other part and has no collider.
 The menu and spawn prefabs hold unpacked copies of the model, so new objects and moved pivots must be added to them by hand.
 
@@ -174,10 +174,10 @@ New: `PanelDark` (belly pan), `CompliantBlue` (star wheels), `PrintedTan` (hoppe
 
 ## Export
 ```
-blender -b --factory-startup -P ModSource/5885-poseidon/export_fbx.py -- <output path>
+blender -b --factory-startup -P ModSource/poseidon/export_fbx.py -- <output path>
 ```
-Without a path it writes `ModSource/5885-poseidon/Poseidon.fbx`.
+Without a path it writes `ModSource/poseidon/Poseidon.fbx`.
 
 It rotates everything -90° about Blender Z on the loaded copy, then exports with `FBX_SCALE_ALL`, `bake_space_transform=True`, forward -Z, up Y.
-This is the `Drive5885.fbx` recipe. The script also patches a Blender exporter bug for that run: with `bake_space_transform` on,
+This is the `DrivePharaoh.fbx` recipe. The script also patches a Blender exporter bug for that run: with `bake_space_transform` on,
 objects three levels deep (`Carriage/Arm/ClawRoller`) get a stray 90° rotation. **Don't export from the File menu**, or the claw rollers will be wrong.

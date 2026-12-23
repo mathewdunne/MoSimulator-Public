@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ffd97bda344b518d04b8600ee71ef6, type: 3}
+  m_Name: Team5885Reefscape_WorkshopMetadata
+  m_EditorClassIdentifier: 
+  modpack: {fileID: 11400000, guid: c8e72e9d9e7e4674fa1b21cf06547849, type: 2}
+  title: Wiredcats5885 Reefscape
+  description: Poseidon, the Wiredcats' 2025 Reefscape robot. Scores coral on all
+    four levels and algae in the net.
+  previewImage: {fileID: 2800000, guid: 01ce46ed48dc7b54894898bfd466a11c, type: 3}
+  tags: []
+  visibility: 2
+  publishedFileId: 0
+  autoBumpPatchOnBuild: 0

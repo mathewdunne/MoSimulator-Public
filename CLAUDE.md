@@ -1,9 +1,9 @@
 # CLAUDE.md — MoSimulator-Public (FRC 5885 mod work)
 
-This checkout of the MoSimulator public repo is being used to build a **robot mod for FRC team 5885's
-2026 "Rebuilt" robot**. Work happens on branch `mod/5885`.
+This fork of the MoSimulator public repo holds **FRC team 5885's robot mods**, one modpack per game, all on `main`.
+Branching, naming, versions and Steam releases are in `docs/RELEASING.md`. Read it before renaming, building or publishing a pack.
 
-There is also a mod of 5885's **2025 Reefscape robot, Poseidon**, on branch `mod/5885-poseidon`. It is a separate modpack
+The first mod is the 2026 Rebuilt robot, Pharaoh. There is also a mod of 5885's **2025 Reefscape robot, Poseidon**. It is a separate modpack
 because a pack belongs to one game: `Assets/Prefabs/Games/Reefscape/Robots/Mods/Team5885Reefscape/`. Its docs are in
 `docs/5885-poseidon/` (start with `PLAN.md`; `FRAMEWORK.md` has the play-test recipe, `TESTING.md` the known problems) and its
 model source in `ModSource/5885-poseidon/`. Everything below is about the 2026 robot unless it says otherwise.
@@ -36,7 +36,7 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
   Robot-code yaw is CCW+, Unity yaw is CW+ (so turret limits are negated).
 - Unity MCP: Unity is 2023.2.22f1; the MCP-for-Unity bridge sometimes needs "Start Session" pressed in
   Window > MCP for Unity. `execute_code` uses CodeDom (C# 6: no switch expressions, no `?.` on Unity objects).
-- Commit often on `mod/5885`; never commit the user's unrelated local changes (.vscode, Packages, ProjectSettings).
+- Commit often; never commit the user's unrelated local changes (.vscode, Packages, ProjectSettings).
   `.vscode/settings.json`, `Packages/manifest.json` and `packages-lock.json` are hidden locally with
   `git update-index --skip-worktree` (local solution name, Unity MCP package). After a modpack build, `git restore`
   the `.meta` files the build stamps with `assetBundleName` instead of committing them.

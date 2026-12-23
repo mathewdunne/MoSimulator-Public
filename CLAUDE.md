@@ -85,8 +85,8 @@ These steps are for Pharaoh. Poseidon differs: see "Play-mode test recipe" in `d
 1. Open `Assets/Scenes/Rebuilt/Rebuilt.unity`, then set `EditorApplication.isPlaying = true`. Wait ~25 s;
    the bridge reconnects by itself, or use `refresh_unity`.
 2. Spawn the robot: reflect `RobotSpawnController.EditorTrySwitchRobot(Pharaoh.asset, 0, out err)`.
-3. Drive the controls with a virtual pad: `InputSystem.AddDevice<Gamepad>("TestPad5885")`. Replace the robot's
-   `MoSimInput` properties through their private setters with actions bound to `/TestPad5885/<control>`
+3. Drive the controls with a virtual pad: `InputSystem.AddDevice<Gamepad>("TestPad")`. Replace the robot's
+   `MoSimInput` properties through their private setters with actions bound to `/TestPad/<control>`
    (IntakeAction = leftTrigger, OuttakeAction = rightTrigger, …). Press controls with `QueueStateEvent`.
 4. Inspect fuel in the robot frame (`InverseTransformPoint`). Use `Time.timeScale` for slow motion.
    For pictures, render a temporary Camera into a RenderTexture.

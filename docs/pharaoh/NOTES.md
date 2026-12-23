@@ -1,18 +1,16 @@
 # Pharaoh — working notes
 
-Dated entries use the names of their time: before the 2026-12-23 rename the pack was `Team5885` and the robot files `Robot5885*`.
-
 ## Status
 - [x] Docs read (summary below), behaviour spec extracted (`behaviour-spec.md`)
-- [x] Modpack scaffolded via `Tools/Modding/Create Modpack Folder` logic: mod `Team5885`, robot `5885` (id `Robot5885`), turret template
+- [x] Modpack scaffolded via `Tools/Modding/Create Modpack Folder` logic: mod and robot for team 5885, turret template
 - [x] `Pharaoh.cs` written (compiles)
 - [x] Model: AdvantageScope GLBs → assembled, simplified FBX (Blender)
 - [x] Prefab: model, colliders, joints, rollers, drivetrain, bumpers, preloads, four-bar, curtain (now a stock XPBD net, see "Curtain net")
 - [x] Tuning: intake, feed path, hub shot table (sim-calibrated, see "Shooter rework")
 - [x] Long passes: shooter rework reaches the full sim field (~14.5 m), ±1 m spread (2026-12-21, see "Shooter rework" and "Pass hood floor")
 - [x] Release prep: bumpers (alliance + vanity), LEDs, tutorial cards, menu + spawn prefabs, penalty setup, metadata (2026-12-20, see "Release prep" below)
-- [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_team5885/standalonewindows64/`
-- [x] Windows hopper test build installed locally (2026-12-21, Team5885 1.0.0). See "Local test build" below.
+- [x] Modpack builds: `Build Selected Modpack (Assets + Code)` → `BuiltMods/rebuilt_wiredcats5885_pharaoh/standalonewindows64/`
+- [x] Windows hopper test build installed locally (2026-12-21, version 1.0.0). See "Local test build" below.
 - [x] Steam Workshop upload (2026-12-21): item 3860723535, https://steamcommunity.com/sharedfiles/filedetails/?id=3860723535. See "Workshop upload" under Decisions
 
 ## Hopper guides and agitation
@@ -41,7 +39,7 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
 ### Local test build
 
 1. Select `PharaohModpack.asset` with the Windows x64 target active and run `Tools/Modding/Build Selected Modpack (Assets + Code)`. A code-only build skips the prefab, mesh and material changes.
-2. Copy the six files in `BuiltMods/rebuilt_team5885/standalonewindows64/` to `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_team5885\standalonewindows64\`. Keep the platform folder. Back up the old files outside Mods to avoid duplicate mod discovery.
+2. Copy the six files in `BuiltMods/rebuilt_wiredcats5885_pharaoh/standalonewindows64/` to `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_wiredcats5885_pharaoh\standalonewindows64\`. Keep the platform folder. Back up the old files outside Mods to avoid duplicate mod discovery. `BuiltMods/install.ps1 pharaoh` does this.
 3. For the 2026-12-21 build all six SHA-256 hashes matched after copying. Rebuilt in Unity loaded the installed mod on startup without a robot override. The active robot had both new materials, the rear ramp and the Slick intake floor. The menu prefab has no physics and the spawn-select copy uses the same guide colliders as the stowed robot.
 4. Test LT pickup, release to idle, then hold RT through the 2 s delay. Release RT partway through feeding and check that balls above the bumper tip inward as the intake stows. Resume shooting to drain the drum. Watch for a ball perching high on the shield or escaping when overfilled.
 
@@ -130,7 +128,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - Local test: `Tools/Modding/Robot Variant Switcher`; build: select modpack asset → `Tools/Modding/Build Selected Modpack (Assets + Code)` → `BuiltMods/`.
 - Upload: `Tools/Modding/Steam Workshop Uploader` (needs Steam) — **left for the team to do**.
 - **Workshop upload** (metadata added 2026-12-21): `PharaohModpack_WorkshopMetadata.asset` beside the modpack. Title and description are copied from the modpack. The preview is `WorkshopPreview.jpg`, a copy of `renders/workshop_shooting_red.jpg` (it was `WiredcatsLogo.png` up to 26.0.1; Workshop mods show their Workshop preview there). Visibility is Private for the first upload, and the only tag is the automatic `Rebuilt`.
-  - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885_pharaoh/` since the 2026-12-23 rename (older builds: `rebuilt_wiredcats5885`, `rebuilt_team5885`).
+  - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885_pharaoh/`.
   - The first upload saves `publishedFileId` (now 3860723535) into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
   - Every upload also sends the asset's visibility. Once the item is public on Steam, set the asset to Public too. Otherwise the next update hides the item again.
   - Workshop page images (2026-12-21): `renders/workshop_front_intake_blue` (neutral zone, intake down) and `renders/workshop_shooting_red` (red zone, shot frozen mid-air, fuel in the hopper). Each is saved as a 1920×1080 PNG and a JPG under 1 MB, so either JPG also works as the main preview. They were rendered in play mode with a temporary URP camera copied from `BlueMainCamera`, post-processing on.
@@ -209,7 +207,7 @@ The real robot has foam and tape filling dead zones, which the CAD doesn't show.
   - If the robot changes, rebuild these the same way.
 - **Metadata**: `robotImage` and modpack `thumbnail` = `WiredcatsLogo.png` (team's vector logo rendered with headless Chrome, trimmed onto a transparent 512² canvas). Preload = `Fuel.prefab`. Three tutorial cards with rendered images and control text (≤ 145 px of text at the template's 28 pt). Modpack description filled in.
   - The earlier robot render was moved to `docs/pharaoh/renders/robot_render_512.png`.
-- **Build side-effect**: the build stamps `assetBundleName: rebuilt_team5885_assets` into dependency `.meta` files, including stock assets with other bundle names. Snapshot the affected metadata before building and restore only the build's bundle-name changes afterward. Keep new asset GUIDs and any pre-existing edits.
+- **Build side-effect**: the build stamps `assetBundleName: rebuilt_wiredcats5885_pharaoh_assets` into dependency `.meta` files, including stock assets with other bundle names. Snapshot the affected metadata before building and restore only the build's bundle-name changes afterward. Keep new asset GUIDs and any pre-existing edits.
 
 ## Intake curtain (added 2026-12-20)
 - The real robot has a fabric curtain on a spring roller. It runs from a roller on the hopper to the intake's upper roller. Fully retracted when stowed (the two rollers end up side by side), fully extended over the front of the hopper when deployed.

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 713155721937481dbf0332a6dcf52567, type: 3}
-  m_Name: Team5885Reefscape
+  m_Name: PoseidonModpack
   m_EditorClassIdentifier: 
   modpackName: Wiredcats5885 Poseidon
   modpackVersion: 25.0.1

@@ -15,7 +15,7 @@
 | Notes | `docs/5885-mod/` | `docs/5885-poseidon/` |
 
 ## Names and versions
-- New pack: name `Wiredcats5885 <Robot>`, folder and asmdef `Team5885<Game>`, docs `docs/5885-<robot>/`, source `ModSource/5885-<robot>/`.
+- New pack: name `Wiredcats5885 <Robot>`, modpack asset `<Robot>Modpack`, robot asset `<Robot>`, folder and asmdef `Team5885<Game>`, docs `docs/5885-<robot>/`, source `ModSource/5885-<robot>/`.
   Every pack needs its own asmdef name, because the game loads only one assembly per name.
 - Version is `<season year>.<minor>.<patch>`. Use Bump Minor or Bump Patch. **Bump Major would change the year.**
 - Tag releases `5885-<game>-<version>`, for example `5885-rebuilt-26.0.2`.

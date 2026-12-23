@@ -12,7 +12,7 @@ model source in `ModSource/5885-poseidon/`. Everything below is about the 2026 r
 | What | Path |
 |---|---|
 | Modpack (everything that ships) | `Assets/Prefabs/Games/Rebuilt/Robots/Mods/Team5885/` |
-| Robot prefab / script / metadata | `.../Team5885/Robot5885/` (`Robot5885.prefab`, `Robot5885.cs`, `Robot5885.asset`) |
+| Robot prefab / script / metadata | `.../Team5885/Robot5885/` (`Robot5885.prefab`, `Robot5885.cs`, `Pharaoh.asset`) |
 | Menu + spawn-select prefabs | `.../Robot5885/Robot5885MainMenu.prefab`, `Robot5885SpawnSelect.prefab` |
 | Imported robot model (FBX) | `.../Robot5885/Model/5885(2026).fbx` |
 | Blender source (simplified) | `ModSource/5885/5885_2026.blend` |
@@ -75,7 +75,7 @@ External sources (read-only): robot code `D:\Documents\GitHub\2026-RobotCode` (A
 ## Testing in play mode (via Unity MCP `execute_code`)
 1. Open `Assets/Scenes/Rebuilt/Rebuilt.unity`, then set `EditorApplication.isPlaying = true`. Wait ~25 s;
    the bridge reconnects by itself, or use `refresh_unity`.
-2. Spawn the robot: reflect `RobotSpawnController.EditorTrySwitchRobot(Robot5885.asset, 0, out err)`.
+2. Spawn the robot: reflect `RobotSpawnController.EditorTrySwitchRobot(Pharaoh.asset, 0, out err)`.
 3. Drive the controls with a virtual pad: `InputSystem.AddDevice<Gamepad>("TestPad5885")`. Replace the robot's
    `MoSimInput` properties through their private setters with actions bound to `/TestPad5885/<control>`
    (IntakeAction = leftTrigger, OuttakeAction = rightTrigger, …). Press controls with `QueueStateEvent`.

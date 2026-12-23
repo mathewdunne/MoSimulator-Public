@@ -38,7 +38,7 @@ The gameplay and spawn-select prefabs have the same changes. The menu has no phy
 
 ### Local test build
 
-1. Select `Team5885.asset` with the Windows x64 target active and run `Tools/Modding/Build Selected Modpack (Assets + Code)`. A code-only build skips the prefab, mesh and material changes.
+1. Select `PharaohModpack.asset` with the Windows x64 target active and run `Tools/Modding/Build Selected Modpack (Assets + Code)`. A code-only build skips the prefab, mesh and material changes.
 2. Copy the six files in `BuiltMods/rebuilt_team5885/standalonewindows64/` to `%USERPROFILE%\AppData\LocalLow\CascadeStudios\MoSim\Mods\rebuilt_team5885\standalonewindows64\`. Keep the platform folder. Back up the old files outside Mods to avoid duplicate mod discovery.
 3. For the 2026-12-21 build all six SHA-256 hashes matched after copying. Rebuilt in Unity loaded the installed mod on startup without a robot override. The active robot had both new materials, the rear ramp and the Slick intake floor. The menu prefab has no physics and the spawn-select copy uses the same guide colliders as the stowed robot.
 4. Test LT pickup, release to idle, then hold RT through the 2 s delay. Release RT partway through feeding and check that balls above the bumper tip inward as the intake stows. Resume shooting to drain the drum. Watch for a ball perching high on the shield or escaping when overfilled.
@@ -99,7 +99,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - The 50 rpm version was built, installed locally and driven on 2026-12-22 ("feels fine"). Published to the Workshop the same day as modpack 26.0.1, with the item now Public.
 
 ## Decisions
-- **Names**: modpack `Wiredcats5885 Pharaoh` (renamed from `Wiredcats5885` on 2026-12-23, see `docs/RELEASING.md`), asset `Team5885`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `Team5885.asset` / `Robot5885.asset`.
+- **Names**: modpack `Wiredcats5885 Pharaoh` (renamed from `Wiredcats5885` on 2026-12-23, see `docs/RELEASING.md`), asset `PharaohModpack`, author `FRC 5885 Wiredcats`, team name `Wiredcats`, robot display name `Pharaoh` (stock convention: `teamName` = team, `mainRobot.displayName` = robot name). Set in `PharaohModpack.asset` / `Pharaoh.asset`.
 - **Model source**: AdvantageScope GLBs, not CAD (Inventor licence gone). Fasteners/bearings stripped, decimated.
 - **Rest pose** of the prefab: intake stowed (116°), hood 80°, turret 0°. Joint targets are offsets from that.
 - **Controls mapping** (real driver, `RobotContainer.configureButtonBindings` → MoSim Rebuilt input). The mod can't rebind the game's input map, so it reads whichever action sits on the real button. Operator controller, operator panel and manual mode are left out on purpose.
@@ -127,7 +127,7 @@ Tried and rejected: 45 rpm (14% slower when full), lower flap tops (a ball gets 
 - Menu prefab: Animator root, unpack game prefab, **Strip Components**. Spawn prefab: Rigidbody mass 98 / drag 4 / angular drag 5 / COM 0, **Strip Components (Keep Colliders)**, bumper meshes, bumper tag on bumper colliders.
 - Local test: `Tools/Modding/Robot Variant Switcher`; build: select modpack asset → `Tools/Modding/Build Selected Modpack (Assets + Code)` → `BuiltMods/`.
 - Upload: `Tools/Modding/Steam Workshop Uploader` (needs Steam) — **left for the team to do**.
-- **Workshop upload** (metadata added 2026-12-21): `Team5885_WorkshopMetadata.asset` beside the modpack. Title and description are copied from the modpack. The preview is `WorkshopPreview.jpg`, a copy of `renders/workshop_front_intake_blue.jpg` (it was `WiredcatsLogo.png` up to 26.0.1; Workshop mods show their Workshop preview there). Visibility is Private for the first upload, and the only tag is the automatic `Rebuilt`.
+- **Workshop upload** (metadata added 2026-12-21): `PharaohModpack_WorkshopMetadata.asset` beside the modpack. Title and description are copied from the modpack. The preview is `WorkshopPreview.jpg`, a copy of `renders/workshop_front_intake_blue.jpg` (it was `WiredcatsLogo.png` up to 26.0.1; Workshop mods show their Workshop preview there). Visibility is Private for the first upload, and the only tag is the automatic `Rebuilt`.
   - **Build All Platforms + Stage** needs the Mac and Linux Build Support (Mono) modules for Unity 2023.2.22f1. Only Windows was installed on 2026-12-21. Staging refuses to stage without all three builds. The build goes to `BuiltMods/rebuilt_wiredcats5885_pharaoh/` since the 2026-12-23 rename (older builds: `rebuilt_wiredcats5885`, `rebuilt_team5885`).
   - The first upload saves `publishedFileId` (now 3860723535) into the metadata asset, so commit it after uploading. Without that id the next upload creates a duplicate item. Only the uploading Steam account can update the item.
   - Every upload also sends the asset's visibility. Once the item is public on Steam, set the asset to Public too. Otherwise the next update hides the item again.

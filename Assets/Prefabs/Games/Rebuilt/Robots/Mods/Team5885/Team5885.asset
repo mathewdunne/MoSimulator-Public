@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e031b48ae5c148f090b1cba3d1097ada, type: 3}
   m_Name: Team5885
   m_EditorClassIdentifier: 
-  modpackName: Wiredcats 5885 Pharaoh
+  modpackName: WiredCats5885 Pharaoh
   modpackVersion: 26.0.2
   authorName: FRC 5885 Wiredcats
   description: Pharaoh, the Wiredcats' 2026 Rebuilt robot, with a turret that shoots

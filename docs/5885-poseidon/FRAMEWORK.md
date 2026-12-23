@@ -179,7 +179,7 @@ Same recipe as Pharaoh ("Release prep" in `docs/5885-mod/NOTES.md`). Rebuild bot
 - Spawn: `Rigidbody` 98 / 4 / 5 with centre of mass 0, stripped with colliders kept, bumper colliders tagged `Bumpers`, bumper meshes in `SpawnpointSelectionSettings`.
 - 9496 tags both roots `BlueRobot`; ours are untagged. Check whether that matters.
 - Three tutorial cards exist as template copies. They need images and text.
-- `Team5885Reefscape_WorkshopMetadata.asset` is ready for a first, Private upload. `publishedFileId` stays 0 until Steam sets it. See `docs/RELEASING.md`.
+- `Team5885Reefscape_WorkshopMetadata.asset` holds Workshop item 3861746469, first uploaded Private on 2026-12-23. See `docs/RELEASING.md`.
 - Workshop page images: `renders/workshop_L4_blue` (scoring on L4) and `renders/workshop_net_red` (algae rolling out of the claw into the net), as 1920x1080 PNG and JPG.
   The pack's `WorkshopPreview.jpg` is the first one. Both are frozen play-mode frames from a temporary camera, as for Pharaoh.
   The LEDs were set back to the line-up pattern, because the state changes at the moment of release.

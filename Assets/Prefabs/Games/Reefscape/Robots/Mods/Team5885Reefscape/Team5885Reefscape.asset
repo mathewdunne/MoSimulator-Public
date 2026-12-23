@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 713155721937481dbf0332a6dcf52567, type: 3}
   m_Name: Team5885Reefscape
   m_EditorClassIdentifier: 
-  modpackName: Wiredcats 5885 Poseidon
-  modpackVersion: 25.0.0
+  modpackName: WiredCats5885 Poseidon
+  modpackVersion: 25.0.1
   authorName: FRC 5885 Wiredcats
   description: Poseidon, the Wiredcats' 2025 Reefscape robot. Scores coral on all
     four levels and algae in the net.

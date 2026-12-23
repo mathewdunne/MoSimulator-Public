@@ -37,6 +37,18 @@ Shots were spread along both nets, 0.66 to 3.33 m from the field centre. None fe
 0 to 3.5 scored, and 1 also scored with the robot 6 cm too close and 10 cm too far. Not counted: three tries where the robot jammed before
 releasing (problem 7), two that followed a jam and tracked the wrong algae, and one where the tester failed to load an algae.
 
+## Net release after the arm stops
+The algae sometimes rolled forwards out of the claw. It was let go as soon as the arm was within 5 deg of the net angle, still swinging, and
+the held algae trails the arm by up to a frame. "Ahead" is the algae centre in front of the robot centre at release.
+Blue only, random starts, stick neutral or held towards, away from or along the net.
+
+| | Ahead | Stick towards the net | Other sticks |
+|---|---|---|---|
+| Released mid-swing (before) | 57 to 129 mm | 1/4 | 12/12 |
+| Arm at rest for 0.1 s (now) | 0 to 5 mm | 18/18 | 14/14 |
+
+Eight of the 32 were at 20 fps, the rest at about 32.
+
 ## Face buttons and dpad
 Blue, virtual gamepad, one run each. All passed: dpad down/right/left/up picks L1 to L4 (L2 and L3 have since been swapped: left is L2, right is L3; not rerun) and is ignored with the right stick pressed; A does nothing with
 the arm down and places after RT is let go short of the target; B ejects while RT is still held; X cancels RT and stops the feeder; Y hands off a coral
@@ -124,7 +136,7 @@ net.
 2. **Far off centre at the station.** Four of 12 Blue loads at 0.55 m failed: one got no coral, and three tipped the
    robot 10 to 13.5 deg (coral still loaded). In the attempt that was traced, it had driven onto a loose coral.
 3. Fixed: the elevator sagged while disabled.
-4. **Two of 13 Blue net shots missed.** Same start poses scored on Red. Cause not found.
+4. Probably fixed: two of 13 Blue net shots missed. See "Net release after the arm stops".
 5. **One Red processor attempt got stuck**, tilted 14 deg, after starting 1.3 m from the processor. Starts at 1.5 to
    1.7 m all worked. Cause not confirmed.
 6. **One L4 in a Blue 5-in-a-row did not count.** Earlier tests had probably filled both L4 branches on that face.

@@ -138,6 +138,8 @@ With these, a +Z release slides coral down onto a branch and pushes algae out of
 **Release.** Forces are impulses in the holding target's local axes.
 - Coral uses `ReleaseGamePieceWithContinuedForce(force, time, maxSpeed)`: a push each step until `time`, only below `maxSpeed`. Time 0 just lets go.
 - Algae uses `ReleaseGamePieceWithForce`, a single impulse. The net uses 1, just enough to roll it out of the claw.
+  The arm has to be at rest for `netSettleTime` (0.1 s) first. A held piece trails a moving arm by up to a rendered frame and is let go at zero
+  speed, so a release mid-swing leaves the algae on the front edge of the claw, where it can roll off forwards.
 
 | Stock coral release | L1 | L2 | L3 | L4 |
 |---|---|---|---|---|

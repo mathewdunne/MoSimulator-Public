@@ -114,6 +114,8 @@ public class Poseidon : ReefscapeRobotBase
     [Tooltip("Keeps the robot this far inside the ends of its own net")]
     [SerializeField] private float netEndMargin = 0.5f;
     [SerializeField] private float netArmTimeout = 0.7f;
+    [Tooltip("Seconds the arm must be at rest before the algae is let go")]
+    [SerializeField] private float netSettleTime = 0.1f;
     [Tooltip("Impulses in the algae claw target's local axes")]
     [SerializeField] private Vector3 netForce = new Vector3(0f, 0f, 1f);
     [SerializeField] private Vector3 algaeEjectForce = new Vector3(0f, 0f, 4f);
@@ -483,7 +485,15 @@ public class Poseidon : ReefscapeRobotBase
 
         _goal = net;
         float start = Time.time;
-        while (!AtSetpoint() && Time.time - start < netArmTimeout) yield return null;
+        float settled = 0f;
+        // A held piece trails a moving arm by up to a frame, and is let go at zero speed. Released mid-swing it is left
+        // on the front edge of the claw and can roll off forwards, so the arm has to stop first.
+        while (settled < netSettleTime && Time.time - start < netArmTimeout)
+        {
+            settled = AtSetpoint() && _armSpeed == 0f ? settled + Time.fixedDeltaTime : 0f;
+            yield return null;
+        }
+
         ReleaseAlgae(netForce);
         align.Stop();
     }
